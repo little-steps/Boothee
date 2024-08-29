@@ -1,0 +1,245 @@
+import {
+  StyleSheet,
+  FlatList,
+  TouchableOpacity,
+  Image,
+  Text,
+  View,
+  StatusBar,
+  Modal,
+  Platform,
+} from 'react-native';
+import React, {useState, useContext} from 'react';
+import Colors, {images, fonts} from '../../../constant';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {AppContext} from '../../../context/AppContext'; // Import AppContext
+
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+const Chat = ({navigation}) => {
+  const [modalVisible, setmodalVisible] = useState(false);
+  const {state} = useContext(AppContext);
+
+  const renderItem = () => (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        justifyContent: 'space-between',
+        paddingBottom: hp(1),
+        marginTop: hp(2),
+        borderBottomWidth: 2,
+        borderBlockColor: Colors.inputback,
+      }}>
+      <TouchableOpacity
+        style={styles.main}
+        onPress={() => navigation.navigate('mesg')}>
+        <Image source={images.man} resizeMode="cover" style={styles.img} />
+        <View style={styles.sub}>
+          <Text style={styles.txt}>Isabella Martinez</Text>
+          <Text style={styles.txt1}>Yes, we can take that offer!</Text>
+        </View>
+      </TouchableOpacity>
+      <View style={styles.time}>
+        <Text style={styles.timetxt}>Today, 8:20 am</Text>
+      </View>
+    </View>
+  );
+  return (
+    <View style={styles.container}>
+      <StatusBar
+        backgroundColor="#FAF8F7"
+        translucent
+        barStyle="dark-content"
+      />
+      <View style={styles.headview}>
+        <View style={{width: 24}} />
+        <Text style={styles.header}> Conversations</Text>
+        <TouchableOpacity onPress={() => setmodalVisible(true)}>
+          <Icon name="dots-vertical" size={20} color={Colors.black} />
+        </TouchableOpacity>
+      </View>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          width: wp(85),
+        }}>
+        <Text style={styles.txt}>Messages</Text>
+        <Text
+          style={styles.txt1}
+          onPress={() => navigation.navigate('request')}>
+          Requests
+        </Text>
+      </View>
+      <View style={styles.flatview}>
+        <FlatList
+          data={[1, 2, 3, 4]}
+          renderItem={renderItem}
+          showsVerticalScrollIndicator={false}
+        />
+      </View>
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={modalVisible}
+        onRequestClose={() => setmodalVisible(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <Text style={styles.txt3}>Receive messages from anyone</Text>
+              <Icon name="check" size={20} color={'green'} />
+            </View>
+            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <Text style={styles.txt3}>
+                Receive Messages from Matches Only
+              </Text>
+              {/* <Icon name="check" size={20} color={Colors.black} /> */}
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={{height: hp(80)}}
+            onPress={() => setmodalVisible(false)}></TouchableOpacity>
+        </View>
+      </Modal>
+    </View>
+  );
+};
+
+export default Chat;
+
+const styles = StyleSheet.create({
+  headview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: wp(90),
+    marginBottom: hp(4),
+    paddingTop: hp(1),
+  },
+  txt3: {
+    fontSize: 12,
+    fontFamily: fonts.medium,
+    color: Colors.black,
+    marginBottom: hp(1),
+    marginRight: wp(3),
+    top: hp(0.5),
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignSelf: 'center',
+  },
+  modalContent: {
+    height: hp('10'),
+    backgroundColor: Colors.white,
+    width: wp(85),
+    borderRadius: wp(3),
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingLeft: wp(3),
+    marginTop: hp(5),
+  },
+  container: {
+    flex: 1,
+    backgroundColor: '#FAF8F7',
+    alignItems: 'center',
+    paddingTop: Platform.OS == 'ios' ? hp(0) : hp(5),
+
+    paddingHorizontal: wp(5),
+  },
+  header: {
+    fontSize: 18,
+    fontFamily: fonts.semibold,
+    textAlign: 'center',
+    color: Colors.black,
+  },
+  input: {
+    fontFamily: fonts.regular,
+    color: 'black',
+    width: wp(52),
+  },
+  boxloc: {
+    width: wp(90),
+    backgroundColor: Colors.inputback,
+    borderRadius: wp(2),
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  btntxt: {
+    fontFamily: fonts.regular,
+    color: Colors.black,
+    width: wp(25),
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    borderRadius: wp(10),
+    fontSize: 13,
+  },
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.inputback,
+    borderRadius: wp(10),
+    alignSelf: 'center',
+    justifyContent: 'space-between',
+    marginTop: hp(2),
+    marginBottom: hp(3),
+    paddingVertical: wp(1),
+    paddingHorizontal: wp(1),
+  },
+  flatview: {
+    flex: 1,
+    marginTop: hp(2),
+  },
+  sub: {
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    width: wp(60),
+    marginLeft: wp(2),
+  },
+  main: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    width: wp(68),
+  },
+  txt: {
+    fontFamily: fonts.semibold,
+    color: Colors.black,
+    fontSize: 16,
+  },
+  txt1: {
+    fontFamily: fonts.regular,
+    color: Colors.temp,
+    fontSize: 12,
+  },
+
+  img: {
+    width: wp(15),
+    height: wp(15),
+  },
+  time: {
+    flexDirection: 'column',
+    alignItems: 'center',
+  },
+  timetxt: {
+    fontFamily: fonts.regular,
+    color: Colors.temp,
+    fontSize: 10,
+    paddingTop: hp(2),
+  },
+  timenum: {
+    backgroundColor: 'red',
+    width: wp(5),
+    height: wp(5),
+    textAlign: 'center',
+    textAlignVertical: 'center',
+    borderRadius: wp(2.5),
+    color: Colors.white,
+    fontSize: 8,
+    fontFamily: fonts.semibold,
+  },
+});
