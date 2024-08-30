@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -10,21 +10,21 @@ import {
   TextInput,
   Platform,
   Modal,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-import {AppContext} from '../../../context/AppContext'; // Import AppContext
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import { AppContext } from "../../../context/AppContext"; // Import AppContext
 
-const Privateprofile = ({navigation, route}) => {
+const Privateprofile = ({ navigation, route }) => {
   const user = route.params?.type;
   const [modalVisible, setmodalVisible] = useState(false);
   const [no, setno] = useState(1);
-  const [val, setval] = useState('');
-  const {state} = useContext(AppContext);
+  const [val, setval] = useState("");
+  const { state } = useContext(AppContext);
   console.log(state.role);
   return (
     <View style={styles.container}>
@@ -38,41 +38,59 @@ const Privateprofile = ({navigation, route}) => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complete Profile</Text>
-        <View style={{width: 24}} />
+        <View style={{ width: 24 }} />
       </View>
-      <Image source={images.hor} resizeMode="contain" style={styles.icn} />
+      <View style={styles.barview}>
+        <View
+          style={[
+            styles.subbar,
+            {
+              width:
+                state.role == "saloon"
+                  ? wp(70 / 6)
+                  : state.role == "privateSuite"
+                  ? wp((2 / 8) * 70)
+                  : wp(70 / 7),
+            },
+          ]}
+        />
+      </View>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        nestedScrollEnabled={true}>
+        nestedScrollEnabled={true}
+      >
         <Text style={styles.description}>
           Please Enter the Number and Size of all the Units in your Private Suit
         </Text>
 
         <TouchableOpacity
           style={styles.showbtn}
-          onPress={() => setmodalVisible(!modalVisible)}>
+          onPress={() => setmodalVisible(!modalVisible)}
+        >
           <Text style={styles.showbtntxt}>
             How many units are there in your Private Suit?
           </Text>
-          <Icon name="keyboard-arrow-down" size={20} color={'black'} />
+          <Icon name="keyboard-arrow-down" size={20} color={"black"} />
         </TouchableOpacity>
         <View
           style={{
             marginBottom: hp(3),
             height: hp(48),
-          }}>
+          }}
+        >
           <ScrollView showsVerticalScrollIndicator={false}>
-            {Array.from({length: no}).map((_, index) => (
+            {Array.from({ length: no }).map((_, index) => (
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
+                  flexDirection: "row",
+                  alignItems: "center",
                   marginBottom: hp(2),
-                }}>
+                }}
+              >
                 <Text style={styles.labeltxt}>Unit {index + 1} Size</Text>
                 <TextInput
-                  style={[styles.input, {width: wp(20)}]}
-                  onChangeText={() => console.log('first')}
+                  style={[styles.input, { width: wp(20) }]}
+                  onChangeText={() => console.log("first")}
                   value={val}
                   placeholder="00/sq.ft"
                   placeholderTextColor="#888"
@@ -84,7 +102,8 @@ const Privateprofile = ({navigation, route}) => {
 
         <TouchableOpacity
           style={styles.button}
-          onPress={() => navigation.navigate('privateprofile2', {type: user})}>
+          onPress={() => navigation.navigate("privateprofile2", { type: user })}
+        >
           <Text style={styles.buttonText}>Continue</Text>
           <Icon name="navigate-next" size={25} color="white" />
         </TouchableOpacity>
@@ -93,21 +112,22 @@ const Privateprofile = ({navigation, route}) => {
         animationType="fade"
         transparent={true}
         visible={modalVisible}
-        onRequestClose={() => setmodalVisible(false)}>
+        onRequestClose={() => setmodalVisible(false)}
+      >
         <View style={styles.modalOverlay}>
           <TouchableOpacity
-            style={{height: hp(29)}}
+            style={{ height: hp(29) }}
             onPress={() => setmodalVisible(false)}
           />
           <View style={styles.modalContent}>
             <ScrollView showsVerticalScrollIndicator={false}>
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map(id => {
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]?.map((id) => {
                 return (
                   <TouchableOpacity
                     style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
                       width: wp(23),
                       borderBottomWidth: 1,
                       borderBottomColor: Colors.inputback,
@@ -116,10 +136,11 @@ const Privateprofile = ({navigation, route}) => {
                     }}
                     onPress={() => {
                       setmodalVisible(false), setno(id);
-                    }}>
+                    }}
+                  >
                     <Text style={styles.txt3}>{id}</Text>
                     {no == id ? (
-                      <Icon name="check" size={20} color={'green'} />
+                      <Icon name="check" size={20} color={"green"} />
                     ) : null}
                   </TouchableOpacity>
                 );
@@ -128,7 +149,7 @@ const Privateprofile = ({navigation, route}) => {
           </View>
 
           <TouchableOpacity
-            style={{height: hp(80)}}
+            style={{ height: hp(80) }}
             onPress={() => setmodalVisible(false)}
           />
         </View>
@@ -141,10 +162,25 @@ export default Privateprofile;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == 'ios' ? hp(0) : hp(5),
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
+  },
+  barview: {
+    width: wp(70),
+    height: hp(0.8),
+    borderRadius: wp(2),
+    backgroundColor: "#c7b9a3",
+    alignSelf: "center",
+    marginBottom: hp(3),
+    overflow: "hidden",
+  },
+  subbar: {
+    height: hp(0.8),
+    borderRadius: wp(2),
+    backgroundColor: "#5d503c",
+    overflow: "hidden",
   },
   input: {
     backgroundColor: Colors.white,
@@ -152,36 +188,36 @@ const styles = StyleSheet.create({
     height: hp(5),
     borderRadius: wp(2),
     marginLeft: wp(3),
-    textAlign: 'center',
+    textAlign: "center",
     borderWidth: 1,
-    borderColor: '#b6b6c27d',
+    borderColor: "#b6b6c27d",
     marginLeft: wp(4),
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingBottom: hp('2%'),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    paddingBottom: hp("2%"),
   },
   headerTitle: {
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.medium,
     fontSize: 18,
   },
   description: {
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 14,
     fontFamily: fonts.semibold,
-    marginBottom: hp('4.5%'),
+    marginBottom: hp("4.5%"),
     color: Colors.black,
     paddingHorizontal: wp(12),
   },
   icn: {
     width: wp(60),
     marginBottom: hp(5),
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   label: {
     fontSize: 16,
@@ -195,35 +231,35 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    flexDirection: 'row',
-    width: wp('90%'),
+    flexDirection: "row",
+    width: wp("90%"),
     height: hp(6),
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: Colors.main,
-    borderRadius: hp('10'),
+    borderRadius: hp("10"),
   },
   buttonText: {
     color: Colors.white,
-    marginRight: wp('2%'),
+    marginRight: wp("2%"),
     fontSize: 16,
     fontFamily: fonts.medium,
     letterSpacing: 1,
   },
   modalOverlay: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignSelf: 'flex-end',
+    justifyContent: "flex-start",
+    alignSelf: "flex-end",
   },
   modalContent: {
-    height: hp('15'),
+    height: hp("15"),
     paddingVertical: hp(1),
     backgroundColor: Colors.white,
     width: wp(30),
     marginRight: wp(5),
     borderRadius: wp(3),
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    alignItems: "flex-start",
+    justifyContent: "center",
     paddingLeft: wp(3),
   },
   showbtn: {
@@ -231,9 +267,9 @@ const styles = StyleSheet.create({
     height: hp(6),
     borderRadius: wp(3),
     backgroundColor: Colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: wp(2),
     marginBottom: hp(3),
   },

@@ -1,46 +1,47 @@
-import React, {Fragment, useEffect} from 'react';
-import {DarkTheme, NavigationContainer} from '@react-navigation/native';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import React, { Fragment, useEffect } from "react";
+import { DarkTheme, NavigationContainer } from "@react-navigation/native";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 // -------------------Onboarding------------------
-import First from '../screens/common/onboarding/first';
-import Second from '../screens/common/onboarding/second';
-import Category from '../screens/common/auth/category';
-import Signin from '../screens/common/auth/signin';
-import Forgotfirst from '../screens/common/forgot/forgotfirst';
-import Forgotsecond from '../screens/common/forgot/forgotsecond';
-import Forgotthird from '../screens/common/forgot/forgotthird';
-import Signup from '../screens/common/createaccount/signup';
-import Completeprofile from '../screens/common/createaccount/completeprofile';
-import Completeprofile2 from '../screens/common/createaccount/completeprofile2';
-import Location from '../screens/common/createaccount/location';
-import Step1 from '../screens/common/createaccount/step1';
-import Step2 from '../screens/common/createaccount/step2';
-import Step3 from '../screens/common/createaccount/step3';
-import Bottomtab from '../component/bottomtab';
-import Subscription from '../screens/common/createaccount/subscription';
-import Profiledetail from '../screens/salonsuit/profiledetail';
-import Request from '../screens/salonsuit/request';
-import Mesg from '../screens/salonsuit/mesg';
-import Privateprofile from '../screens/common/createaccount/privateprofile';
-import Privateprofile2 from '../screens/common/createaccount/privateprofile2';
-import Pro from '../screens/common/createaccount/pro';
-import Pro1 from '../screens/common/createaccount/pro1';
-import Probottomtab from '../component/probottomtab';
-import Privacy from '../screens/salonsuit/privacy';
-import Salonprofile from '../screens/professional/salonprofile';
-import Proprofiledetail from '../screens/professional/proprofiledetail';
-import Editprofile from '../screens/professional/editprofile';
-import SubscriptionPlan from '../screens/salonsuit/subscription';
-import PaymentSelect from '../screens/salonsuit/payment';
-import Feedback from '../screens/salonsuit/feedback';
-import Aboutus from '../screens/common/createaccount/aboutus';
-import Seeall from '../screens/salonsuit/seeall';
-import Seepro from '../screens/professional/seepro';
-import Privateprofiledetail from '../screens/professional/privateprofile';
-import Seeallpic from '../screens/salonsuit/seeallpic';
-import Changepass from '../screens/common/changepass';
-import Stepsaloon from '../screens/common/createaccount/stepsaloon';
+import First from "../screens/common/onboarding/first";
+import Second from "../screens/common/onboarding/second";
+import Category from "../screens/common/auth/category";
+import Signin from "../screens/common/auth/signin";
+import Forgotfirst from "../screens/common/forgot/forgotfirst";
+import Forgotsecond from "../screens/common/forgot/forgotsecond";
+import Forgotthird from "../screens/common/forgot/forgotthird";
+import Signup from "../screens/common/createaccount/signup";
+import Completeprofile from "../screens/common/createaccount/completeprofile";
+import Completeprofile2 from "../screens/common/createaccount/completeprofile2";
+import Location from "../screens/common/createaccount/location";
+import Step1 from "../screens/common/createaccount/step1";
+import Step2 from "../screens/common/createaccount/step2";
+import Step3 from "../screens/common/createaccount/step3";
+import Bottomtab from "../component/bottomtab";
+import Subscription from "../screens/common/createaccount/subscription";
+import Profiledetail from "../screens/salonsuit/profiledetail";
+import Request from "../screens/salonsuit/request";
+import Mesg from "../screens/salonsuit/mesg";
+import Privateprofile from "../screens/common/createaccount/privateprofile";
+import Privateprofile2 from "../screens/common/createaccount/privateprofile2";
+import Pro from "../screens/common/createaccount/pro";
+import Pro1 from "../screens/common/createaccount/pro1";
+import Probottomtab from "../component/probottomtab";
+import Privacy from "../screens/salonsuit/privacy";
+import Salonprofile from "../screens/professional/salonprofile";
+import Proprofiledetail from "../screens/professional/proprofiledetail";
+import Editprofile from "../screens/professional/editprofile";
+import SubscriptionPlan from "../screens/salonsuit/subscription";
+import PaymentSelect from "../screens/salonsuit/payment";
+import Feedback from "../screens/salonsuit/feedback";
+import Aboutus from "../screens/common/createaccount/aboutus";
+import Seeall from "../screens/salonsuit/seeall";
+import Seepro from "../screens/professional/seepro";
+import Privateprofiledetail from "../screens/professional/privateprofile";
+import Seeallpic from "../screens/salonsuit/seeallpic";
+import Changepass from "../screens/common/changepass";
+import Stepsaloon from "../screens/common/createaccount/stepsaloon";
+import Maplocation from "../screens/professional/mapshow";
 
 export default function index() {
   const Stack = createNativeStackNavigator();
@@ -49,9 +50,10 @@ export default function index() {
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
-          animation: 'fade_from_bottom',
+          animation: "fade_from_bottom",
         }}
-        detachInactiveScreens={false}>
+        detachInactiveScreens={false}
+      >
         <Stack.Screen name="first" component={First} />
         <Stack.Screen name="second" component={Second} />
         <Stack.Screen name="category" component={Category} />
@@ -89,6 +91,7 @@ export default function index() {
         <Stack.Screen name="seeallpic" component={Seeallpic} />
         <Stack.Screen name="changepass" component={Changepass} />
         <Stack.Screen name="stepsaloon" component={Stepsaloon} />
+        <Stack.Screen name="maplocation" component={Maplocation} />
         <Stack.Screen
           name="privateprofiledetail"
           component={Privateprofiledetail}

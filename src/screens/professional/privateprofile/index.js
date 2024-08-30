@@ -6,21 +6,21 @@ import {
   View,
   Image,
   ScrollView,
-} from 'react-native';
-import React from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+} from "react-native";
+import React from "react";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-import {SwiperFlatList} from 'react-native-swiper-flatlist';
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import { SwiperFlatList } from "react-native-swiper-flatlist";
 
-const Privateprofiledetail = ({navigation}) => {
+const Privateprofiledetail = ({ navigation }) => {
   const data = [
     {
       img: images.private,
-      text: 'Visit Or Tour Places',
+      text: "Visit Or Tour Places",
     },
     {
       img: images.private,
@@ -29,7 +29,7 @@ const Privateprofiledetail = ({navigation}) => {
       img: images.private,
     },
   ];
-  const render = ({item}) => (
+  const render = ({ item }) => (
     <View style={styles.item}>
       <Image source={item.img} style={styles.imgs} resizeMode="contain" />
     </View>
@@ -50,14 +50,15 @@ const Privateprofiledetail = ({navigation}) => {
           showPagination
           data={data}
           renderItem={render}
-          paginationStyle={{top: hp(27)}}
-          paginationStyleItem={{width: 8, height: 8, marginHorizontal: 4}}
+          paginationStyle={{ top: hp(27) }}
+          paginationStyleItem={{ width: 8, height: 8, marginHorizontal: 4 }}
           paginationActiveColor={Colors.main}
           paginationDefaultColor="white"
         />
         <TouchableOpacity
-          style={{position: 'absolute', top: hp(3), left: wp(3)}}
-          onPress={() => navigation.goBack()}>
+          style={{ position: "absolute", top: hp(3), left: wp(3) }}
+          onPress={() => navigation.goBack()}
+        >
           <Image source={images.pp} resizeMode="cover" style={styles.pp} />
         </TouchableOpacity>
       </View>
@@ -72,8 +73,8 @@ const Privateprofiledetail = ({navigation}) => {
       </View> */}
       <ScrollView>
         <View style={styles.container}>
-          <View style={[styles.headerview, {marginBottom: hp(2)}]}>
-            <View style={[styles.headerview, {justifyContent: 'flex-start'}]}>
+          <View style={[styles.headerview, { marginBottom: hp(2) }]}>
+            <View style={[styles.headerview, { justifyContent: "flex-start" }]}>
               <Image
                 source={images.salon}
                 style={styles.img1}
@@ -81,18 +82,19 @@ const Privateprofiledetail = ({navigation}) => {
               />
               <View
                 style={{
-                  flexDirection: 'column',
+                  flexDirection: "column",
                   marginLeft: wp(2),
-                  alignItems: 'flex-start',
-                }}>
+                  alignItems: "flex-start",
+                }}
+              >
                 <Text style={styles.headtxt}>Private Suite</Text>
-                <View style={[styles.headerview, {marginTop: hp(0.5)}]}>
-                  <Icon name="location-pin" size={14} color={'black'} />
+                <View style={[styles.headerview, { marginTop: hp(0.5) }]}>
+                  <Icon name="location-pin" size={14} color={"black"} />
                   <Text style={styles.headtxt1}>California</Text>
                 </View>
               </View>
             </View>
-            <TouchableOpacity onPress={() => navigation.navigate('chat')}>
+            <TouchableOpacity onPress={() => navigation.navigate("chat")}>
               <Image
                 source={images.message}
                 style={styles.message}
@@ -102,17 +104,21 @@ const Privateprofiledetail = ({navigation}) => {
           </View>
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
               marginBottom: hp(1),
-            }}>
+            }}
+          >
             <Text style={styles.title}>About</Text>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => navigation.navigate("maplocation")}
+            >
               <Image
                 source={images.global}
                 resizeMode="cover"
-                style={{width: wp(4), height: wp(4), marginRight: wp(1)}}
+                style={{ width: wp(4), height: wp(4), marginRight: wp(1) }}
               />
 
               <Text
@@ -120,10 +126,11 @@ const Privateprofiledetail = ({navigation}) => {
                   color: Colors.main,
                   fontSize: 14,
                   fontFamily: fonts.medium,
-                }}>
+                }}
+              >
                 See on Map
               </Text>
-            </View>
+            </TouchableOpacity>
           </View>
           <Text style={styles.des}>
             At Jenny’s Private Suites, we blend beauty with artistry. Seeking
@@ -141,18 +148,19 @@ const Privateprofiledetail = ({navigation}) => {
             <Text style={styles.boxtitile}>Esthetician</Text>
           </View>
 
-          <Text style={[styles.title, {marginTop: hp(2)}]}>
+          <Text style={[styles.title, { marginTop: hp(2) }]}>
             Available Units
           </Text>
           <View
             style={[
               styles.box,
               {
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
               },
-            ]}>
+            ]}
+          >
             <Text style={styles.txtr}>
               <Text style={styles.txtb}>Unit 1: </Text> Size 50 Sqft
             </Text>
@@ -166,11 +174,12 @@ const Privateprofiledetail = ({navigation}) => {
             style={[
               styles.box,
               {
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
               },
-            ]}>
+            ]}
+          >
             <Text style={styles.txtr}>
               <Text style={styles.txtb}>Unit 2: </Text> Size 60 Sqft
             </Text>
@@ -184,11 +193,12 @@ const Privateprofiledetail = ({navigation}) => {
             style={[
               styles.box,
               {
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
               },
-            ]}>
+            ]}
+          >
             <Text style={styles.txtr}>
               <Text style={styles.txtb}>Unit 3: </Text> Size 20 Sqft
             </Text>
@@ -211,9 +221,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(5),
   },
   headerview: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   img1: {
     width: wp(15),
@@ -234,7 +244,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
   },
   root: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
   },
   header: {
@@ -252,7 +262,7 @@ const styles = StyleSheet.create({
   txtb: {
     fontSize: 14,
     fontFamily: fonts.semibold,
-    color: '#524532',
+    color: "#524532",
   },
   txtr: {
     fontSize: 14,
@@ -266,7 +276,7 @@ const styles = StyleSheet.create({
   },
   des: {
     fontSize: 14,
-    color: '#7F7F7F',
+    color: "#7F7F7F",
     fontFamily: fonts.regular,
     marginBottom: hp(2),
   },
@@ -274,7 +284,7 @@ const styles = StyleSheet.create({
     width: wp(90),
     height: hp(6),
     borderRadius: wp(3),
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: wp(3),
     backgroundColor: Colors.white,
     marginTop: hp(2),
@@ -287,8 +297,8 @@ const styles = StyleSheet.create({
   item: {
     // flex: 1,
     width: wp(100),
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   imgs: {
     width: wp(100),

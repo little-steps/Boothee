@@ -6,31 +6,34 @@ import {
   Text,
   View,
   Platform,
-} from 'react-native';
-import React, {useState} from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+} from "react-native";
+import React, { useState, useContext } from "react";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-import Button from '../../../component/button';
-import ImagePicker from 'react-native-image-crop-picker';
-import Icon2 from 'react-native-vector-icons/Entypo';
-import DocumentPicker from 'react-native-document-picker';
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import Button from "../../../component/button";
+import ImagePicker from "react-native-image-crop-picker";
+import Icon2 from "react-native-vector-icons/Entypo";
+import DocumentPicker from "react-native-document-picker";
+import { AppContext } from "../../../context/AppContext"; // Import the context
 
-const Pro = ({navigation, route}) => {
+const Pro = ({ navigation, route }) => {
   const user = route.params?.type;
   const [img, setimg] = useState([]);
-  const [pdf, setpdf] = useState('');
+  const [pdf, setpdf] = useState("");
+  const { setSaloonLogo, state } = useContext(AppContext);
+
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true, // Allow multiple image selection
       width: 300,
       height: 400,
       cropping: true,
-    }).then(images => {
-      const imagePaths = images.map(image => image.path);
+    }).then((images) => {
+      const imagePaths = images.map((image) => image.path);
       setimg(imagePaths);
     });
   };
@@ -45,18 +48,18 @@ const Pro = ({navigation, route}) => {
       setpdf(res[0]?.uri); // or res[0].uri if you're picking multiple
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
-        console.log('User cancelled the picker');
+        console.log("User cancelled the picker");
       } else {
-        console.log('Unknown error:', err);
+        console.log("Unknown error:", err);
       }
     }
   };
-  const removeimg = ob => {
-    const filteredArray = img.filter(url => url !== ob);
+  const removeimg = (ob) => {
+    const filteredArray = img.filter((url) => url !== ob);
     setimg(filteredArray);
   };
-  const removepdf = ob => {
-    setpdf('');
+  const removepdf = (ob) => {
+    setpdf("");
   };
   return (
     <View style={styles.container}>
@@ -70,36 +73,50 @@ const Pro = ({navigation, route}) => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complete Profile</Text>
-        <View style={{width: 24}} />
+        <View style={{ width: 24 }} />
       </View>
       {/* <Image source={images.hor} resizeMode="contain" style={styles.icn} /> */}
       <View style={styles.barview}>
-        <View style={styles.subbar} />
+        <View
+          style={[
+            styles.subbar,
+            {
+              width:
+                state.role == "saloon"
+                  ? wp(70 / 5)
+                  : state.role == "privateSuite"
+                  ? wp((7 / 8) * 70)
+                  : wp((6 / 7) * 70),
+            },
+          ]}
+        />
       </View>
 
       <Text style={styles.description}>
-        You can upload your CV as a PDF file.{' '}
+        You can upload your CV as a PDF file.{" "}
       </Text>
       <Button text="Upload CV" bor="2" mov={() => selectPDF()} />
-      {pdf == '' ? null : (
+      {pdf == "" ? null : (
         <View
           style={{
             width: wp(22),
             height: wp(19),
             borderRadius: wp(3),
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: 'lightgrey',
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "lightgrey",
             marginTop: hp(1),
-          }}>
+          }}
+        >
           <Text
             style={{
-              color: 'green',
+              color: "green",
               fontSize: 10,
               fontFamily: fonts.regular,
-              textAlign: 'center',
-            }}>
-            Pdf{'\n'}Uploaded
+              textAlign: "center",
+            }}
+          >
+            Pdf{"\n"}Uploaded
           </Text>
           <TouchableOpacity style={styles.cross} onPress={() => removepdf()}>
             <Icon2 name="cross" size={17} color="white" />
@@ -117,29 +134,33 @@ const Pro = ({navigation, route}) => {
       </View>
       <View
         style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          flexWrap: 'wrap',
+          flexDirection: "row",
+          alignItems: "center",
+          flexWrap: "wrap",
           height: hp(40),
-          justifyContent: img.length == 0 ? 'center' : 'flex-start',
-        }}>
+          justifyContent: img.length == 0 ? "center" : "flex-start",
+        }}
+      >
         {img.length == 0 ? (
           <Text style={styles.emp}>
-            Portfolio is Empty. {'\n'}
-            <Text style={[styles.emp, {color: Colors.main}]}>Upload</Text> your
-            past work.
+            Portfolio is Empty. {"\n"}
+            <Text style={[styles.emp, { color: Colors.main }]}>
+              Upload
+            </Text>{" "}
+            your past work.
           </Text>
         ) : (
-          img.map(obj => (
+          img.map((obj) => (
             <View style={styles.mainimg}>
               <Image
-                source={{uri: obj}}
+                source={{ uri: obj }}
                 resizeMode="covers"
                 style={styles.smallimg}
               />
               <TouchableOpacity
                 style={styles.cross}
-                onPress={() => removeimg(obj)}>
+                onPress={() => removeimg(obj)}
+              >
                 <Icon2 name="cross" size={17} color="white" />
               </TouchableOpacity>
             </View>
@@ -149,7 +170,8 @@ const Pro = ({navigation, route}) => {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.navigate('step3')}>
+        onPress={() => navigation.navigate("step3")}
+      >
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
@@ -164,17 +186,17 @@ const styles = StyleSheet.create({
     width: wp(5),
     height: wp(5),
     borderRadius: wp(3),
-    position: 'absolute',
+    position: "absolute",
     right: hp(-0.5),
     bottom: hp(-0.5),
-    backgroundColor: 'red',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "red",
+    alignItems: "center",
+    justifyContent: "center",
   },
   mid: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     // paddingTop: hp(2),
     // borderTopWidth: 0.5,
     // borderTopColor: Colors.temp,
@@ -186,20 +208,20 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == 'ios' ? hp(0) : hp(5),
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingBottom: hp('2%'),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    paddingBottom: hp("2%"),
   },
   headerTitle: {
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.medium,
     fontSize: 18,
@@ -208,36 +230,36 @@ const styles = StyleSheet.create({
     color: Colors.temp,
     fontFamily: fonts.medium,
     fontSize: 14,
-    textAlign: 'center',
+    textAlign: "center",
   },
   description: {
     fontSize: 16,
     color: Colors.black,
-    textAlign: 'center',
-    marginVertical: hp('3%'),
-    paddingHorizontal: wp('7%'),
+    textAlign: "center",
+    marginVertical: hp("3%"),
+    paddingHorizontal: wp("7%"),
   },
   icn: {
     width: wp(60),
     marginBottom: hp(3),
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   icns: {
     width: wp(23),
     height: hp(4),
   },
   button: {
-    flexDirection: 'row',
-    width: wp('90%'),
+    flexDirection: "row",
+    width: wp("90%"),
     height: hp(6),
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: Colors.main,
-    borderRadius: hp('10'),
+    borderRadius: hp("10"),
   },
   buttonText: {
     color: Colors.white,
-    marginRight: wp('2%'),
+    marginRight: wp("2%"),
     fontSize: 16,
     fontFamily: fonts.medium,
     letterSpacing: 1,
@@ -247,17 +269,17 @@ const styles = StyleSheet.create({
     width: wp(70),
     height: hp(0.8),
     borderRadius: wp(2),
-    backgroundColor: '#c7b9a3',
-    alignSelf: 'center',
+    backgroundColor: "#c7b9a3",
+    alignSelf: "center",
     marginBottom: hp(3),
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   subbar: {
     width: wp(15),
     height: hp(0.8),
     borderRadius: wp(2),
-    backgroundColor: '#5d503c',
-    overflow: 'hidden',
+    backgroundColor: "#5d503c",
+    overflow: "hidden",
   },
   smallimg: {
     width: wp(25),
@@ -268,12 +290,12 @@ const styles = StyleSheet.create({
     width: wp(5),
     height: wp(5),
     borderRadius: wp(3),
-    position: 'absolute',
+    position: "absolute",
     right: hp(-0.5),
     bottom: hp(-0.5),
-    backgroundColor: 'red',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "red",
+    alignItems: "center",
+    justifyContent: "center",
   },
   mainimg: {
     width: wp(25),

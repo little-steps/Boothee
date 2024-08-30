@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -8,19 +8,19 @@ import {
   TextInput,
   Platform,
   Alert,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import Icon1 from 'react-native-vector-icons/Ionicons';
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import Icon1 from "react-native-vector-icons/Ionicons";
 
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {fonts} from '../../../constant';
-import {AppContext} from '../../../context/AppContext'; // Import the context
-import {URL} from '../../../constant/appConstant';
+} from "react-native-responsive-screen";
+import Colors, { fonts } from "../../../constant";
+import { AppContext } from "../../../context/AppContext"; // Import the context
+import { URL } from "../../../constant/appConstant";
 
-const Step3 = ({navigation, route}) => {
+const Step3 = ({ navigation, route }) => {
   const user = route.params?.type;
   const {
     setLeaseFee,
@@ -34,13 +34,13 @@ const Step3 = ({navigation, route}) => {
     state,
   } = useContext(AppContext); // Access context setters
 
-  const [leaseFee, setLeaseFeeState] = useState('');
-  const [boothRent, setBoothRentState] = useState('');
-  const [commission, setCommissionState] = useState('');
-  const [salary, setSalaryState] = useState('');
-  const [hourlyRate, setHourlyRateState] = useState('');
-  const [startTime, setStartTimeState] = useState('');
-  const [endTime, setEndTimeState] = useState('');
+  const [leaseFee, setLeaseFeeState] = useState("");
+  const [boothRent, setBoothRentState] = useState("");
+  const [commission, setCommissionState] = useState("");
+  const [salary, setSalaryState] = useState("");
+  const [hourlyRate, setHourlyRateState] = useState("");
+  const [startTime, setStartTimeState] = useState("");
+  const [endTime, setEndTimeState] = useState("");
 
   const handleContinue = async () => {
     setLeaseFee(leaseFee);
@@ -51,10 +51,10 @@ const Step3 = ({navigation, route}) => {
     setStartTime(startTime);
     setEndTime(endTime);
 
-    if (state.role === 'professional') {
+    if (state.role === "professional") {
       try {
         const payload = {
-          username: state.saloonName || state.email.split('@')[0],
+          username: state.saloonName || state.email.split("@")[0],
           role: state.role,
           email: state.email,
           password: state.password,
@@ -74,39 +74,39 @@ const Step3 = ({navigation, route}) => {
           aboutUs: state.aboutUs,
         };
 
-        console.log('payload', payload);
+        console.log("payload", payload);
 
-        const response = await fetch(URL + '/api/users/register', {
-          method: 'POST',
+        const response = await fetch(URL + "/api/users/register", {
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
         });
 
         if (response.status === 201) {
-          navigation.navigate('signin');
+          navigation.navigate("signin");
         } else {
-          console.log('response', response);
+          console.log("response", response);
           const errorMessage = await response.text();
           Alert.alert(
-            'Signup Failed',
-            errorMessage || 'Something went wrong. Please try again.',
+            "Signup Failed",
+            errorMessage || "Something went wrong. Please try again."
           );
         }
       } catch (error) {
-        console.error('Error during signup:', error);
+        console.error("Error during signup:", error);
         Alert.alert(
-          'Error',
-          'Unable to connect to the server. Please try again later.',
+          "Error",
+          "Unable to connect to the server. Please try again later."
         );
       }
     } else {
-      navigation.navigate('subscription');
+      navigation.navigate("subscription");
     }
   };
 
-  const daysOfWeek = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const daysOfWeek = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
   return (
     <View style={styles.container}>
@@ -120,19 +120,31 @@ const Step3 = ({navigation, route}) => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Complete Profile</Text>
-        <View style={{width: 24}} />
+        <View style={{ width: 24 }} />
       </View>
       <View style={styles.barview}>
-        <View style={styles.subbar} />
+        <View
+          style={[
+            styles.subbar,
+            {
+              width:
+                state.role == "saloon"
+                  ? wp((6 / 6) * 70)
+                  : state.role == "privateSuite"
+                  ? wp((8 / 8) * 70)
+                  : wp((7 / 7) * 70),
+            },
+          ]}
+        />
       </View>
       <Text style={styles.description}>
-        {state.role === 'privateSuite'
-          ? 'Tell Us Your Lease Fee for Each Unit Separately'
-          : state.role === 'professional'
-          ? 'Tell Us Your Salary Expectations'
-          : 'Tell Us Your Salary Packages'}
+        {state.role === "privateSuite"
+          ? "Tell Us Your Lease Fee for Each Unit Separately"
+          : state.role === "professional"
+          ? "Tell Us Your Salary Expectations"
+          : "Tell Us Your Salary Packages"}
       </Text>
-      {state.role === 'saloon' || state.role === 'professional' ? (
+      {state.role === "saloon" || state.role === "professional" ? (
         <>
           <Text style={styles.label}>Booth Rent</Text>
 
@@ -152,7 +164,7 @@ const Step3 = ({navigation, route}) => {
           <View style={styles.inputWrapper}>
             <Text style={styles.labeltxt}>Not Less than </Text>
             <TextInput
-              style={[styles.input, {width: wp(20)}]}
+              style={[styles.input, { width: wp(20) }]}
               onChangeText={setCommissionState}
               value={commission}
               placeholder="0%"
@@ -199,10 +211,10 @@ const Step3 = ({navigation, route}) => {
             />
           </View>
 
-          <Text style={[styles.description, {marginBottom: hp(0)}]}>
-            {state.role === 'professional'
-              ? 'Select your working days'
-              : 'Select Your Operational Days'}
+          <Text style={[styles.description, { marginBottom: hp(0) }]}>
+            {state.role === "professional"
+              ? "Select your working days"
+              : "Select Your Operational Days"}
           </Text>
 
           <View style={styles.week}>
@@ -215,14 +227,16 @@ const Step3 = ({navigation, route}) => {
                     backgroundColor: Colors.main,
                   },
                 ]}
-                onPress={() => toggleSelectedDay(day)}>
+                onPress={() => toggleSelectedDay(day)}
+              >
                 <Text
                   style={[
                     styles.weektxt,
                     state.selectedDays.includes(day) && {
                       color: Colors.white,
                     },
-                  ]}>
+                  ]}
+                >
                   {day}
                 </Text>
               </TouchableOpacity>
@@ -241,7 +255,7 @@ const Step3 = ({navigation, route}) => {
                 placeholderTextColor="#888"
               />
             </View>
-            <Text style={styles.labeltxt}>To</Text>
+            <Text style={[styles.labeltxt, { marginRight: 0 }]}>To</Text>
             <View style={styles.timebox}>
               <Icon1 name="time-outline" size={20} color="black" />
               <TextInput
@@ -256,7 +270,7 @@ const Step3 = ({navigation, route}) => {
         </>
       ) : (
         <>
-          <Text style={[styles.label, {marginBottom: hp(2)}]}>
+          <Text style={[styles.label, { marginBottom: hp(2) }]}>
             Lease Fee (Not More Than)
           </Text>
 
@@ -277,12 +291,14 @@ const Step3 = ({navigation, route}) => {
           styles.button,
           {
             marginTop:
-              state.role === 'saloon' || state.role === 'professional'
+              state.role === "saloon" || state.role === "professional"
                 ? hp(1)
                 : hp(53),
           },
         ]}
-        onPress={handleContinue}>
+        // onPress={handleContinue}
+        onPressIn={() => navigation.navigate("subscription")}
+      >
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
@@ -294,25 +310,25 @@ export default Step3;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS === 'ios' ? hp(0) : hp(5),
+    paddingTop: Platform.OS === "ios" ? hp(0) : hp(5),
   },
   week: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginVertical: hp(2),
     width: wp(90),
   },
   timebox: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderRadius: wp(2),
     borderWidth: 1,
-    borderColor: '#B6B6C24D',
-    justifyContent: 'center',
+    borderColor: "#B6B6C24D",
+    justifyContent: "center",
     width: wp(40),
     height: hp(5),
     backgroundColor: Colors.white,
@@ -322,50 +338,50 @@ const styles = StyleSheet.create({
     height: wp(10),
     borderRadius: wp(3),
     borderWidth: 1,
-    borderColor: '#B6B6C24D',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: "#B6B6C24D",
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: Colors.white,
   },
   weektxt: {
     fontSize: 12,
     fontFamily: fonts.regular,
-    color: '#B6B6C2',
+    color: "#B6B6C2",
   },
   input: {
     backgroundColor: Colors.white,
     width: wp(40),
     height: hp(5),
     borderRadius: wp(2),
-    textAlign: 'center',
+    textAlign: "center",
     borderWidth: 1,
-    borderColor: '#b6b6c27d',
+    borderColor: "#b6b6c27d",
     marginLeft: wp(4),
   },
   timeinupt: {
     width: wp(31),
     height: hp(5),
-    color: '#B6B6C2',
+    color: "#B6B6C2",
     fontSize: 12,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingBottom: hp('2%'),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    paddingBottom: hp("2%"),
   },
   headerTitle: {
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.medium,
     fontSize: 18,
   },
   description: {
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 16,
     fontFamily: fonts.semibold,
-    marginBottom: hp('3%'),
+    marginBottom: hp("3%"),
     color: Colors.black,
     paddingHorizontal: wp(4),
   },
@@ -381,22 +397,22 @@ const styles = StyleSheet.create({
     marginRight: wp(5),
   },
   inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginBottom: hp(2),
   },
   button: {
-    flexDirection: 'row',
-    width: wp('90%'),
+    flexDirection: "row",
+    width: wp("90%"),
     height: hp(6),
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: Colors.main,
-    borderRadius: hp('10'),
+    borderRadius: hp("10"),
   },
   buttonText: {
     color: Colors.white,
-    marginRight: wp('2%'),
+    marginRight: wp("2%"),
     fontSize: 16,
     fontFamily: fonts.medium,
     letterSpacing: 1,
@@ -405,16 +421,16 @@ const styles = StyleSheet.create({
     width: wp(70),
     height: hp(0.8),
     borderRadius: wp(2),
-    backgroundColor: '#c7b9a3',
-    alignSelf: 'center',
+    backgroundColor: "#c7b9a3",
+    alignSelf: "center",
     marginBottom: hp(3),
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   subbar: {
     width: wp(15),
     height: hp(0.8),
     borderRadius: wp(2),
-    backgroundColor: '#5d503c',
-    overflow: 'hidden',
+    backgroundColor: "#5d503c",
+    overflow: "hidden",
   },
 });
