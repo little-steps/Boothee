@@ -42,6 +42,10 @@ import Seeallpic from "../screens/salonsuit/seeallpic";
 import Changepass from "../screens/common/changepass";
 import Stepsaloon from "../screens/common/createaccount/stepsaloon";
 import Maplocation from "../screens/professional/mapshow";
+import ViewSaloon from "../screens/salonsuit/viewsaloon";
+import Viewprivatesuit from "../screens/salonsuit/viewprivatesuit";
+import Editprivateprofile from "../screens/salonsuit/editprivateprofile";
+import Editsalonprofile from "../screens/salonsuit/editsalonprofile";
 
 export default function index() {
   const Stack = createNativeStackNavigator();
@@ -92,6 +96,13 @@ export default function index() {
         <Stack.Screen name="changepass" component={Changepass} />
         <Stack.Screen name="stepsaloon" component={Stepsaloon} />
         <Stack.Screen name="maplocation" component={Maplocation} />
+        <Stack.Screen name="viewsaloon" component={ViewSaloon} />
+        <Stack.Screen name="viewprivatesuit" component={Viewprivatesuit} />
+        <Stack.Screen name="editsalonprofile" component={Editsalonprofile} />
+        <Stack.Screen
+          name="editprivateprofile"
+          component={Editprivateprofile}
+        />
         <Stack.Screen
           name="privateprofiledetail"
           component={Privateprofiledetail}

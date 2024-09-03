@@ -8,10 +8,11 @@ import {
   TextInput,
   Platform,
   Alert,
+  ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon1 from "react-native-vector-icons/Ionicons";
-
+import DateTimePicker from "react-native-modal-datetime-picker";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -19,9 +20,13 @@ import {
 import Colors, { fonts } from "../../../constant";
 import { AppContext } from "../../../context/AppContext"; // Import the context
 import { URL } from "../../../constant/appConstant";
+import moment from "moment";
 
 const Step3 = ({ navigation, route }) => {
   const user = route.params?.type;
+  const [start, setstart] = useState(false);
+  const [end, setend] = useState(false);
+
   const {
     setLeaseFee,
     setBoothRent,
@@ -41,7 +46,7 @@ const Step3 = ({ navigation, route }) => {
   const [hourlyRate, setHourlyRateState] = useState("");
   const [startTime, setStartTimeState] = useState("");
   const [endTime, setEndTimeState] = useState("");
-
+  console.log(startTime, endTime);
   const handleContinue = async () => {
     setLeaseFee(leaseFee);
     setBoothRent(boothRent);
@@ -108,6 +113,30 @@ const Step3 = ({ navigation, route }) => {
 
   const daysOfWeek = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
+  const hidestartPicker = () => {
+    setstart(false);
+  };
+
+  const handlestart = (date) => {
+    const time = moment(date).utc().format("HH:mm");
+
+    setStartTimeState(time);
+    hidestartPicker();
+  };
+
+  // ---------
+
+  const hideendPicker = () => {
+    setend(false);
+  };
+
+  const handleend = (date) => {
+    const time = moment(date).utc().format("HH:mm");
+
+    setEndTimeState(time);
+    hideendPicker();
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -137,171 +166,196 @@ const Step3 = ({ navigation, route }) => {
           ]}
         />
       </View>
-      <Text style={styles.description}>
-        {state.role === "privateSuite"
-          ? "Tell Us Your Lease Fee for Each Unit Separately"
-          : state.role === "professional"
-          ? "Tell Us Your Salary Expectations"
-          : "Tell Us Your Salary Packages"}
-      </Text>
-      {state.role === "saloon" || state.role === "professional" ? (
-        <>
-          <Text style={styles.label}>Booth Rent</Text>
+      <ScrollView>
+        <Text style={styles.description}>
+          {state.role === "privateSuite"
+            ? "Tell Us Your Lease Fee for Each Unit Separately"
+            : state.role === "professional"
+            ? "Tell Us Your Salary Expectations"
+            : "Tell Us Your Salary Packages"}
+        </Text>
+        {state.role === "saloon" || state.role === "professional" ? (
+          <>
+            <Text style={styles.label}>Booth Rent</Text>
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.labeltxt}>Not more than </Text>
-            <TextInput
-              style={styles.input}
-              onChangeText={setBoothRentState}
-              value={boothRent}
-              placeholder="$0.00/ Week"
-              placeholderTextColor="#888"
-            />
-          </View>
+            <View style={styles.inputWrapper}>
+              <Text style={styles.labeltxt}>Not more than </Text>
+              <TextInput
+                style={styles.input}
+                onChangeText={setBoothRentState}
+                value={boothRent}
+                placeholder="$0.00/ Week"
+                placeholderTextColor="#888"
+              />
+            </View>
 
-          <Text style={styles.label}>Commission</Text>
+            <Text style={styles.label}>Commission</Text>
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.labeltxt}>Not Less than </Text>
-            <TextInput
-              style={[styles.input, { width: wp(20) }]}
-              onChangeText={setCommissionState}
-              value={commission}
-              placeholder="0%"
-              placeholderTextColor="#888"
-            />
-          </View>
+            <View style={styles.inputWrapper}>
+              <Text style={styles.labeltxt}>Not Less than </Text>
+              <TextInput
+                style={[styles.input, { width: wp(20) }]}
+                onChangeText={setCommissionState}
+                value={commission}
+                placeholder="0%"
+                placeholderTextColor="#888"
+              />
+            </View>
 
-          <Text style={styles.label}>Salary</Text>
+            <Text style={styles.label}>Salary</Text>
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.labeltxt}>Not Less than </Text>
-            <TextInput
-              style={styles.input}
-              onChangeText={setSalaryState}
-              value={salary}
-              placeholder="$0.00/Month"
-              placeholderTextColor="#888"
-            />
-          </View>
+            <View style={styles.inputWrapper}>
+              <Text style={styles.labeltxt}>Not Less than </Text>
+              <TextInput
+                style={styles.input}
+                onChangeText={setSalaryState}
+                value={salary}
+                placeholder="$0.00/Month"
+                placeholderTextColor="#888"
+              />
+            </View>
 
-          <Text style={styles.label}>Hourly</Text>
+            <Text style={styles.label}>Hourly</Text>
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.labeltxt}>Not Less than </Text>
-            <TextInput
-              style={styles.input}
-              onChangeText={setHourlyRateState}
-              value={hourlyRate}
-              placeholder="$0.00/Hour"
-              placeholderTextColor="#888"
-            />
-          </View>
+            <View style={styles.inputWrapper}>
+              <Text style={styles.labeltxt}>Not Less than </Text>
+              <TextInput
+                style={styles.input}
+                onChangeText={setHourlyRateState}
+                value={hourlyRate}
+                placeholder="$0.00/Hour"
+                placeholderTextColor="#888"
+              />
+            </View>
 
-          <Text style={styles.label}>Lease Fee</Text>
+            <Text style={styles.label}>Lease Fee</Text>
 
-          <View style={styles.inputWrapper}>
-            <Text style={styles.labeltxt}>Not more than </Text>
-            <TextInput
-              style={styles.input}
-              onChangeText={setLeaseFeeState} // Update lease fee state
-              value={leaseFee}
-              placeholder="$0.00/Month"
-              placeholderTextColor="#888"
-            />
-          </View>
+            <View style={styles.inputWrapper}>
+              <Text style={styles.labeltxt}>Not more than </Text>
+              <TextInput
+                style={styles.input}
+                onChangeText={setLeaseFeeState} // Update lease fee state
+                value={leaseFee}
+                placeholder="$0.00/Month"
+                placeholderTextColor="#888"
+              />
+            </View>
 
-          <Text style={[styles.description, { marginBottom: hp(0) }]}>
-            {state.role === "professional"
-              ? "Select your working days"
-              : "Select Your Operational Days"}
-          </Text>
+            <Text style={[styles.description, { marginBottom: hp(0) }]}>
+              {state.role === "professional"
+                ? "Select your working days"
+                : "Select Your Operational Days"}
+            </Text>
 
-          <View style={styles.week}>
-            {daysOfWeek.map((day, index) => (
-              <TouchableOpacity
-                key={index}
-                style={[
-                  styles.weekbox,
-                  state.selectedDays.includes(day) && {
-                    backgroundColor: Colors.main,
-                  },
-                ]}
-                onPress={() => toggleSelectedDay(day)}
-              >
-                <Text
+            <View style={styles.week}>
+              {daysOfWeek.map((day, index) => (
+                <TouchableOpacity
+                  key={index}
                   style={[
-                    styles.weektxt,
+                    styles.weekbox,
                     state.selectedDays.includes(day) && {
-                      color: Colors.white,
+                      backgroundColor: Colors.main,
                     },
                   ]}
+                  onPress={() => toggleSelectedDay(day)}
                 >
-                  {day}
-                </Text>
+                  <Text
+                    style={[
+                      styles.weektxt,
+                      state.selectedDays.includes(day) && {
+                        color: Colors.white,
+                      },
+                    ]}
+                  >
+                    {day}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={styles.label}>Set Time</Text>
+            <View style={styles.week}>
+              <TouchableOpacity
+                style={styles.timebox}
+                onPress={() => setstart(true)}
+              >
+                <Icon1 name="time-outline" size={20} color="black" />
+                <TextInput
+                  style={styles.timeinupt}
+                  value={startTime}
+                  placeholder="Start Time"
+                  placeholderTextColor="#888"
+                  editable={false}
+                />
               </TouchableOpacity>
-            ))}
-          </View>
+              <Text style={[styles.labeltxt, { marginRight: 0 }]}>To</Text>
+              <TouchableOpacity
+                style={styles.timebox}
+                onPress={() => setend(true)}
+              >
+                <Icon1 name="time-outline" size={20} color="black" />
+                <TextInput
+                  style={styles.timeinupt}
+                  onChangeText={setEndTimeState}
+                  value={endTime}
+                  placeholder="End Time"
+                  placeholderTextColor="#888"
+                  editable={false}
+                />
+              </TouchableOpacity>
+            </View>
+          </>
+        ) : (
+          <>
+            <Text style={[styles.label, { marginBottom: hp(2) }]}>
+              Lease Fee (Not More Than)
+            </Text>
 
-          <Text style={styles.label}>Set Time</Text>
-          <View style={styles.week}>
-            <View style={styles.timebox}>
-              <Icon1 name="time-outline" size={20} color="black" />
+            <View style={styles.inputWrapper}>
+              <Text style={styles.labeltxt}>Unit 1</Text>
               <TextInput
-                style={styles.timeinupt}
-                onChangeText={setStartTimeState}
-                value={startTime}
-                placeholder="Start Time"
+                style={styles.input}
+                onChangeText={setLeaseFeeState} // Update lease fee state
+                value={leaseFee}
+                placeholder="$0.00/Month"
                 placeholderTextColor="#888"
               />
             </View>
-            <Text style={[styles.labeltxt, { marginRight: 0 }]}>To</Text>
-            <View style={styles.timebox}>
-              <Icon1 name="time-outline" size={20} color="black" />
-              <TextInput
-                style={styles.timeinupt}
-                onChangeText={setEndTimeState}
-                value={endTime}
-                placeholder="End Time"
-                placeholderTextColor="#888"
-              />
-            </View>
-          </View>
-        </>
-      ) : (
-        <>
-          <Text style={[styles.label, { marginBottom: hp(2) }]}>
-            Lease Fee (Not More Than)
-          </Text>
-
-          <View style={styles.inputWrapper}>
-            <Text style={styles.labeltxt}>Unit 1</Text>
-            <TextInput
-              style={styles.input}
-              onChangeText={setLeaseFeeState} // Update lease fee state
-              value={leaseFee}
-              placeholder="$0.00/Month"
-              placeholderTextColor="#888"
-            />
-          </View>
-        </>
-      )}
-      <TouchableOpacity
-        style={[
-          styles.button,
-          {
-            marginTop:
-              state.role === "saloon" || state.role === "professional"
-                ? hp(1)
-                : hp(53),
-          },
-        ]}
-        // onPress={handleContinue}
-        onPressIn={() => navigation.navigate("subscription")}
-      >
-        <Text style={styles.buttonText}>Continue</Text>
-        <Icon name="navigate-next" size={25} color="white" />
-      </TouchableOpacity>
+          </>
+        )}
+        <TouchableOpacity
+          style={[
+            styles.button,
+            {
+              marginTop:
+                state.role === "saloon" || state.role === "professional"
+                  ? hp(1)
+                  : hp(53),
+            },
+          ]}
+          // onPress={handleContinue}
+          onPressIn={() =>
+            navigation.navigate(
+              state.role === "professional" ? "category" : "subscription"
+            )
+          }
+        >
+          <Text style={styles.buttonText}>Continue</Text>
+          <Icon name="navigate-next" size={25} color="white" />
+        </TouchableOpacity>
+      </ScrollView>
+      <DateTimePicker
+        isVisible={start}
+        mode="time"
+        onConfirm={handlestart}
+        onCancel={hidestartPicker}
+      />
+      <DateTimePicker
+        isVisible={end}
+        mode="time"
+        onConfirm={handleend}
+        onCancel={hideendPicker}
+      />
     </View>
   );
 };

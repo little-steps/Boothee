@@ -1,284 +1,510 @@
-import {
-  StyleSheet,
-  StatusBar,
-  TouchableOpacity,
-  Text,
-  View,
-  Image,
-  ScrollView,
-} from "react-native";
+// import {
+//   StyleSheet,
+//   StatusBar,
+//   TouchableOpacity,
+//   Text,
+//   View,
+//   Image,
+//   ScrollView,
+// } from "react-native";
+// import React from "react";
+// import Icon from "react-native-vector-icons/MaterialIcons";
+// import {
+//   widthPercentageToDP as wp,
+//   heightPercentageToDP as hp,
+// } from "react-native-responsive-screen";
+// import Colors, { images, fonts } from "../../../constant";
+// import { SwiperFlatList } from "react-native-swiper-flatlist";
+
+// const Privateprofiledetail = ({ navigation }) => {
+//   const data = [
+//     {
+//       img: images.private,
+//       text: "Visit Or Tour Places",
+//     },
+//     {
+//       img: images.private,
+//     },
+//     {
+//       img: images.private,
+//     },
+//   ];
+//   const render = ({ item }) => (
+//     <View style={styles.item}>
+//       <Image source={item.img} style={styles.imgs} resizeMode="contain" />
+//     </View>
+//   );
+//   return (
+//     <View style={styles.root}>
+//       <StatusBar
+//         backgroundColor="transparent"
+//         translucent={true}
+//         barStyle="dark-content"
+//       />
+//       <View>
+//         <SwiperFlatList
+//           autoplay
+//           autoplayDelay={3}
+//           autoplayLoop
+//           index={2}
+//           showPagination
+//           data={data}
+//           renderItem={render}
+//           paginationStyle={{ top: hp(27) }}
+//           paginationStyleItem={{ width: 8, height: 8, marginHorizontal: 4 }}
+//           paginationActiveColor={Colors.main}
+//           paginationDefaultColor="white"
+//         />
+//         <TouchableOpacity
+//           style={{ position: "absolute", top: hp(3), left: wp(3) }}
+//           onPress={() => navigation.goBack()}
+//         >
+//           <Image source={images.pp} resizeMode="cover" style={styles.pp} />
+//         </TouchableOpacity>
+//       </View>
+
+//       {/* <View style={styles.header}>
+//         <Image source={images.private} resizeMode="cover" style={styles.img} />
+//         <TouchableOpacity
+//           style={{position: 'absolute', top: hp(3), left: wp(3)}}
+//           onPress={() => navigation.goBack()}>
+//           <Image source={images.pp} resizeMode="cover" style={styles.pp} />
+//         </TouchableOpacity>
+//       </View> */}
+//       <ScrollView>
+//         <View style={styles.container}>
+//           <View style={[styles.headerview, { marginBottom: hp(2) }]}>
+//             <View style={[styles.headerview, { justifyContent: "flex-start" }]}>
+//               <Image
+//                 source={images.salon}
+//                 style={styles.img1}
+//                 resizeMode="contain"
+//               />
+//               <View
+//                 style={{
+//                   flexDirection: "column",
+//                   marginLeft: wp(2),
+//                   alignItems: "flex-start",
+//                 }}
+//               >
+//                 <Text style={styles.headtxt}>Private Suite</Text>
+//                 <View style={[styles.headerview, { marginTop: hp(0.5) }]}>
+//                   <Icon name="location-pin" size={14} color={"black"} />
+//                   <Text style={styles.headtxt1}>California</Text>
+//                 </View>
+//               </View>
+//             </View>
+//             <TouchableOpacity onPress={() => navigation.navigate("chat")}>
+//               <Image
+//                 source={images.message}
+//                 style={styles.message}
+//                 resizeMode="cover"
+//               />
+//             </TouchableOpacity>
+//           </View>
+//           <View
+//             style={{
+//               flexDirection: "row",
+//               alignItems: "center",
+//               justifyContent: "space-between",
+//               marginBottom: hp(1),
+//             }}
+//           >
+//             <Text style={styles.title}>About</Text>
+//             <TouchableOpacity
+//               style={{ flexDirection: "row", alignItems: "center" }}
+//               onPress={() => navigation.navigate("maplocation")}
+//             >
+//               <Image
+//                 source={images.global}
+//                 resizeMode="cover"
+//                 style={{ width: wp(4), height: wp(4), marginRight: wp(1) }}
+//               />
+
+//               <Text
+//                 style={{
+//                   color: Colors.main,
+//                   fontSize: 14,
+//                   fontFamily: fonts.medium,
+//                 }}
+//               >
+//                 See on Map
+//               </Text>
+//             </TouchableOpacity>
+//           </View>
+//           <Text style={styles.des}>
+//             At Jenny’s Private Suites, we blend beauty with artistry. Seeking
+//             makeup artists to join our team in crafting personalized looks that
+//             leave lasting impressions.
+//           </Text>
+//           <Text style={styles.title}>This Space can Accomodate</Text>
+//           <View style={styles.box}>
+//             <Text style={styles.boxtitile}>Hair Stylist</Text>
+//           </View>
+//           <View style={styles.box}>
+//             <Text style={styles.boxtitile}>Barber</Text>
+//           </View>
+//           <View style={styles.box}>
+//             <Text style={styles.boxtitile}>Esthetician</Text>
+//           </View>
+
+//           <Text style={[styles.title, { marginTop: hp(2) }]}>
+//             Available Units
+//           </Text>
+//           <View
+//             style={[
+//               styles.box,
+//               {
+//                 flexDirection: "row",
+//                 justifyContent: "space-between",
+//                 alignItems: "center",
+//               },
+//             ]}
+//           >
+//             <Text style={styles.txtr}>
+//               <Text style={styles.txtb}>Unit 1: </Text> Size 50 Sqft
+//             </Text>
+
+//             <Text style={styles.txtr}>
+//               <Text style={styles.txtb}>Rent </Text> $160/mon
+//             </Text>
+//           </View>
+
+//           <View
+//             style={[
+//               styles.box,
+//               {
+//                 flexDirection: "row",
+//                 justifyContent: "space-between",
+//                 alignItems: "center",
+//               },
+//             ]}
+//           >
+//             <Text style={styles.txtr}>
+//               <Text style={styles.txtb}>Unit 2: </Text> Size 60 Sqft
+//             </Text>
+
+//             <Text style={styles.txtr}>
+//               <Text style={styles.txtb}>Rent: </Text> $100/mon
+//             </Text>
+//           </View>
+
+//           <View
+//             style={[
+//               styles.box,
+//               {
+//                 flexDirection: "row",
+//                 justifyContent: "space-between",
+//                 alignItems: "center",
+//               },
+//             ]}
+//           >
+//             <Text style={styles.txtr}>
+//               <Text style={styles.txtb}>Unit 3: </Text> Size 20 Sqft
+//             </Text>
+
+//             <Text style={styles.txtr}>
+//               <Text style={styles.txtb}>Rent </Text> $200/mon
+//             </Text>
+//           </View>
+//         </View>
+//       </ScrollView>
+//     </View>
+//   );
+// };
+
+// export default Privateprofiledetail;
+
+// const styles = StyleSheet.create({
+//   container: {
+//     marginTop: hp(2),
+//     paddingHorizontal: wp(5),
+//   },
+//   headerview: {
+//     flexDirection: "row",
+//     alignItems: "center",
+//     justifyContent: "space-between",
+//   },
+//   img1: {
+//     width: wp(15),
+//     height: wp(15),
+//   },
+//   message: {
+//     width: wp(34),
+//     height: hp(5),
+//   },
+//   headtxt: {
+//     fontSize: 16,
+//     color: Colors.black,
+//     fontFamily: fonts.semibold,
+//   },
+//   headtxt1: {
+//     fontSize: 12,
+//     color: Colors.temp,
+//     fontFamily: fonts.medium,
+//   },
+//   root: {
+//     backgroundColor: "#FAF8F7",
+//     flex: 1,
+//   },
+//   header: {
+//     width: wp(100),
+//     height: hp(25),
+//   },
+//   img: {
+//     width: wp(100),
+//     height: hp(25),
+//   },
+//   pp: {
+//     width: wp(12),
+//     height: wp(12),
+//   },
+//   txtb: {
+//     fontSize: 14,
+//     fontFamily: fonts.semibold,
+//     color: "#524532",
+//   },
+//   txtr: {
+//     fontSize: 14,
+//     fontFamily: fonts.regular,
+//     color: Colors.temp,
+//   },
+//   title: {
+//     fontSize: 16,
+//     color: Colors.black,
+//     fontFamily: fonts.medium,
+//   },
+//   des: {
+//     fontSize: 14,
+//     color: "#7F7F7F",
+//     fontFamily: fonts.regular,
+//     marginBottom: hp(2),
+//   },
+//   box: {
+//     width: wp(90),
+//     height: hp(6),
+//     borderRadius: wp(3),
+//     justifyContent: "center",
+//     paddingHorizontal: wp(3),
+//     backgroundColor: Colors.white,
+//     marginTop: hp(2),
+//   },
+//   boxtitile: {
+//     fontSize: 14,
+//     color: Colors.black,
+//     fontFamily: fonts.medium,
+//   },
+//   item: {
+//     // flex: 1,
+//     width: wp(100),
+//     justifyContent: "center",
+//     alignItems: "center",
+//   },
+//   imgs: {
+//     width: wp(100),
+//     height: hp(32),
+//   },
+// });
 import React from "react";
+import {
+  ScrollView,
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  TextInput,
+  StatusBar,
+  Platform,
+} from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import Icon2 from "react-native-vector-icons/Ionicons";
+import Icon1 from "react-native-vector-icons/Feather";
+import Colors, { images, fonts } from "../../../constant";
+import Button from "../../../component/button";
+
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import Colors, { images, fonts } from "../../../constant";
-import { SwiperFlatList } from "react-native-swiper-flatlist";
-
 const Privateprofiledetail = ({ navigation }) => {
-  const data = [
-    {
-      img: images.private,
-      text: "Visit Or Tour Places",
-    },
-    {
-      img: images.private,
-    },
-    {
-      img: images.private,
-    },
-  ];
-  const render = ({ item }) => (
-    <View style={styles.item}>
-      <Image source={item.img} style={styles.imgs} resizeMode="contain" />
-    </View>
-  );
+  const profileData = {
+    image: require("../../../assets/images/man.png"),
+    name: "John Doe",
+    category: "Hair Specialist",
+    location: "San Francisco",
+    about:
+      "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
+  };
+
   return (
     <View style={styles.root}>
       <StatusBar
-        backgroundColor="transparent"
-        translucent={true}
+        backgroundColor="#FAF8F7"
+        translucent
         barStyle="dark-content"
       />
-      <View>
-        <SwiperFlatList
-          autoplay
-          autoplayDelay={3}
-          autoplayLoop
-          index={2}
-          showPagination
-          data={data}
-          renderItem={render}
-          paginationStyle={{ top: hp(27) }}
-          paginationStyleItem={{ width: 8, height: 8, marginHorizontal: 4 }}
-          paginationActiveColor={Colors.main}
-          paginationDefaultColor="white"
-        />
-        <TouchableOpacity
-          style={{ position: "absolute", top: hp(3), left: wp(3) }}
-          onPress={() => navigation.goBack()}
-        >
-          <Image source={images.pp} resizeMode="cover" style={styles.pp} />
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back-ios" size={20} color={Colors.black} />
         </TouchableOpacity>
       </View>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <Image source={profileData.image} style={styles.profileImage} />
+        <Text style={styles.name}>{profileData.name}</Text>
+        <View style={styles.locationContainer}>
+          <Icon name="location-pin" size={15} color={Colors.main} />
+          <Text style={styles.location}>{profileData.location}</Text>
+        </View>
 
-      {/* <View style={styles.header}>
-        <Image source={images.private} resizeMode="cover" style={styles.img} />
-        <TouchableOpacity
-          style={{position: 'absolute', top: hp(3), left: wp(3)}}
-          onPress={() => navigation.goBack()}>
-          <Image source={images.pp} resizeMode="cover" style={styles.pp} />
-        </TouchableOpacity>
-      </View> */}
-      <ScrollView>
-        <View style={styles.container}>
-          <View style={[styles.headerview, { marginBottom: hp(2) }]}>
-            <View style={[styles.headerview, { justifyContent: "flex-start" }]}>
-              <Image
-                source={images.salon}
-                style={styles.img1}
-                resizeMode="contain"
-              />
-              <View
-                style={{
-                  flexDirection: "column",
-                  marginLeft: wp(2),
-                  alignItems: "flex-start",
-                }}
-              >
-                <Text style={styles.headtxt}>Private Suite</Text>
-                <View style={[styles.headerview, { marginTop: hp(0.5) }]}>
-                  <Icon name="location-pin" size={14} color={"black"} />
-                  <Text style={styles.headtxt1}>California</Text>
-                </View>
-              </View>
-            </View>
-            <TouchableOpacity onPress={() => navigation.navigate("chat")}>
-              <Image
-                source={images.message}
-                style={styles.message}
-                resizeMode="cover"
-              />
-            </TouchableOpacity>
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: hp(1),
-            }}
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: wp(90),
+            marginTop: hp(3),
+          }}
+        >
+          <TouchableOpacity onPress={() => navigation.navigate("chat")}>
+            <Image
+              source={images.message}
+              style={styles.message}
+              resizeMode="cover"
+            />
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={{ flexDirection: "row", alignItems: "center" }}
+            onPress={() => navigation.navigate("maplocation")}
           >
-            <Text style={styles.title}>About</Text>
-            <TouchableOpacity
-              style={{ flexDirection: "row", alignItems: "center" }}
-              onPress={() => navigation.navigate("maplocation")}
+            <Image
+              source={images.global}
+              resizeMode="cover"
+              style={{ width: wp(4), height: wp(4), marginRight: wp(1) }}
+            />
+
+            <Text
+              style={{
+                color: Colors.main,
+                fontSize: 14,
+                fontFamily: fonts.medium,
+              }}
             >
-              <Image
-                source={images.global}
-                resizeMode="cover"
-                style={{ width: wp(4), height: wp(4), marginRight: wp(1) }}
-              />
+              See on Map
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-              <Text
-                style={{
-                  color: Colors.main,
-                  fontSize: 14,
-                  fontFamily: fonts.medium,
-                }}
-              >
-                See on Map
-              </Text>
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.des}>
-            At Jenny’s Private Suites, we blend beauty with artistry. Seeking
-            makeup artists to join our team in crafting personalized looks that
-            leave lasting impressions.
+        <Text style={styles.aboutTitle}>About Us</Text>
+        <Text style={styles.aboutText}>{profileData.about}</Text>
+        <Text style={styles.salaryTitle}>This Space can accommodate</Text>
+        <View style={styles.salaryInputContainer}>
+          <TextInput style={styles.salaryInput} editable={false} value="" />
+          <Text style={styles.salaryInputOverlayText}>
+            <Text style={styles.boldText}>Brow Artist</Text>
           </Text>
-          <Text style={styles.title}>This Space can Accomodate</Text>
-          <View style={styles.box}>
-            <Text style={styles.boxtitile}>Hair Stylist</Text>
-          </View>
-          <View style={styles.box}>
-            <Text style={styles.boxtitile}>Barber</Text>
-          </View>
-          <View style={styles.box}>
-            <Text style={styles.boxtitile}>Esthetician</Text>
-          </View>
+        </View>
 
-          <Text style={[styles.title, { marginTop: hp(2) }]}>
-            Available Units
+        <Text style={[styles.aboutTitle, { marginTop: hp(2) }]}>
+          Available Units
+        </Text>
+        <View
+          style={[
+            styles.box,
+            {
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            },
+          ]}
+        >
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Unit 1: </Text> 50 Sqft
           </Text>
-          <View
-            style={[
-              styles.box,
-              {
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-              },
-            ]}
+
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Rent </Text> $160/mon
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.box,
+            {
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            },
+          ]}
+        >
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Unit 2: </Text> 60 Sqft
+          </Text>
+
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Rent: </Text> $100/mon
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.box,
+            {
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            },
+          ]}
+        >
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Unit 3: </Text> 20 Sqft
+          </Text>
+
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Rent </Text> $200/mon
+          </Text>
+        </View>
+
+        <View style={[styles.header, { marginTop: hp(2) }]}>
+          <Text style={styles.top}>Private Suite Pictures</Text>
+          <Text
+            style={styles.see}
+            onPress={() => navigation.navigate("seeallpic")}
           >
-            <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Unit 1: </Text> Size 50 Sqft
-            </Text>
+            See All
+          </Text>
+        </View>
 
-            <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Rent </Text> $160/mon
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.box,
-              {
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-              },
-            ]}
-          >
-            <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Unit 2: </Text> Size 60 Sqft
-            </Text>
-
-            <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Rent: </Text> $100/mon
-            </Text>
-          </View>
-
-          <View
-            style={[
-              styles.box,
-              {
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
-              },
-            ]}
-          >
-            <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Unit 3: </Text> Size 20 Sqft
-            </Text>
-
-            <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Rent </Text> $200/mon
-            </Text>
-          </View>
+        <View
+          style={[styles.header, { marginTop: hp(0), marginBottom: hp(5) }]}
+        >
+          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
+          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
+          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
         </View>
       </ScrollView>
     </View>
   );
 };
-
 export default Privateprofiledetail;
-
 const styles = StyleSheet.create({
-  container: {
-    marginTop: hp(2),
-    paddingHorizontal: wp(5),
-  },
-  headerview: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  img1: {
-    width: wp(15),
-    height: wp(15),
+  tt: {
+    width: wp(28),
+    height: hp(15),
   },
   message: {
     width: wp(34),
     height: hp(5),
-  },
-  headtxt: {
-    fontSize: 16,
-    color: Colors.black,
-    fontFamily: fonts.semibold,
-  },
-  headtxt1: {
-    fontSize: 12,
-    color: Colors.temp,
-    fontFamily: fonts.medium,
-  },
-  root: {
-    backgroundColor: "#FAF8F7",
-    flex: 1,
-  },
-  header: {
-    width: wp(100),
-    height: hp(25),
-  },
-  img: {
-    width: wp(100),
-    height: hp(25),
-  },
-  pp: {
-    width: wp(12),
-    height: wp(12),
-  },
-  txtb: {
-    fontSize: 14,
-    fontFamily: fonts.semibold,
-    color: "#524532",
-  },
-  txtr: {
-    fontSize: 14,
-    fontFamily: fonts.regular,
-    color: Colors.temp,
-  },
-  title: {
-    fontSize: 16,
-    color: Colors.black,
-    fontFamily: fonts.medium,
-  },
-  des: {
-    fontSize: 14,
-    color: "#7F7F7F",
-    fontFamily: fonts.regular,
-    marginBottom: hp(2),
   },
   box: {
     width: wp(90),
@@ -289,19 +515,219 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.white,
     marginTop: hp(2),
   },
-  boxtitile: {
-    fontSize: 14,
+  label: {
+    fontSize: 16,
+    fontFamily: fonts.medium,
+    color: Colors.black,
+    marginBottom: hp(1),
+  },
+  title: {
+    fontSize: 16,
     color: Colors.black,
     fontFamily: fonts.medium,
   },
-  item: {
-    // flex: 1,
-    width: wp(100),
+  week: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    // marginVertical: hp(2),
+    marginBottom: hp(2),
+    width: wp(90),
+  },
+  timebox: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderRadius: wp(2),
+    borderWidth: 1,
+    borderColor: "#B6B6C24D",
     justifyContent: "center",
+    width: wp(40),
+    height: hp(5),
+    backgroundColor: Colors.white,
+  },
+  weekbox: {
+    width: wp(10),
+    height: wp(10),
+    borderRadius: wp(3),
+    borderWidth: 1,
+    borderColor: "#B6B6C24D",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.white,
+  },
+  txtb: {
+    fontSize: 14,
+    fontFamily: fonts.semibold,
+    color: "#AF9C80",
+  },
+  txtr: {
+    fontSize: 14,
+    fontFamily: fonts.regular,
+    color: Colors.temp,
+  },
+  weektxt: {
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: "#B6B6C2",
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: wp(90),
+    marginBottom: hp(1),
+  },
+  top: {
+    fontSize: 16,
+    color: Colors.black,
+    fontFamily: fonts.semibold,
+  },
+  see: {
+    fontSize: 12,
+    color: Colors.main,
+    fontFamily: fonts.regular,
+  },
+  root: {
+    backgroundColor: "#FAF8F7",
+    flex: 1,
+    paddingHorizontal: wp(5),
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
+  },
+  textTitle: {
+    color: "#282828",
+    fontFamily: "Inter_500Medium",
+    fontSize: 16,
+  },
+
+  textRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  textAction: {
+    color: "#AF9C80",
+    fontFamily: "Inter_500Medium", // Font family
+    fontSize: 12, // Font size
+  },
+  timeinupt: {
+    width: wp(31),
+    height: hp(5),
+    color: "#B6B6C2",
+    fontSize: 12,
+  },
+  container: {
+    flex: 1,
+    backgroundColor: "#FAF8F7",
+  },
+  sendIcon: {
+    color: "white",
+    transform: [{ rotate: "315deg" }],
+  },
+  contentContainer: {
     alignItems: "center",
   },
-  imgs: {
-    width: wp(100),
-    height: hp(32),
+  profileImage: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+  },
+  name: {
+    fontSize: 18,
+    fontFamily: fonts.medium,
+    marginTop: hp(1),
+    color: Colors.black,
+    textAlign: "center",
+  },
+  category: {
+    fontSize: 14,
+    fontFamily: fonts.regular,
+    color: Colors.black,
+    marginTop: hp(0.5),
+    textAlign: "center",
+  },
+  locationContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: 5,
+  },
+  location: {
+    fontSize: 14,
+    marginLeft: wp(1),
+    fontFamily: fonts.regular,
+    color: Colors.black,
+  },
+  messageButton: {
+    flexDirection: "row",
+    backgroundColor: "#AF9C80",
+    padding: 10,
+    borderRadius: wp(2),
+    width: wp(36),
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: hp(3),
+  },
+  messageText: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: Colors.white,
+    marginRight: wp(2),
+  },
+  aboutTitle: {
+    fontSize: 16,
+    fontFamily: fonts.medium,
+    color: Colors.black,
+    marginTop: hp(3),
+    textAlign: "left",
+    alignSelf: "flex-start",
+  },
+  aboutText: {
+    textAlign: "left",
+    marginTop: hp(1),
+    fontSize: 14,
+    color: Colors.temp,
+    alignSelf: "flex-start",
+    fontFamily: fonts.regular,
+  },
+  salaryTitle: {
+    fontSize: 16,
+    fontFamily: fonts.medium,
+    color: Colors.black,
+    marginTop: hp(3),
+    textAlign: "left",
+    alignSelf: "flex-start",
+  },
+  salaryInputContainer: {
+    alignSelf: "flex-start",
+    width: "100%",
+    position: "relative",
+    marginTop: 10,
+  },
+  salaryInput: {
+    fontSize: 14,
+    padding: 10,
+    backgroundColor: "#fff",
+    minWidth: "100%",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 10,
+    color: "transparent",
+  },
+  salaryInputOverlayText: {
+    position: "absolute",
+    left: 12,
+    top: 12,
+    fontSize: 14,
+    color: "#333",
+  },
+  boldText: {
+    color: "#AF9C80",
+    fontSize: 14,
+    fontFamily: fonts.semibold,
+  },
+  highlightText: {
+    color: "#AF9C80",
+    fontSize: 14,
+    fontFamily: fonts.semibold,
   },
 });
