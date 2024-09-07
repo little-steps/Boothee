@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, { useContext, useState } from "react";
 import {
   StyleSheet,
   StatusBar,
@@ -8,76 +8,24 @@ import {
   Platform,
   Alert,
   Modal,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import Icon1 from 'react-native-vector-icons/Entypo';
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import Icon1 from "react-native-vector-icons/Entypo";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-import Button from '../../../component/button';
-import {AppContext} from '../../../context/AppContext';
-import Icon3 from 'react-native-vector-icons/Ionicons';
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import Button from "../../../component/button";
+import Icon3 from "react-native-vector-icons/Ionicons";
+import { useSelector } from "react-redux";
 
-const Subscription = ({navigation}) => {
-  const {state} = useContext(AppContext);
+const Subscription = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const [modalview, setmodalview] = useState(false);
-  const [radio, setradio] = useState('mon');
-  console.log('state.role', state.role);
-  const handleTryForFree = async () => {
-    console.log('role', state.role);
-
-    try {
-      const payload = {
-        username: state.saloonName || state.email.split('@')[0],
-        role: state.role,
-        email: state.email,
-        password: state.password,
-        phoneNumber: state.phoneNumber,
-        address: state.location,
-        positioneAvailable: state.positioneAvailable,
-        whatWeOffer: state.whatWeOffer,
-        logo: state.logo,
-        leaseFee: state.leaseFee,
-        boothRent: state.boothRent,
-        commission: state.commission,
-        salary: state.salary,
-        hourlyRate: state.hourlyRate,
-        startTime: state.startTime,
-        endTime: state.endTime,
-        selectedDays: state.selectedDays,
-        aboutUs: state.aboutUs,
-      };
-
-      console.log('payload', payload);
-
-      const response = await fetch(URL + '/api/users/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (response.status === 201) {
-        navigation.navigate('signin');
-      } else {
-        console.log('response', response);
-        const errorMessage = await response.text();
-        Alert.alert(
-          'Signup Failed',
-          errorMessage || 'Something went wrong. Please try again.',
-        );
-      }
-    } catch (error) {
-      console.error('Error during signup:', error);
-      Alert.alert(
-        'Error',
-        'Unable to connect to the server. Please try again later.',
-      );
-    }
-  };
+  const [radio, setradio] = useState("mon");
+  console.log("userType", userType);
 
   return (
     <View style={styles.container}>
@@ -91,9 +39,9 @@ const Subscription = ({navigation}) => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Subscriptions</Text>
-        <View style={{width: 24}} />
+        <View style={{ width: 24 }} />
       </View>
-      <View style={{flex: 1}}>
+      <View style={{ flex: 1 }}>
         <View style={styles.box}>
           <Text style={styles.start}>Start</Text>
           <Text style={styles.free}>Free</Text>
@@ -112,13 +60,13 @@ const Subscription = ({navigation}) => {
 
             <Text style={styles.txt}>See Limited number of matches</Text>
           </View>
-          <View style={{alignSelf: 'center'}}>
+          <View style={{ alignSelf: "center" }}>
             <Button
               text="Try For Free"
               top="5"
               bor="2"
               wid="82"
-              mov={() => handleTryForFree()}
+              mov={() => console.log("first")}
               // mov={handleTryForFree}
             />
           </View>
@@ -126,29 +74,32 @@ const Subscription = ({navigation}) => {
         <View style={styles.box}>
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            }}>
-            <View style={{flexDirection: 'column'}}>
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <View style={{ flexDirection: "column" }}>
               <Text style={styles.start}>Grow</Text>
               <Text style={styles.free}>$9.99/mo</Text>
             </View>
             <View
               style={{
-                backgroundColor: '#F5F2EF',
+                backgroundColor: "#F5F2EF",
                 width: wp(30),
                 height: hp(5),
-                alignItems: 'center',
-                justifyContent: 'center',
+                alignItems: "center",
+                justifyContent: "center",
                 borderRadius: wp(2),
-              }}>
+              }}
+            >
               <Text
                 style={{
                   fontSize: 12,
                   color: Colors.main,
                   fontFamily: fonts.medium,
-                }}>
+                }}
+              >
                 Auto renewal
               </Text>
             </View>
@@ -180,7 +131,7 @@ const Subscription = ({navigation}) => {
 
             <Text style={styles.txt}>$20 off yearly subscription</Text>
           </View>
-          <View style={{alignSelf: 'center'}}>
+          <View style={{ alignSelf: "center" }}>
             <Button
               text="Try Today"
               top="5"
@@ -196,17 +147,19 @@ const Subscription = ({navigation}) => {
         animationType="slide"
         transparent={true}
         visible={modalview}
-        onRequestClose={() => setmodalview(false)}>
+        onRequestClose={() => setmodalview(false)}
+      >
         <View style={styles.modalOverlayCentered}>
           <View style={styles.modalViewCentered}>
             <View style={styles.radibew}>
               <TouchableOpacity
                 style={styles.radibews}
-                onPress={() => setradio('mon')}>
+                onPress={() => setradio("mon")}
+              >
                 <View>
                   <Icon3
                     name={
-                      radio == 'mon' ? 'radio-button-on' : 'radio-button-off'
+                      radio == "mon" ? "radio-button-on" : "radio-button-off"
                     }
                     size={18}
                     color={Colors.main}
@@ -218,11 +171,12 @@ const Subscription = ({navigation}) => {
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.radibews}
-                onPress={() => setradio('yes')}>
+                onPress={() => setradio("yes")}
+              >
                 <View>
                   <Icon3
                     name={
-                      radio == 'yes' ? 'radio-button-on' : 'radio-button-off'
+                      radio == "yes" ? "radio-button-on" : "radio-button-off"
                     }
                     size={18}
                     color={Colors.main}
@@ -237,19 +191,22 @@ const Subscription = ({navigation}) => {
               <TouchableOpacity
                 style={[
                   styles.buttonFullWidth,
-                  {backgroundColor: Colors.white},
+                  { backgroundColor: Colors.white },
                 ]}
                 onPress={() => setmodalview(false)}
-                activeOpacity={0.6}>
+                activeOpacity={0.6}
+              >
                 <Text
-                  style={[styles.textStyleFullWidth, {color: Colors.black}]}>
+                  style={[styles.textStyleFullWidth, { color: Colors.black }]}
+                >
                   Cancel
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.buttonFullWidth, styles.buttonDividerTop]}
                 onPress={() => setmodalview(false)}
-                activeOpacity={0.6}>
+                activeOpacity={0.6}
+              >
                 <Text style={styles.textStyleFullWidth}>Buy Now</Text>
               </TouchableOpacity>
             </View>
@@ -265,28 +222,28 @@ export default Subscription;
 const styles = StyleSheet.create({
   modalOverlayCentered: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.6)",
   },
   buttonFullWidth: {
     width: wp(25),
     height: hp(4.5),
     backgroundColor: Colors.main,
     borderRadius: wp(2),
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
     borderColor: Colors.main,
   },
   radibew: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
+    flexDirection: "column",
+    alignItems: "flex-start",
     width: wp(70),
   },
   radibews: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     borderBottomColor: Colors.placeholder,
     borderBottomWidth: 0.5,
     paddingBottom: hp(1),
@@ -301,47 +258,47 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   vw: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     width: wp(60),
     marginTop: hp(4),
   },
   modalViewCentered: {
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: wp(3),
-    padding: wp('5%'),
-    alignItems: 'center',
-    width: wp('75%'),
+    padding: wp("5%"),
+    alignItems: "center",
+    width: wp("75%"),
   },
   modalText: {
-    marginBottom: hp('2%'),
-    textAlign: 'center',
+    marginBottom: hp("2%"),
+    textAlign: "center",
     // fontSize: rf(2),
-    color: '#333',
+    color: "#333",
   },
 
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == 'ios' ? hp(0) : hp(5),
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
   },
   head: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: hp(0.2),
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingBottom: hp('2%'),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    paddingBottom: hp("2%"),
     marginBottom: hp(2),
   },
   headerTitle: {
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.medium,
     fontSize: 18,
@@ -379,17 +336,17 @@ const styles = StyleSheet.create({
     width: wp(70),
     height: hp(0.8),
     borderRadius: wp(2),
-    backgroundColor: '#c7b9a3',
-    alignSelf: 'center',
+    backgroundColor: "#c7b9a3",
+    alignSelf: "center",
     marginBottom: hp(3),
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   subbar: {
     width: wp(15),
     height: hp(0.8),
     borderRadius: wp(2),
-    backgroundColor: '#5d503c',
-    overflow: 'hidden',
+    backgroundColor: "#5d503c",
+    overflow: "hidden",
   },
   txt1: {
     color: Colors.black,

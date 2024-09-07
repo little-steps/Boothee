@@ -20,7 +20,11 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
+import { useSelector } from "react-redux";
+
 const Prohome = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const refRBSheet = useRef();
   const [btn, setbtn] = useState("Salons");
   const [password, setpassword] = useState("");

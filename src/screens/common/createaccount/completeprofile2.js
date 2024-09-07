@@ -15,10 +15,12 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import AppContext
 import Geolocation from "react-native-geolocation-service";
+import { useSelector } from "react-redux";
 
 const Completeprofile2 = ({ navigation, route }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   useEffect(() => {
     if (Platform.OS === "android") {
       requestLocationPermission();
@@ -28,17 +30,14 @@ const Completeprofile2 = ({ navigation, route }) => {
   }, []);
 
   const user = route.params?.type;
-  const { setLocation, state } = useContext(AppContext); // Access the setLocation function from context
   const handleAllowLocation = () => {
     requestLocationPermission();
     const simulatedLocation = "Los Angeles, USA";
-    setLocation(simulatedLocation);
     navigation.navigate("location", { type: user });
   };
 
   const handleEnterLocationManually = () => {
     const manualLocation = "San Francisco, USA";
-    setLocation(manualLocation);
     navigation.navigate("location", { type: user }); // Navigate to the next screen
   };
 
@@ -98,9 +97,9 @@ const Completeprofile2 = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp((3 / 6) * 70)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((5 / 8) * 70)
                   : wp((3 / 7) * 70),
             },
@@ -108,9 +107,9 @@ const Completeprofile2 = ({ navigation, route }) => {
         />
       </View>
       <Text style={styles.description}>
-        {state.role == "saloon"
+        {userType == "salon"
           ? "Tell us where your Salon is located"
-          : state.role == "privateSuite"
+          : userType == "private"
           ? "Tell us where your Private Suit is located"
           : "Indicate your preferred location or area for employment"}
       </Text>

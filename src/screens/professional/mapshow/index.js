@@ -13,7 +13,11 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import MapView from "react-native-maps";
+import { useSelector } from "react-redux";
+
 const Maplocation = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   return (
     <View style={styles.root}>
       <MapView

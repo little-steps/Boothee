@@ -25,7 +25,6 @@ import Mesg from "../screens/salonsuit/mesg";
 import Privateprofile from "../screens/common/createaccount/privateprofile";
 import Privateprofile2 from "../screens/common/createaccount/privateprofile2";
 import Pro from "../screens/common/createaccount/pro";
-import Pro1 from "../screens/common/createaccount/pro1";
 import Probottomtab from "../component/probottomtab";
 import Privacy from "../screens/salonsuit/privacy";
 import Salonprofile from "../screens/professional/salonprofile";
@@ -80,7 +79,6 @@ export default function index() {
         <Stack.Screen name="privateprofile" component={Privateprofile} />
         <Stack.Screen name="privateprofile2" component={Privateprofile2} />
         <Stack.Screen name="pro" component={Pro} />
-        <Stack.Screen name="pro1" component={Pro1} />
         <Stack.Screen name="probottomtab" component={Probottomtab} />
         <Stack.Screen name="privacy" component={Privacy} />
         <Stack.Screen name="salonprofile" component={Salonprofile} />

@@ -8,42 +8,43 @@ import {
   StatusBar,
   Platform,
   Alert,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-
+} from "react-native";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import { useSelector } from "react-redux";
 
 const notifications = [
   {
-    id: '1',
-    userImage: require('../../../assets/images/man.png'),
-    userName: 'Alice Johnson',
-    action: 'commented on your post.',
-    time: '5 mins ago',
+    id: "1",
+    userImage: require("../../../assets/images/man.png"),
+    userName: "Alice Johnson",
+    action: "commented on your post.",
+    time: "5 mins ago",
   },
   {
-    id: '2',
-    userImage: require('../../../assets/images/man.png'),
-    userName: 'Bob Smith',
-    action: 'liked your picture.',
-    time: '20 mins ago',
+    id: "2",
+    userImage: require("../../../assets/images/man.png"),
+    userName: "Bob Smith",
+    action: "liked your picture.",
+    time: "20 mins ago",
   },
   {
-    id: '3',
-    userImage: require('../../../assets/images/man.png'),
-    userName: 'Charlie Brown',
-    action: 'started following you.',
-    time: '1 hour ago',
+    id: "3",
+    userImage: require("../../../assets/images/man.png"),
+    userName: "Charlie Brown",
+    action: "started following you.",
+    time: "1 hour ago",
   },
   // Add more notifications as needed
 ];
 
 const Notification = () => {
-  const renderItem = ({item}) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
+  const renderItem = ({ item }) => {
     return (
       <TouchableOpacity style={styles.notificationContainer}>
         <Image source={item.userImage} style={styles.userImage} />
@@ -66,11 +67,11 @@ const Notification = () => {
         barStyle="dark-content"
       />
       <Text style={styles.header}>Notifications</Text>
-      <View style={{flex: 1, width: wp(90)}}>
+      <View style={{ flex: 1, width: wp(90) }}>
         <FlatList
           data={notifications}
           renderItem={renderItem}
-          keyExtractor={item => item.id}
+          keyExtractor={(item) => item.id}
         />
       </View>
     </View>
@@ -80,36 +81,36 @@ export default Notification;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF8F7',
-    alignItems: 'center',
-    paddingTop: Platform.OS == 'ios' ? hp(0) : hp(5),
+    backgroundColor: "#FAF8F7",
+    alignItems: "center",
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
 
     paddingHorizontal: wp(5),
   },
   header: {
     fontSize: 18,
     fontFamily: fonts.semibold,
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     marginBottom: hp(3),
   },
   notificationContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingHorizontal: wp(2),
     paddingVertical: hp(2),
     borderBottomWidth: 1,
-    borderBottomColor: '#ccc',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    borderBottomColor: "#ccc",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   userImage: {
-    width: wp('12%'),
-    height: wp('12%'),
-    borderRadius: wp('6%'),
+    width: wp("12%"),
+    height: wp("12%"),
+    borderRadius: wp("6%"),
   },
   notificationTextContainer: {
     flex: 1,
-    marginLeft: wp('2.5%'),
+    marginLeft: wp("2.5%"),
   },
   userName: {
     fontSize: 14,
@@ -125,6 +126,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: Colors.black,
     fontFamily: fonts.medium,
-    marginTop: hp('0.5%'),
+    marginTop: hp("0.5%"),
   },
 });

@@ -15,7 +15,7 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext";
+import { useSelector } from "react-redux";
 
 const categoriesData = [
   {
@@ -145,7 +145,7 @@ const categoriesData = [
 ];
 
 const Step1 = ({ navigation }) => {
-  const { setPositioneAvailable, state } = useContext(AppContext);
+  const userType = useSelector((state) => state?.user?.cat);
 
   const [expandedCategory, setExpandedCategory] = useState(null);
 
@@ -184,8 +184,7 @@ const Step1 = ({ navigation }) => {
 
   const handleContinue = () => {
     console.log("selectedCategoriesState", selectedCategoriesState);
-    setPositioneAvailable(selectedCategoriesState);
-    navigation.navigate(state.role == "saloon" ? "stepsaloon" : "step2");
+    navigation.navigate(userType == "salon" ? "stepsaloon" : "step2");
   };
 
   const renderSubcategories = (subcategories) => {
@@ -284,9 +283,9 @@ const Step1 = ({ navigation }) => {
                   styles.subbar,
                   {
                     width:
-                      state.role == "saloon"
+                      userType == "salon"
                         ? wp((4 / 6) * 70)
-                        : state.role == "privateSuite"
+                        : userType == "private"
                         ? wp((6 / 8) * 70)
                         : wp((4 / 7) * 70),
                   },
@@ -295,9 +294,9 @@ const Step1 = ({ navigation }) => {
             </View>
 
             <Text style={styles.description}>
-              {state.role === "saloon"
+              {userType === "salon"
                 ? "What type of services your salon offers"
-                : state.role === "professional"
+                : userType === "professional"
                 ? "Select your Expertise and Specialties."
                 : "What kind of Professionals your Space can accommodate"}
             </Text>

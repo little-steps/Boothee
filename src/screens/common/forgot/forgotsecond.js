@@ -1,4 +1,4 @@
-import React, {useState, useRef} from 'react';
+import React, { useState, useRef } from "react";
 import {
   View,
   TextInput,
@@ -8,20 +8,23 @@ import {
   Alert,
   SafeAreaView,
   StatusBar,
-  Platform
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import Colors, {images, fonts} from '../../../constant';
+  Platform,
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import Colors, { images, fonts } from "../../../constant";
+import { useSelector } from "react-redux";
 
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-const Forgotsecond = ({navigation}) => {
-  const [otp1, setOtp1] = useState('');
-  const [otp2, setOtp2] = useState('');
-  const [otp3, setOtp3] = useState('');
-  const [otp4, setOtp4] = useState('');
+} from "react-native-responsive-screen";
+const Forgotsecond = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
+  const [otp1, setOtp1] = useState("");
+  const [otp2, setOtp2] = useState("");
+  const [otp3, setOtp3] = useState("");
+  const [otp4, setOtp4] = useState("");
 
   const ref_input1 = useRef();
   const ref_input2 = useRef();
@@ -49,8 +52,8 @@ const Forgotsecond = ({navigation}) => {
         if (!text) {
           ref_input3.current.focus();
         } else if (otp1 && otp2 && otp3 && text) {
-          Alert.alert('OTP Entered', `${otp1}${otp2}${otp3}${text}`);
-          navigation.navigate('NextScreen');
+          Alert.alert("OTP Entered", `${otp1}${otp2}${otp3}${text}`);
+          navigation.navigate("NextScreen");
         }
         break;
     }
@@ -63,8 +66,9 @@ const Forgotsecond = ({navigation}) => {
         barStyle="dark-content"
       />
       <TouchableOpacity
-        style={{alignSelf: 'flex-start'}}
-        onPress={() => navigation.goBack()}>
+        style={{ alignSelf: "flex-start" }}
+        onPress={() => navigation.goBack()}
+      >
         <Icon
           name="keyboard-arrow-left"
           size={30}
@@ -80,7 +84,7 @@ const Forgotsecond = ({navigation}) => {
       <View style={styles.otpContainer}>
         <TextInput
           style={styles.otpInput}
-          onChangeText={text => handleInput(text, 1)}
+          onChangeText={(text) => handleInput(text, 1)}
           value={otp1}
           keyboardType="numeric"
           maxLength={1}
@@ -89,7 +93,7 @@ const Forgotsecond = ({navigation}) => {
         />
         <TextInput
           style={styles.otpInput}
-          onChangeText={text => handleInput(text, 2)}
+          onChangeText={(text) => handleInput(text, 2)}
           value={otp2}
           keyboardType="numeric"
           maxLength={1}
@@ -97,7 +101,7 @@ const Forgotsecond = ({navigation}) => {
         />
         <TextInput
           style={styles.otpInput}
-          onChangeText={text => handleInput(text, 3)}
+          onChangeText={(text) => handleInput(text, 3)}
           value={otp3}
           keyboardType="numeric"
           maxLength={1}
@@ -105,7 +109,7 @@ const Forgotsecond = ({navigation}) => {
         />
         <TextInput
           style={styles.otpInput}
-          onChangeText={text => handleInput(text, 4)}
+          onChangeText={(text) => handleInput(text, 4)}
           value={otp4}
           keyboardType="numeric"
           maxLength={1}
@@ -114,10 +118,11 @@ const Forgotsecond = ({navigation}) => {
       </View>
       <View style={styles.containerResend}>
         <Text style={styles.baseText}>
-          Not received code?{' '}
+          Not received code?{" "}
           <Text
             style={styles.coloredText}
-            onPress={() => console.log('Resend code')}>
+            onPress={() => console.log("Resend code")}
+          >
             Resend
           </Text>
         </Text>
@@ -126,8 +131,9 @@ const Forgotsecond = ({navigation}) => {
       <TouchableOpacity
         style={styles.button}
         onPress={() => {
-          navigation.navigate('forgotthird');
-        }}>
+          navigation.navigate("forgotthird");
+        }}
+      >
         <Text style={styles.buttonText}>Verify</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
@@ -140,12 +146,12 @@ export default Forgotsecond;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     // justifyContent: 'center',
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == 'ios' ? hp(0) :  hp(5),
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
 
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
   },
   baseText: {
     fontSize: 14,
@@ -153,8 +159,8 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
   },
   arrow: {
-    marginRight: wp('1.5%'),
-    alignSelf: 'flex-start',
+    marginRight: wp("1.5%"),
+    alignSelf: "flex-start",
     paddingVertical: wp(1),
     marginBottom: hp(20),
   },
@@ -164,53 +170,53 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   containerResend: {
-    marginBottom: hp('6%'),
+    marginBottom: hp("6%"),
   },
 
   titleText: {
     fontSize: 24,
     fontFamily: fonts.semibold,
     color: Colors.black,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitleText: {
     fontSize: 16, // Responsive font size
     color: Colors.temp,
-    textAlign: 'center',
-    marginBottom: hp('6%'),
-    paddingHorizontal: wp('7%'),
+    textAlign: "center",
+    marginBottom: hp("6%"),
+    paddingHorizontal: wp("7%"),
   },
   otpContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: wp('80%'),
-    alignSelf: 'center',
-    marginBottom: hp('2.5%'),
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: wp("80%"),
+    alignSelf: "center",
+    marginBottom: hp("2.5%"),
   },
   otpInput: {
-    width: wp('15%'),
-    height: hp('7%'),
+    width: wp("15%"),
+    height: hp("7%"),
     borderWidth: 2,
-    borderColor: '#ccc',
-    backgroundColor: 'white',
-    textAlign: 'center',
-    fontSize: hp('2.5%'),
+    borderColor: "#ccc",
+    backgroundColor: "white",
+    textAlign: "center",
+    fontSize: hp("2.5%"),
     borderRadius: 10,
-    marginHorizontal: wp('2%'),
+    marginHorizontal: wp("2%"),
   },
   button: {
-    flexDirection: 'row',
-    backgroundColor: '#AF9C80',
-    width: wp('90%'),
-    justifyContent: 'center',
-    alignItems: 'center',
+    flexDirection: "row",
+    backgroundColor: "#AF9C80",
+    width: wp("90%"),
+    justifyContent: "center",
+    alignItems: "center",
     height: hp(6),
     borderRadius: 25,
     marginTop: hp(4.2),
   },
   buttonText: {
     color: Colors.white,
-    marginRight: wp('2%'),
+    marginRight: wp("2%"),
     fontSize: 16,
     fontFamily: fonts.medium,
     letterSpacing: 1,

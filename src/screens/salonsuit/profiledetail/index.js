@@ -15,12 +15,14 @@ import Icon2 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Icon3 from "react-native-vector-icons/Ionicons";
-
+import { useSelector } from "react-redux";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 const Profiledetail = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",

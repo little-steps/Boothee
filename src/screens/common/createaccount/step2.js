@@ -14,18 +14,19 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import the context
 import ImagePicker from "react-native-image-crop-picker";
+import { useSelector } from "react-redux";
 
 const Step2 = ({ navigation, route }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const user = route.params?.type;
-  const { setSaloonLogo, state } = useContext(AppContext);
   const [img, setimg] = useState("");
   const handleContinue = () => {
     // Save the saloon logo to the context
     // setSaloonLogo('saloonLogo');
     // Navigate to the next step
-    navigation.navigate(state.role === "professional" ? "pro" : "step3", {
+    navigation.navigate(userType === "professional" ? "pro" : "step3", {
       type: user,
     });
   };
@@ -60,9 +61,9 @@ const Step2 = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp(70 / 5)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((7 / 8) * 70)
                   : wp((5 / 7) * 70),
             },
@@ -70,9 +71,9 @@ const Step2 = ({ navigation, route }) => {
         />
       </View>
       <Text style={styles.description}>
-        {state.role === "professional"
+        {userType === "professional"
           ? "Let's add your profile picture"
-          : state.role === "salon"
+          : userType === "salon"
           ? "Let's add your saloon's logo for a personalized touch"
           : "Let's add your Private Suit's logo for a personalized touch"}
       </Text>
@@ -80,7 +81,7 @@ const Step2 = ({ navigation, route }) => {
         <TouchableOpacity onPress={() => selectImages()}>
           {img == "" ? (
             <Image
-              source={state.role === "professional" ? images.propic : images.i}
+              source={userType === "professional" ? images.propic : images.i}
               resizeMode="contain"
               style={styles.pro}
             />

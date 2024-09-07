@@ -17,15 +17,15 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import AppContext
+import { useSelector } from "react-redux";
 
 const Privateprofile = ({ navigation, route }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const user = route.params?.type;
   const [modalVisible, setmodalVisible] = useState(false);
   const [no, setno] = useState(1);
   const [val, setval] = useState("");
-  const { state } = useContext(AppContext);
-  console.log(state.role);
   return (
     <View style={styles.container}>
       <StatusBar
@@ -46,9 +46,9 @@ const Privateprofile = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp(70 / 6)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((2 / 8) * 70)
                   : wp(70 / 7),
             },

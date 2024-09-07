@@ -18,26 +18,15 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import the context
-import { URL } from "../../../constant/appConstant";
 import moment from "moment";
+import { useSelector } from "react-redux";
 
 const Step3 = ({ navigation, route }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const user = route.params?.type;
   const [start, setstart] = useState(false);
   const [end, setend] = useState(false);
-
-  const {
-    setLeaseFee,
-    setBoothRent,
-    setCommission,
-    setSalary,
-    setHourlyRate,
-    setStartTime,
-    setEndTime,
-    toggleSelectedDay, // Access toggleSelectedDay
-    state,
-  } = useContext(AppContext); // Access context setters
 
   const [leaseFee, setLeaseFeeState] = useState("");
   const [boothRent, setBoothRentState] = useState("");
@@ -46,70 +35,6 @@ const Step3 = ({ navigation, route }) => {
   const [hourlyRate, setHourlyRateState] = useState("");
   const [startTime, setStartTimeState] = useState("");
   const [endTime, setEndTimeState] = useState("");
-  console.log(startTime, endTime);
-  const handleContinue = async () => {
-    setLeaseFee(leaseFee);
-    setBoothRent(boothRent);
-    setCommission(commission);
-    setSalary(salary);
-    setHourlyRate(hourlyRate);
-    setStartTime(startTime);
-    setEndTime(endTime);
-
-    if (state.role === "professional") {
-      try {
-        const payload = {
-          username: state.saloonName || state.email.split("@")[0],
-          role: state.role,
-          email: state.email,
-          password: state.password,
-          phoneNumber: state.phoneNumber,
-          address: state.location,
-          positionAvailable: state.positionAvailable, // Corrected from `positioneAvailable`
-          whatWeOffer: state.whatWeOffer,
-          logo: state.logo,
-          leaseFee: state.leaseFee,
-          boothRent: state.boothRent,
-          commission: state.commission,
-          salary: state.salary,
-          hourlyRate: state.hourlyRate,
-          startTime: state.startTime,
-          endTime: state.endTime,
-          selectedDays: state.selectedDays,
-          aboutUs: state.aboutUs,
-        };
-
-        console.log("payload", payload);
-
-        const response = await fetch(URL + "/api/users/register", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(payload),
-        });
-
-        if (response.status === 201) {
-          navigation.navigate("signin");
-        } else {
-          console.log("response", response);
-          const errorMessage = await response.text();
-          Alert.alert(
-            "Signup Failed",
-            errorMessage || "Something went wrong. Please try again."
-          );
-        }
-      } catch (error) {
-        console.error("Error during signup:", error);
-        Alert.alert(
-          "Error",
-          "Unable to connect to the server. Please try again later."
-        );
-      }
-    } else {
-      navigation.navigate("subscription");
-    }
-  };
 
   const daysOfWeek = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
 
@@ -157,9 +82,9 @@ const Step3 = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp((6 / 6) * 70)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((8 / 8) * 70)
                   : wp((7 / 7) * 70),
             },
@@ -168,13 +93,13 @@ const Step3 = ({ navigation, route }) => {
       </View>
       <ScrollView>
         <Text style={styles.description}>
-          {state.role === "privateSuite"
+          {userType === "private"
             ? "Tell Us Your Lease Fee for Each Unit Separately"
-            : state.role === "professional"
+            : userType === "professional"
             ? "Tell Us Your Salary Expectations"
             : "Tell Us Your Salary Packages"}
         </Text>
-        {state.role === "saloon" || state.role === "professional" ? (
+        {userType === "salon" || userType === "professional" ? (
           <>
             <Text style={styles.label}>Booth Rent</Text>
 
@@ -242,7 +167,7 @@ const Step3 = ({ navigation, route }) => {
             </View>
 
             <Text style={[styles.description, { marginBottom: hp(0) }]}>
-              {state.role === "professional"
+              {userType === "professional"
                 ? "Select your working days"
                 : "Select Your Operational Days"}
             </Text>
@@ -251,24 +176,10 @@ const Step3 = ({ navigation, route }) => {
               {daysOfWeek.map((day, index) => (
                 <TouchableOpacity
                   key={index}
-                  style={[
-                    styles.weekbox,
-                    state.selectedDays.includes(day) && {
-                      backgroundColor: Colors.main,
-                    },
-                  ]}
+                  style={styles.weekbox}
                   onPress={() => toggleSelectedDay(day)}
                 >
-                  <Text
-                    style={[
-                      styles.weektxt,
-                      state.selectedDays.includes(day) && {
-                        color: Colors.white,
-                      },
-                    ]}
-                  >
-                    {day}
-                  </Text>
+                  <Text style={styles.weektxt}>{day}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -328,7 +239,7 @@ const Step3 = ({ navigation, route }) => {
             styles.button,
             {
               marginTop:
-                state.role === "saloon" || state.role === "professional"
+                userType === "salon" || userType === "professional"
                   ? hp(1)
                   : hp(53),
             },
@@ -336,7 +247,7 @@ const Step3 = ({ navigation, route }) => {
           // onPress={handleContinue}
           onPressIn={() =>
             navigation.navigate(
-              state.role === "professional" ? "category" : "subscription"
+              userType === "professional" ? "category" : "subscription"
             )
           }
         >

@@ -1,4 +1,4 @@
-import React, {useContext, useState} from 'react';
+import React, { useContext, useState } from "react";
 import {
   View,
   Text,
@@ -9,28 +9,26 @@ import {
   StatusBar,
   SafeAreaView,
   ImageBackground,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import Colors, {images, fonts} from '../../../constant';
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import Colors, { images, fonts } from "../../../constant";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import {AppContext} from '../../../context/AppContext';
+} from "react-native-responsive-screen";
+import { useDispatch, useSelector } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
 
-const Category = ({navigation}) => {
+const Category = ({ navigation }) => {
+  const dispatch = useDispatch();
   const [modalVisible, setModalVisible] = useState(false);
-  const {setRole} = useContext(AppContext);
-
   const openModal = () => setModalVisible(true);
   const closeModal = () => setModalVisible(false);
 
-  const handleContinue = type => {
+  const handleContinue = (type) => {
     closeModal();
-    setRole(type);
-    // const routeName = type === 'Salon' ? 'signup' : 'PrivateSuiteLogin';
-    const routeName = type === 'Saloon' ? 'signup' : 'signup';
-    navigation.navigate('signin');
+    dispatch(userAction.catagory(type));
+    navigation.navigate("signin");
   };
 
   return (
@@ -46,15 +44,12 @@ const Category = ({navigation}) => {
           To start, please choose a category.
         </Text>
         <View style={styles.imageContainer}>
-          <TouchableOpacity
-            onPress={() => {
-              setRole('professional');
-              navigation.navigate('signin');
-            }}>
+          <TouchableOpacity onPress={() => handleContinue("professional")}>
             <ImageBackground
               resizeMode="contain"
               source={images.c1}
-              style={styles.imageStyle}>
+              style={styles.imageStyle}
+            >
               <Text style={styles.txt}>Professional</Text>
             </ImageBackground>
           </TouchableOpacity>
@@ -62,7 +57,8 @@ const Category = ({navigation}) => {
             <ImageBackground
               resizeMode="contain"
               source={images.c2}
-              style={styles.imageStyle}>
+              style={styles.imageStyle}
+            >
               <Text style={styles.txt}>Salon/Private Suite</Text>
             </ImageBackground>
           </TouchableOpacity>
@@ -72,21 +68,25 @@ const Category = ({navigation}) => {
           animationType="slide"
           transparent={true}
           visible={modalVisible}
-          onRequestClose={closeModal}>
+          onRequestClose={closeModal}
+        >
           <View style={styles.modalOverlay}>
             <TouchableOpacity
-              style={{height: hp(74)}}
-              onPress={() => setModalVisible(false)}></TouchableOpacity>
+              style={{ height: hp(74) }}
+              onPress={() => setModalVisible(false)}
+            ></TouchableOpacity>
             <View style={styles.modalContent}>
               <TouchableOpacity
                 style={styles.buttonStyle}
-                onPress={() => handleContinue('saloon')}>
+                onPress={() => handleContinue("salon")}
+              >
                 <Text style={styles.buttonTextStyle}>Continue as a Salon</Text>
                 <Icon name="navigate-next" size={25} color="black" />
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.buttonStyle}
-                onPress={() => handleContinue('privateSuite')}>
+                onPress={() => handleContinue("private")}
+              >
                 <Text style={styles.buttonTextStyle}>
                   Continue as Private Suite
                 </Text>
@@ -105,60 +105,60 @@ export default Category;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     // paddingTop:  Platform.OS == 'ios' ? hp(0): hp(5),
   },
   content: {
     marginTop: hp(17),
   },
   imageContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: wp('100%'),
-    marginTop: hp('8%'),
+    flexDirection: "row",
+    justifyContent: "space-around",
+    width: wp("100%"),
+    marginTop: hp("8%"),
   },
   imageStyle: {
-    width: wp('40'), // Responsive width
-    height: hp('27'), // Responsive height
+    width: wp("40"), // Responsive width
+    height: hp("27"), // Responsive height
     borderRadius: 20,
-    overflow: 'hidden',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
+    overflow: "hidden",
+    justifyContent: "flex-end",
+    alignItems: "center",
   },
   titleText: {
-    marginTop: hp('2%'),
+    marginTop: hp("2%"),
     fontSize: 24,
     fontFamily: fonts.semibold,
     color: Colors.black,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitleText: {
     fontSize: 16, // Responsive font size
     color: Colors.temp,
-    textAlign: 'center',
-    marginTop: hp('1%'),
-    marginHorizontal: wp('10%'),
+    textAlign: "center",
+    marginTop: hp("1%"),
+    marginHorizontal: wp("10%"),
   },
   modalOverlay: {
     flex: 1,
-    justifyContent: 'flex-end',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0,0,0,0.5)",
   },
   modalContent: {
-    height: hp('26'), // Responsive height
-    backgroundColor: '#F0ECE6',
-    justifyContent: 'space-evenly',
-    alignItems: 'center',
+    height: hp("26"), // Responsive height
+    backgroundColor: "#F0ECE6",
+    justifyContent: "space-evenly",
+    alignItems: "center",
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    padding: wp('5%'),
+    padding: wp("5%"),
   },
   buttonStyle: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    width: wp('80%'), // Responsive width
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    backgroundColor: "white",
+    width: wp("80%"), // Responsive width
     height: hp(6),
     paddingHorizontal: 10,
     borderRadius: wp(3),
@@ -170,19 +170,19 @@ const styles = StyleSheet.create({
   },
   txt: {
     fontSize: 14,
-    color: 'white',
+    color: "white",
     marginBottom: hp(1),
     fontFamily: fonts.regular,
   },
   cross: {
-    position: 'absolute',
+    position: "absolute",
     backgroundColor: Colors.main,
     top: wp(1.5),
     right: wp(2),
     width: wp(5),
     height: wp(5),
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: wp(4),
   },
 });

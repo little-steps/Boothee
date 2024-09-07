@@ -15,19 +15,16 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import RBSheet from "react-native-raw-bottom-sheet";
 import Button from "../../../component/button";
 import CheckBox from "@react-native-community/checkbox";
-import { AppContext } from "../../../context/AppContext"; // Import the AppContext
-
+import { useSelector } from "react-redux";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 const Home = ({ navigation }) => {
-  const { state } = useContext(AppContext); // Access the user data from context
-
+  const userType = useSelector((state) => state?.user?.cat);
   const [password, setpassword] = useState("");
   const refRBSheet = useRef();
-  const [sheetHeight, setSheetHeight] = useState(48);
   const snapPoints = useMemo(() => ["25%", "100%"], []);
   const categoriesData = [
     {
@@ -252,7 +249,7 @@ const Home = ({ navigation }) => {
         style={[styles.header, { justifyContent: "flex-start" }]}
         onPress={() =>
           navigation.navigate(
-            state.role == "privateSuite" ? "viewprivatesuit" : "viewsaloon"
+            userType == "private" ? "viewprivatesuit" : "viewsaloon"
           )
         }
       >

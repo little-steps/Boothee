@@ -8,54 +8,56 @@ import {
   TextInput,
   FlatList,
   Modal,
-} from 'react-native';
-import React, {useState, useRef, useContext} from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
-import Icon1 from 'react-native-vector-icons/MaterialCommunityIcons';
-import Icon2 from 'react-native-vector-icons/Feather';
+} from "react-native";
+import React, { useState, useRef, useContext } from "react";
+import Icon from "react-native-vector-icons/MaterialIcons";
+import Icon1 from "react-native-vector-icons/MaterialCommunityIcons";
+import Icon2 from "react-native-vector-icons/Feather";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-import RBSheet from 'react-native-raw-bottom-sheet';
-import Button from '../../../component/button';
-import DateTimePicker from 'react-native-modal-datetime-picker';
-import {AppContext} from '../../../context/AppContext'; // Import AppContext
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import RBSheet from "react-native-raw-bottom-sheet";
+import Button from "../../../component/button";
+import DateTimePicker from "react-native-modal-datetime-picker";
+import { useSelector } from "react-redux";
 
-const Mesg = ({navigation}) => {
+const Mesg = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const [dateset, setdateset] = useState(false);
-  const [dat, setdat] = useState('');
+  const [dat, setdat] = useState("");
   const [timeset, settimeset] = useState(false);
-  const [time, settime] = useState('');
-  const [txt, settxt] = useState('');
-  const [password, setpassword] = useState('');
+  const [time, settime] = useState("");
+  const [txt, settxt] = useState("");
+  const [password, setpassword] = useState("");
   const refRBSheet = useRef();
   const [modalVisible, setmodalVisible] = useState(false);
-  const {state} = useContext(AppContext);
   const renderItem = () => (
     <>
       <View style={styles.flatview}>
-        <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>
+        <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
           <Image
             source={images.man}
             resizeMode="cover"
-            style={{width: wp(9), height: wp(9), marginRight: wp(2)}}
+            style={{ width: wp(9), height: wp(9), marginRight: wp(2) }}
           />
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
+              flexDirection: "row",
+              alignItems: "center",
               width: wp(78),
-              backgroundColor: '#c8baa573',
+              backgroundColor: "#c8baa573",
               //   height: hp(9),
               paddingVertical: hp(1.5),
               paddingHorizontal: wp(3),
-              justifyContent: 'space-between',
+              justifyContent: "space-between",
               borderBottomLeftRadius: wp(5),
               borderBottomRightRadius: wp(5),
               borderTopRightRadius: wp(5),
-            }}>
+            }}
+          >
             <Text style={styles.mesg}>Yes, I have experience.</Text>
             <Text style={styles.mesg2}>18:16</Text>
           </View>
@@ -64,20 +66,21 @@ const Mesg = ({navigation}) => {
       <View style={styles.flatview}>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
+            flexDirection: "row",
+            alignItems: "center",
             width: wp(78),
-            backgroundColor: '#524532',
+            backgroundColor: "#524532",
             paddingVertical: hp(1.5),
             paddingHorizontal: wp(3),
-            justifyContent: 'space-between',
+            justifyContent: "space-between",
             borderBottomLeftRadius: wp(5),
             borderTopRightRadius: wp(5),
             borderTopLeftRadius: wp(5),
             marginBottom: hp(2),
-            alignSelf: 'flex-end',
-          }}>
-          <Text style={[styles.mesg, {color: Colors.white}]}>
+            alignSelf: "flex-end",
+          }}
+        >
+          <Text style={[styles.mesg, { color: Colors.white }]}>
             Have you done this type of work before?
           </Text>
           <Text style={styles.mesg2}>18:16</Text>
@@ -94,8 +97,8 @@ const Mesg = ({navigation}) => {
     setdateset(false);
   };
 
-  const handleConfirm = date => {
-    console.log('A date has been picked: ', date);
+  const handleConfirm = (date) => {
+    console.log("A date has been picked: ", date);
     setdat(date);
     hideDatePicker();
   };
@@ -110,8 +113,8 @@ const Mesg = ({navigation}) => {
     settimeset(false);
   };
 
-  const handleConfirmsecond = date => {
-    console.log('A date has been picked: ', date);
+  const handleConfirmsecond = (date) => {
+    console.log("A date has been picked: ", date);
     settime(date);
     hideDatePickersecond();
   };
@@ -124,64 +127,68 @@ const Mesg = ({navigation}) => {
         barStyle="dark-content"
       />
       <View style={styles.header}>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon name="arrow-back-ios" size={20} color="#000" />
           </TouchableOpacity>
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
+              flexDirection: "row",
+              alignItems: "center",
               marginLeft: wp(5),
-            }}>
+            }}
+          >
             <Image source={images.man} resizeMode="cover" style={styles.img} />
             <View
               style={{
-                flexDirection: 'column',
-                alignItems: 'flex-start',
+                flexDirection: "column",
+                alignItems: "flex-start",
                 marginLeft: wp(2),
-              }}>
+              }}
+            >
               <Text style={styles.txt}>Aliay Lane</Text>
             </View>
           </View>
         </View>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
           <Icon2
             name="phone"
             size={20}
             color={Colors.black}
-            style={{marginRight: wp(2)}}
+            style={{ marginRight: wp(2) }}
           />
           <TouchableOpacity onPress={() => setmodalVisible(true)}>
             <Icon1 name="dots-vertical" size={25} color={Colors.black} />
           </TouchableOpacity>
         </View>
       </View>
-      <View style={{flex: 1, marginBottom: hp(1), paddingHorizontal: wp(5)}}>
+      <View style={{ flex: 1, marginBottom: hp(1), paddingHorizontal: wp(5) }}>
         <FlatList data={[1]} renderItem={renderItem} inverted />
       </View>
       <View
         style={{
           height: hp(8),
-          backgroundColor: 'white',
+          backgroundColor: "white",
           width: wp(90),
-          alignSelf: 'center',
-          justifyContent: 'space-between',
-          flexDirection: 'row',
-        }}>
+          alignSelf: "center",
+          justifyContent: "space-between",
+          flexDirection: "row",
+        }}
+      >
         <View
           style={{
             width: wp(75),
-            backgroundColor: 'white',
+            backgroundColor: "white",
             borderWidth: 0.5,
-            borderColor: '#B6B6C2',
+            borderColor: "#B6B6C2",
             borderRadius: wp(2),
             height: hp(6),
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
             paddingHorizontal: wp(2),
-          }}>
+          }}
+        >
           <TextInput
             style={styles.input}
             onChangeText={settxt}
@@ -193,9 +200,10 @@ const Mesg = ({navigation}) => {
           />
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}>
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
             {/* <Icon2 name="mic" size={20} color="#B6B6C2" /> */}
             <Icon name="attach-file" size={20} color="#B6B6C2" />
           </View>
@@ -206,18 +214,20 @@ const Mesg = ({navigation}) => {
         animationType="fade"
         transparent={true}
         visible={modalVisible}
-        onRequestClose={() => setmodalVisible(false)}>
+        onRequestClose={() => setmodalVisible(false)}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <View style={{flexDirection: 'column', alignItems: 'flex-start'}}>
-              {state.role == 'professional' ? null : (
+            <View style={{ flexDirection: "column", alignItems: "flex-start" }}>
+              {userType == "professional" ? null : (
                 <TouchableOpacity
                   onPress={() => {
                     setmodalVisible(false),
                       setTimeout(() => {
                         refRBSheet.current.open();
                       }, 500);
-                  }}>
+                  }}
+                >
                   <Text style={styles.modaltxt}>Setup Interview</Text>
                 </TouchableOpacity>
               )}
@@ -231,8 +241,9 @@ const Mesg = ({navigation}) => {
           </View>
 
           <TouchableOpacity
-            style={{height: hp(80)}}
-            onPress={() => setmodalVisible(false)}></TouchableOpacity>
+            style={{ height: hp(80) }}
+            onPress={() => setmodalVisible(false)}
+          ></TouchableOpacity>
         </View>
       </Modal>
       <RBSheet
@@ -243,66 +254,72 @@ const Mesg = ({navigation}) => {
         height={hp(58)}
         customStyles={{
           container: {
-            backgroundColor: '#FAF8F7',
+            backgroundColor: "#FAF8F7",
           },
           wrapper: {
-            backgroundColor: '#000000ab',
+            backgroundColor: "#000000ab",
           },
           draggableIcon: {
-            backgroundColor: '#7F7F7F4D',
+            backgroundColor: "#7F7F7F4D",
             width: wp(30),
           },
         }}
         customModalProps={{
-          animationType: 'slide',
+          animationType: "slide",
           statusBarTranslucent: true,
         }}
         customAvoidingViewProps={{
           enabled: false,
-        }}>
+        }}
+      >
         <View style={styles.mainbottom}>
           <Text style={styles.sheettitle}>Interview Offer</Text>
-          <Text style={[styles.labelnet, {marginTop: hp(2)}]}>Description</Text>
+          <Text style={[styles.labelnet, { marginTop: hp(2) }]}>
+            Description
+          </Text>
           <View
             style={[
               styles.inputContainer,
-              {width: wp(90), height: hp(15), marginTop: hp(1)},
-            ]}>
+              { width: wp(90), height: hp(15), marginTop: hp(1) },
+            ]}
+          >
             <TextInput
               style={[
                 styles.input2,
                 {
                   height: hp(15),
-                  textAlignVertical: 'top',
+                  textAlignVertical: "top",
                   paddingVertical: hp(1),
                 },
               ]}
-              onChangeText={() => console.log('first')}
+              onChangeText={() => console.log("first")}
               value={password}
               placeholder="Enter interview description(50 words max)"
               placeholderTextColor="#B6B6C2"
             />
           </View>
-          <Text style={[styles.labelnet, {marginTop: hp(1)}]}>Date</Text>
+          <Text style={[styles.labelnet, { marginTop: hp(1) }]}>Date</Text>
           <TouchableOpacity
-            style={[styles.inputContainer, {width: wp(90), marginTop: hp(1)}]}
-            onPress={() => setdateset(true)}>
+            style={[styles.inputContainer, { width: wp(90), marginTop: hp(1) }]}
+            onPress={() => setdateset(true)}
+          >
             <TextInput
               style={styles.input2}
-              onChangeText={() => console.log('first')}
+              onChangeText={() => console.log("first")}
               value={password}
               placeholder="26 Jan, 2022"
               placeholderTextColor="#B6B6C2"
               editable={false}
             />
           </TouchableOpacity>
-          <Text style={[styles.labelnet, {marginTop: hp(1)}]}>Time</Text>
+          <Text style={[styles.labelnet, { marginTop: hp(1) }]}>Time</Text>
           <TouchableOpacity
-            style={[styles.inputContainer, {width: wp(90), marginTop: hp(1)}]}
-            onPress={() => settimeset(true)}>
+            style={[styles.inputContainer, { width: wp(90), marginTop: hp(1) }]}
+            onPress={() => settimeset(true)}
+          >
             <TextInput
               style={styles.input2}
-              onChangeText={() => console.log('first')}
+              onChangeText={() => console.log("first")}
               value={password}
               placeholder="06:00 PM"
               placeholderTextColor="#B6B6C2"
@@ -341,7 +358,7 @@ const styles = StyleSheet.create({
   },
   mainbottom: {
     flex: 1,
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     paddingHorizontal: wp(5),
   },
   labelnet: {
@@ -351,7 +368,7 @@ const styles = StyleSheet.create({
   },
   sheettitle: {
     fontSize: 16,
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.semibold,
   },
@@ -372,16 +389,16 @@ const styles = StyleSheet.create({
   },
   root: {
     flex: 1,
-    backgroundColor: '#FAF8F7',
-    paddingTop: Platform.OS == 'ios' ? hp(0) : hp(5),
+    backgroundColor: "#FAF8F7",
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
   },
   inputContainer: {
-    backgroundColor: 'white',
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: wp('75%'),
+    backgroundColor: "white",
+    flexDirection: "row",
+    alignItems: "center",
+    width: wp("75%"),
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: "#ccc",
     paddingHorizontal: wp(2),
     borderRadius: wp(3),
     height: hp(6),
@@ -393,9 +410,9 @@ const styles = StyleSheet.create({
     borderRadius: wp(7),
     paddingHorizontal: wp(5),
     paddingTop: hp(1),
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   img: {
     width: wp(11),
@@ -413,16 +430,16 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignSelf: 'flex-end',
+    justifyContent: "flex-start",
+    alignSelf: "flex-end",
   },
   modalContent: {
     // height: hp('12'),
     backgroundColor: Colors.white,
     width: wp(35),
     borderRadius: wp(3),
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    alignItems: "flex-start",
+    justifyContent: "center",
     paddingLeft: wp(3),
     marginTop: hp(6.5),
     elevation: 4,

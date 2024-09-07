@@ -18,12 +18,13 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import AppContext
 import ImagePicker from "react-native-image-crop-picker";
+import { useSelector } from "react-redux";
 
 const Privateprofile2 = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const [val, setval] = useState("");
-  const { state, setPhoneNumber } = useContext(AppContext); // Access context
   const [img, setimg] = useState([]);
   const selectImages = () => {
     ImagePicker.openPicker({
@@ -60,9 +61,9 @@ const Privateprofile2 = ({ navigation }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp(70 / 6)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((3 / 8) * 70)
                   : wp(70 / 7),
             },
@@ -70,7 +71,7 @@ const Privateprofile2 = ({ navigation }) => {
         />
       </View>
       <Text style={styles.description}>
-        {state.role == "saloon"
+        {userType == "salon"
           ? "Upload Pictures of Your Salon"
           : "Upload Pictures of Your Private Suite"}
       </Text>
@@ -126,7 +127,7 @@ const Privateprofile2 = ({ navigation }) => {
         style={styles.button}
         onPress={() =>
           navigation.navigate(
-            state.role == "saloon" ? "privateprofile2" : "completeprofile"
+            userType == "salon" ? "privateprofile2" : "completeprofile"
           )
         }
       >

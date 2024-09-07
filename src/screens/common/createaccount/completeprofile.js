@@ -16,10 +16,11 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import AppContext
+import { useSelector } from "react-redux";
 
 const Completeprofile = ({ navigation, route }) => {
-  const { state, setPhoneNumber } = useContext(AppContext); // Access context
+  const userType = useSelector((state) => state?.user?.cat);
+
   const user = route.params?.type;
   const [phoneNumber, setPhoneNumberState] = useState("456465664654");
 
@@ -49,9 +50,9 @@ const Completeprofile = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp((2 / 6) * 70)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((4 / 8) * 70)
                   : wp((2 / 7) * 70),
             },
@@ -62,7 +63,7 @@ const Completeprofile = ({ navigation, route }) => {
       <View style={styles.inputContainer}>
         <PhoneNumberInput
           value={phoneNumber}
-          onChange={setPhoneNumber}
+          onChange={setPhoneNumberState}
           defaultCode="US"
           layout="first"
           withShadow

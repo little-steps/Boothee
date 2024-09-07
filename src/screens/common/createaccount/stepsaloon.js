@@ -15,7 +15,7 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext";
+import { useSelector } from "react-redux";
 
 const categoriesData = [
   {
@@ -145,12 +145,9 @@ const categoriesData = [
 ];
 
 const Stepsaloon = ({ navigation }) => {
-  const { setWhatWeOffer, state } = useContext(AppContext);
-
+  const userType = useSelector((state) => state?.user?.cat);
   const [expandedCategory, setExpandedCategory] = useState(null);
-
   const [selectedCategoriesState, setSelectedCategoriesState] = useState([]);
-
   const toggleExpand = (category) => {
     setExpandedCategory(expandedCategory === category ? null : category);
   };
@@ -283,9 +280,9 @@ const Stepsaloon = ({ navigation }) => {
                   styles.subbar,
                   {
                     width:
-                      state.role == "saloon"
+                      userType == "salon"
                         ? wp((5 / 6) * 70)
-                        : state.role == "privateSuite"
+                        : userType == "private"
                         ? wp((6 / 8) * 70)
                         : wp(70 / 6),
                   },
@@ -294,9 +291,9 @@ const Stepsaloon = ({ navigation }) => {
             </View>
 
             <Text style={styles.description}>
-              {state.role === "saloon"
+              {userType === "salon"
                 ? "What are the positions currently open in your Salon"
-                : state.role === "professional"
+                : userType === "professional"
                 ? "Select your Expertise and Specialties."
                 : "What kind of professions your Space can accommodate"}
             </Text>

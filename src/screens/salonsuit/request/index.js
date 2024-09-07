@@ -6,27 +6,32 @@ import {
   View,
   FlatList,
   Image,
-  Platform
-} from 'react-native';
-import React from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+  Platform,
+} from "react-native";
+import React from "react";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-const Request = ({navigation}) => {
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import { useSelector } from "react-redux";
+
+const Request = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const renderItem = () => (
     <View
       style={{
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        justifyContent: 'space-between',
+        flexDirection: "row",
+        alignItems: "flex-start",
+        justifyContent: "space-between",
         paddingBottom: hp(1),
         marginTop: hp(2),
         borderBottomWidth: 2,
         borderBlockColor: Colors.inputback,
-      }}>
+      }}
+    >
       <TouchableOpacity style={styles.main}>
         <Image source={images.man} resizeMode="cover" style={styles.img} />
         <View style={styles.sub}>
@@ -51,7 +56,7 @@ const Request = ({navigation}) => {
           <Icon name="arrow-back-ios" size={20} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Message Requests</Text>
-        <View style={{width: 24}} />
+        <View style={{ width: 24 }} />
       </View>
       <View style={styles.flatview}>
         <FlatList
@@ -68,38 +73,37 @@ export default Request;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
 
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == 'ios' ? hp(0) :  hp(5),
-
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
   },
   flatview: {
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingBottom: hp('2%'),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+    paddingBottom: hp("2%"),
   },
   headerTitle: {
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.medium,
     fontSize: 18,
   },
   sub: {
-    flexDirection: 'column',
-    alignItems: 'flex-start',
+    flexDirection: "column",
+    alignItems: "flex-start",
     width: wp(60),
     marginLeft: wp(2),
   },
   main: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     width: wp(68),
   },
   txt: {
@@ -118,8 +122,8 @@ const styles = StyleSheet.create({
     height: wp(15),
   },
   time: {
-    flexDirection: 'column',
-    alignItems: 'center',
+    flexDirection: "column",
+    alignItems: "center",
   },
   timetxt: {
     fontFamily: fonts.regular,

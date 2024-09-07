@@ -15,14 +15,12 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { AppContext } from "../../../context/AppContext"; // Import AppContext
+import { useSelector } from "react-redux";
 
 const Aboutus = ({ navigation, route }) => {
   const user = route.params?.type;
   const [val, setval] = useState("");
-
-  const { state } = useContext(AppContext);
-  // console.log(state.role);
+  const userType = useSelector((state) => state?.user?.cat);
 
   return (
     <View style={styles.container}>
@@ -44,9 +42,9 @@ const Aboutus = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp((1 / 6) * 70)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((1 / 8) * 70)
                   : wp((1 / 7) * 70),
             },
@@ -54,9 +52,9 @@ const Aboutus = ({ navigation, route }) => {
         />
       </View>
       <Text style={styles.description}>
-        {state.role == "saloon"
+        {userType == "salon"
           ? "Tell others about your Salon"
-          : state.role == "privateSuite"
+          : userType == "private"
           ? "Tell others about your Private Suit"
           : "Tell others about You"}
       </Text>
@@ -72,9 +70,9 @@ const Aboutus = ({ navigation, route }) => {
         style={styles.button}
         onPress={() =>
           navigation.navigate(
-            state.role === "saloon"
+            userType === "salon"
               ? "completeprofile"
-              : state.role === "privateSuite"
+              : userType === "private"
               ? "privateprofile"
               : "completeprofile"
           )

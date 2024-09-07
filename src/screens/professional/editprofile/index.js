@@ -22,8 +22,11 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import moment from "moment";
+import { useSelector } from "react-redux";
 
 const Editprofile = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",

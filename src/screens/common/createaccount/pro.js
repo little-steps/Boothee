@@ -18,13 +18,14 @@ import Button from "../../../component/button";
 import ImagePicker from "react-native-image-crop-picker";
 import Icon2 from "react-native-vector-icons/Entypo";
 import DocumentPicker from "react-native-document-picker";
-import { AppContext } from "../../../context/AppContext"; // Import the context
+import { useSelector } from "react-redux";
 
 const Pro = ({ navigation, route }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const user = route.params?.type;
   const [img, setimg] = useState([]);
   const [pdf, setpdf] = useState("");
-  const { setSaloonLogo, state } = useContext(AppContext);
 
   const selectImages = () => {
     ImagePicker.openPicker({
@@ -82,9 +83,9 @@ const Pro = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                state.role == "saloon"
+                userType == "salon"
                   ? wp(70 / 5)
-                  : state.role == "privateSuite"
+                  : userType == "private"
                   ? wp((7 / 8) * 70)
                   : wp((6 / 7) * 70),
             },

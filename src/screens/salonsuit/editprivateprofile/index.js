@@ -16,7 +16,7 @@ import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import DateTimePicker from "react-native-modal-datetime-picker";
-
+import { useSelector } from "react-redux";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -24,6 +24,8 @@ import {
 import moment from "moment";
 
 const Editprivateprofile = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",

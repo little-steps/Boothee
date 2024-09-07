@@ -1,4 +1,4 @@
-import React, {useState, useContext} from 'react';
+import React, { useState, useContext } from "react";
 import {
   View,
   Text,
@@ -9,60 +9,29 @@ import {
   Image,
   StatusBar,
   ScrollView,
-} from 'react-native';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+} from "react-native";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-import Button from '../../../component/button';
-import {AppContext} from '../../../context/AppContext';
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+import Button from "../../../component/button";
+import { useSelector } from "react-redux";
 
-const Signup = ({navigation}) => {
-  const {setSignupInfo, state, setRole} = useContext(AppContext);
-  console.log(useContext(AppContext));
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+const Signup = ({ navigation }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+  console.log("))))", userType);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
-  const [saloonName, setSaloonName] = useState('');
+  const [saloonName, setSaloonName] = useState("");
 
-  const validateEmail = email => {
+  const validateEmail = (email) => {
     const re = /\S+@\S+\.\S+/;
     return re.test(email);
-  };
-
-  const handleSignup = () => {
-    if (!saloonName || !email || !password || !confirmPassword) {
-      Alert.alert('Error', 'All fields are required.');
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      Alert.alert('Error', 'Please enter a valid email address.');
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match.');
-      return;
-    }
-
-    // Save the input values to the context
-    setSignupInfo({
-      email,
-      password,
-      saloonName,
-      phoneNumber: '',
-      location: '',
-    });
-
-    // setRole('saloon'); // Set the role as per your app logic
-
-    // Navigate to the appropriate screen based on the role
-    // navigation.navigate('completeprofile2'); // Razaq sir this is you line now the below one is mine
-    navigation.navigate('aboutus');
   };
 
   return (
@@ -85,11 +54,11 @@ const Signup = ({navigation}) => {
             onChangeText={setSaloonName}
             value={saloonName}
             placeholder={`${
-              state.role === 'professional'
-                ? 'Full Name'
-                : state.role === 'privateSuite'
-                ? 'Private Suit Name'
-                : ' Salon Name'
+              userType === "professional"
+                ? "Full Name"
+                : userType === "private"
+                ? "Private Suit Name"
+                : " Salon Name"
             }`}
             autoCapitalize="words"
             placeholderTextColor="#888"
@@ -123,9 +92,10 @@ const Signup = ({navigation}) => {
             placeholderTextColor="#888"
           />
           <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}>
+            onPress={() => setPasswordVisible(!passwordVisible)}
+          >
             <Icon
-              name={passwordVisible ? 'visibility-off' : 'visibility'}
+              name={passwordVisible ? "visibility-off" : "visibility"}
               size={20}
               color="gray"
             />
@@ -143,9 +113,10 @@ const Signup = ({navigation}) => {
             placeholderTextColor="#888"
           />
           <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}>
+            onPress={() => setPasswordVisible(!passwordVisible)}
+          >
             <Icon
-              name={passwordVisible ? 'visibility-off' : 'visibility'}
+              name={passwordVisible ? "visibility-off" : "visibility"}
               size={20}
               color="gray"
             />
@@ -153,7 +124,7 @@ const Signup = ({navigation}) => {
         </View>
         <View style={styles.switchContainer}>
           <Text style={styles.label}>
-            I agree with the{' '}
+            I agree with the{" "}
             <Text style={styles.linkText}> Terms & Conditions</Text>
           </Text>
         </View>
@@ -162,7 +133,7 @@ const Signup = ({navigation}) => {
           text="Sign Up"
           top="2"
           // mov={handleSignup}
-          mov={() => navigation.navigate('aboutus')}
+          mov={() => navigation.navigate("aboutus")}
         />
 
         <View style={styles.dividerContainer}>
@@ -197,8 +168,9 @@ const Signup = ({navigation}) => {
           <Text style={styles.signInPrompt}>Already have an account? </Text>
           <TouchableOpacity
             onPress={() => {
-              navigation.navigate('signin');
-            }}>
+              navigation.navigate("signin");
+            }}
+          >
             <Text style={styles.signInLink}>Sign in</Text>
           </TouchableOpacity>
         </View>
@@ -211,10 +183,10 @@ export default Signup;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
-    alignItems: 'center',
-    paddingHorizontal: wp('5%'),
+    alignItems: "center",
+    paddingHorizontal: wp("5%"),
     paddingTop: hp(10),
   },
 
@@ -222,43 +194,43 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontFamily: fonts.semibold,
     color: Colors.black,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitleText: {
     fontSize: 16,
     color: Colors.temp,
-    textAlign: 'center',
-    marginBottom: hp('3.5%'),
-    paddingHorizontal: wp('7%'),
+    textAlign: "center",
+    marginBottom: hp("3.5%"),
+    paddingHorizontal: wp("7%"),
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    width: wp('90%'),
-    marginBottom: hp('2%'),
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "white",
+    width: wp("90%"),
+    marginBottom: hp("2%"),
     borderWidth: 1,
-    borderColor: '#ccc',
+    borderColor: "#ccc",
     borderRadius: wp(3),
     paddingHorizontal: wp(2),
     // height:hp(6)
   },
   iconStyle: {
-    marginRight: wp('3%'),
+    marginRight: wp("3%"),
   },
   input: {
     flex: 1,
-    fontSize: wp('4%'),
+    fontSize: wp("4%"),
   },
 
   dividerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    width: wp('90%'),
-    marginTop: hp('2.5%'),
+    flexDirection: "row",
+    alignItems: "center",
+    width: wp("90%"),
+    marginTop: hp("2.5%"),
   },
   socialLoginText: {
-    marginHorizontal: wp('2.5%'),
+    marginHorizontal: wp("2.5%"),
     color: Colors.temp,
     fontSize: 12,
     fontFamily: fonts.regular,
@@ -269,10 +241,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.temp,
   },
   switchContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: hp('-1%'),
-    marginBottom: hp('3%'),
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: hp("-1%"),
+    marginBottom: hp("3%"),
     marginLeft: wp(1),
   },
   label: {
@@ -281,17 +253,17 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   linkText: {
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
     fontSize: 12,
     fontFamily: fonts.semibold,
     color: Colors.main,
   },
   signInTextContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: hp('1%'),
-    marginBottom: hp('2%'),
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: hp("1%"),
+    marginBottom: hp("2%"),
   },
   signInPrompt: {
     fontSize: 14,
@@ -299,29 +271,29 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
   },
   signInLink: {
-    fontSize: wp('4%'),
-    color: '#AF9C80',
-    textDecorationLine: 'underline',
+    fontSize: wp("4%"),
+    color: "#AF9C80",
+    textDecorationLine: "underline",
   },
 
   otherlogin: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     marginVertical: hp(4),
   },
   lasttxt: {
     fontSize: 14,
-    color: '#6A6A6A',
-    textAlign: 'center',
-    fontWeight: '400',
+    color: "#6A6A6A",
+    textAlign: "center",
+    fontWeight: "400",
   },
   lasttxt2: {
     fontSize: 14,
-    color: '#AF9C80',
-    textAlign: 'center',
-    fontWeight: '600',
-    textDecorationLine: 'underline',
+    color: "#AF9C80",
+    textAlign: "center",
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
   icn: {
     width: wp(13),
