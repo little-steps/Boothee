@@ -5,6 +5,7 @@ import {
   Image,
   Text,
   View,
+  StatusBar,
 } from "react-native";
 import React from "react";
 import Colors, { images, fonts } from "../../../constant";
@@ -12,34 +13,53 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import MapView from "react-native-maps";
 import { useSelector } from "react-redux";
+import Button from "../../../component/button";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
 
-const Maplocation = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
-
+const Maplocation = ({ navigation, route }) => {
+  const coordinates = route.params?.cords;
   return (
     <View style={styles.root}>
-      <MapView
-        zoomEnabled={true}
-        showsUserLocation={true}
-        userInterfaceStyle="dark"
-        mapType="standard"
-        //   provider={PROVIDER_GOOGLE}
-        style={{ flex: 1 }}
-        initialRegion={{
-          latitude: 37.78825,
-          longitude: -122.4324,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
-        }}
-      ></MapView>
-      <TouchableOpacity
-        style={styles.backbtn}
-        onPress={() => navigation.goBack()}
-      >
-        <Image source={images.back} resizeMode="contain" style={styles.img} />
-      </TouchableOpacity>
+      <StatusBar
+        backgroundColor="transparent"
+        translucent
+        barStyle="dark-content"
+      />
+      <View style={{ flex: 1 }}>
+        <MapView
+          provider={PROVIDER_GOOGLE}
+          style={{ flex: 1 }}
+          region={{
+            latitude: coordinates[0]?.lat,
+            longitude: coordinates[0]?.long,
+            latitudeDelta: 2,
+            longitudeDelta: 2,
+          }}
+        >
+          {coordinates?.map((location) => (
+            <Marker
+              coordinate={{
+                latitude: location?.lat,
+                longitude: location?.long,
+              }}
+              title="Hold and Drag the pin"
+              pinColor={"skyblue"}
+            />
+          ))}
+        </MapView>
+      </View>
+
+      <View style={styles.backbtnview}>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Image source={images?.pp} resizeMode="cover" style={styles.img} />
+        </TouchableOpacity>
+        <Button
+          text="See in this place"
+          top="1"
+          mov={() => console.log("first")}
+        />
+      </View>
     </View>
   );
 };
@@ -54,16 +74,18 @@ const styles = StyleSheet.create({
     // paddingHorizontal: wp(5),
   },
   img: {
-    width: wp(8),
-    height: wp(8),
+    width: wp(12),
+    height: wp(12),
   },
   mapview: {
     flex: 1,
     marginTop: hp(1),
   },
-  backbtn: {
+  backbtnview: {
     position: "absolute",
     top: hp(7),
     left: wp(3),
+    height: hp(95),
+    justifyContent: "space-between",
   },
 });

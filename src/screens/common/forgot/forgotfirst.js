@@ -16,54 +16,51 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
+import Loader from "../../../component/loader";
+import { ForgetPassEmailSendApi } from "../../../apis";
+import Toast from "react-native-simple-toast";
 
 export default function Forgotfirst({ navigation }) {
   const userType = useSelector((state) => state?.user?.cat);
 
   const [email, setEmail] = useState("");
   const [emailFocused, setEmailFocused] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loding, setloding] = useState(false);
   const [error, setError] = useState("");
 
   const validateEmail = (email) => {
-    const re = /\S+@\S+\.\S+/;
-    return re.test(email);
+    let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
+      email.replace(/\s/g, "")
+    );
+    return valid;
   };
 
-  const handleSendOTP = async () => {
-    if (!validateEmail(email)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    setLoading(true);
+  const validApi = () => {
     setError("");
-    try {
-      console.log("Sending request to reset password");
-      const response = await fetch(
-        "https://192.168.183.86:8000/api/auth/request-password-reset",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email }),
-        }
-      );
-      console.log("response", response);
-      console.log("response recieved");
+    setloding(true);
+    let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
+      email.replace(/\s/g, "")
+    );
+    if (email == "" || !valid) {
+      setloding(false);
+      setError("Please enter a valid email address");
+    } else {
+      const data = {
+        email: email,
+      };
+      ForgetPassEmailSendApi({ data })
+        .then((res) => {
+          setloding(false);
 
-      const result = await response.json();
-
-      if (response.ok) {
-        navigation.navigate("forgotsecond");
-      } else {
-        setError(result.error || "Something went wrong.");
-      }
-    } catch (err) {
-      setError("Failed to send OTP. Please try again.");
-    } finally {
-      setLoading(false);
+          if (res.status == 200) {
+            Toast.show("Token has been sent successfully");
+            navigation.navigate("forgotsecond", { email });
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("_____error in Login Api______", error);
+        });
     }
   };
 
@@ -92,7 +89,7 @@ export default function Forgotfirst({ navigation }) {
           width: "100%",
         }}
       >
-        <Text style={styles.titleText}>Forget Password?</Text>
+        <Text style={styles.titleText}>Forgot Password?</Text>
         <Text style={styles.subtitleText}>
           Share the email associated with your account.
         </Text>
@@ -127,23 +124,22 @@ export default function Forgotfirst({ navigation }) {
           )}
         </View>
 
-        {error ? <Text style={styles.errorText}>{error}</Text> : null}
-
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleSendOTP}
-          disabled={loading}
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "red",
+            textAlign: "center",
+            marginTop: hp(8),
+          }}
         >
-          {loading ? (
-            <ActivityIndicator size="small" color="#fff" />
-          ) : (
-            <>
-              <Text style={styles.buttonText}>Send OTP</Text>
-              <Icon name="navigate-next" size={25} color="white" />
-            </>
-          )}
+          {error}
+        </Text>
+        <TouchableOpacity style={styles.button} onPress={() => validApi()}>
+          <Text style={styles.buttonText}>Send OTP</Text>
         </TouchableOpacity>
       </View>
+      <Loader status={loding} />
     </View>
   );
 }
@@ -207,7 +203,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.main,
     borderRadius: hp("2.5%"),
-    marginTop: hp(10),
+    marginTop: hp(2),
   },
   buttonText: {
     color: Colors.white,

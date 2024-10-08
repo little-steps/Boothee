@@ -19,13 +19,22 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import ImagePicker from "react-native-image-crop-picker";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
+import { SignupOnboardApi, SubmitDocumentApi } from "../../../apis";
+import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
+const Privateprofile2 = ({ navigation, route }) => {
+  const codeData = route.params?.routingData;
 
-const Privateprofile2 = ({ navigation }) => {
+  const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
-
+  const updates = useSelector((state) => state?.user?.updates);
   const [val, setval] = useState("");
   const [img, setimg] = useState([]);
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
+  // console.log(codeData);
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true, // Allow multiple image selection
@@ -40,6 +49,74 @@ const Privateprofile2 = ({ navigation }) => {
   const removeimg = (ob) => {
     const filteredArray = img.filter((url) => url !== ob);
     setimg(filteredArray);
+  };
+
+  const validApi = () => {
+    setloding(true);
+
+    if (img.length == 0) {
+      seterr("Please upload atleast one picture");
+    } else {
+      if (updates === true && userType === "private") {
+        dispatch(userAction.updating(false));
+      } else {
+        const data = {
+          ...codeData,
+          portfolio: "http://example.com",
+          cvUrl: "",
+        };
+
+        SignupOnboardApi({ data })
+          .then((res) => {
+            // console.log(res);
+            if (res.status === 200) {
+              const id = res.data.userInformationId;
+              uploadDocument(id);
+            }
+          })
+          .catch((error) => {
+            setloding(false);
+            console.log("error in onboard", error);
+            seterr(error.message);
+          });
+      }
+    }
+  };
+  const uploadDocument = async (id) => {
+    const portfolioImages = img.map((img, index) => ({
+      uri: img,
+      type: "image/jpeg",
+      name: `image_${index}.jpg`,
+    }));
+    const profiles = {
+      uri: codeData?.profile,
+      type: "image/jpeg",
+      name: "image.jpg",
+    };
+
+    const data = new FormData();
+    data.append("userInformationId", id);
+    if (codeData?.profile !== "") {
+      data.append("profile", profiles);
+    }
+    portfolioImages.forEach((image) => {
+      data.append("portfolio", image);
+    });
+    console.log(JSON.stringify(img));
+    await SubmitDocumentApi({ data })
+      .then((res) => {
+        setloding(false);
+        // console.log("///////////", res);
+        Toast.show("User Created successfully");
+        navigation.navigate(userType == "salon" ? "step3" : "privateprofile", {
+          id,
+        });
+      })
+      .catch((error) => {
+        setloding(false);
+        // console.log("error in onboard", error);
+        seterr(error);
+      });
   };
   return (
     <View style={styles.container}>
@@ -60,12 +137,7 @@ const Privateprofile2 = ({ navigation }) => {
           style={[
             styles.subbar,
             {
-              width:
-                userType == "salon"
-                  ? wp(70 / 6)
-                  : userType == "private"
-                  ? wp((3 / 8) * 70)
-                  : wp(70 / 7),
+              width: userType == "salon" ? wp((7 / 8) * 70) : wp((8 / 8) * 70),
             },
           ]}
         />
@@ -103,7 +175,6 @@ const Privateprofile2 = ({ navigation }) => {
       </TouchableOpacity>
 
       <View style={styles.imgview}>
-        {/* <ScrollView> */}
         {img.length != 0
           ? img.map((obj) => (
               <View style={styles.mainimg}>
@@ -121,19 +192,23 @@ const Privateprofile2 = ({ navigation }) => {
               </View>
             ))
           : null}
-        {/* </ScrollView> */}
       </View>
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          navigation.navigate(
-            userType == "salon" ? "privateprofile2" : "completeprofile"
-          )
-        }
+      <Text
+        style={{
+          fontSize: 12,
+          fontFamilyL: fonts.regular,
+          color: "red",
+          textAlign: "center",
+          marginTop: hp(1),
+        }}
       >
+        {err}
+      </Text>
+      <TouchableOpacity style={styles.button} onPress={() => validApi()}>
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -206,7 +281,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
 
-    marginTop: hp("3"),
+    marginTop: hp("2"),
   },
   buttonText: {
     color: Colors.white,

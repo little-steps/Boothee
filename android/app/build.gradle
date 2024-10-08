@@ -120,7 +120,8 @@ dependencies {
     implementation project(':react-native-splash-screen')
     implementation("com.facebook.react:react-android")
     implementation project(':react-native-vector-icons')
-
+    implementation 'com.google.firebase:firebase-analytics:17.3.0'
+      implementation(platform("com.google.firebase:firebase-bom:33.2.0"))
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {
@@ -136,3 +137,4 @@ dependencies {
 
 apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); applyNativeModulesAppBuildGradle(project)
 apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+apply plugin: 'com.google.gms.google-services'

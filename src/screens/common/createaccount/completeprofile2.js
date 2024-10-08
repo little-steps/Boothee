@@ -1,4 +1,4 @@
-import React, { useState, useContext, useEffect } from "react";
+import React, { useState, useCallback, useEffect } from "react";
 import {
   View,
   Text,
@@ -7,7 +7,6 @@ import {
   StatusBar,
   Image,
   Platform,
-  PermissionsAndroid,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -17,123 +16,245 @@ import {
 import Colors, { images, fonts } from "../../../constant";
 import Geolocation from "react-native-geolocation-service";
 import { useSelector } from "react-redux";
-
+import Geocoder from "react-native-geocoding";
+import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import { useFocusEffect } from "@react-navigation/native";
+import Loader from "../../../component/loader";
+import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
+import Icon1 from "react-native-vector-icons/Entypo";
 const Completeprofile2 = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
+  const codeData = route.params?.routingData;
+  // Geocoder.init("AIzaSyAnrVifLlXFcDCqXw0Q2F3eBPW7eDojIsY");
+  Geocoder.init("AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU");
+  const [loding, setloding] = useState(false);
+  const [address, setaddress] = useState();
+  const [city, setcity] = useState();
+  const [country, setcountry] = useState();
 
-  useEffect(() => {
-    if (Platform.OS === "android") {
-      requestLocationPermission();
-    } else {
-      getLocation();
-    }
-  }, []);
-
-  const user = route.params?.type;
-  const handleAllowLocation = () => {
-    requestLocationPermission();
-    const simulatedLocation = "Los Angeles, USA";
-    navigation.navigate("location", { type: user });
+  const getLocation = async () => {
+    setloding(true);
+    getCityAndCountry(origin.latitude, origin.longitude).then((data) => {
+      const routingData = {
+        ...codeData,
+        locCoordinates: `${origin.latitude},${origin.longitude}`,
+        state: data.country,
+        city: data.city,
+      };
+      setloding(false);
+      navigation.navigate("step1", { routingData });
+    });
   };
 
-  const handleEnterLocationManually = () => {
-    const manualLocation = "San Francisco, USA";
-    navigation.navigate("location", { type: user }); // Navigate to the next screen
-  };
-
-  const [location, setlocation] = useState({});
-  const requestLocationPermission = async () => {
+  const getCityAndCountry = async (latitude, longitude) => {
+    // console.log("::");
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        {
-          title: "Location Permission",
-          message: "This app needs access to your location.",
-          buttonNeutral: "Ask Me Later",
-          buttonNegative: "Cancel",
-          buttonPositive: "OK",
-        }
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        getLocation();
-      } else {
-        console.log("Location permission denied");
+      const response = await Geocoder.from(latitude, longitude);
+      if (response.results.length > 0) {
+        const addressComponents = response.results[0].address_components;
+
+        let city = "";
+        let country = "";
+
+        addressComponents.forEach((component) => {
+          if (component.types.includes("locality")) {
+            city = component.long_name; // This gives the city name
+          }
+          if (component.types.includes("country")) {
+            country = component.long_name; // This gives the country name
+          }
+        });
+
+        return { city, country };
       }
-    } catch (err) {
-      console.warn(err);
+    } catch (error) {
+      console.error(error);
     }
   };
-  const getLocation = () => {
-    Geolocation.getCurrentPosition(
-      (position) => {
-        setlocation(position.coords);
-        console.log(position);
-      },
-      (error) => {
-        console.log(error.code, error.message);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
-    );
-  };
+
+  const [origin, setOrigin] = useState({
+    latitude: 0,
+    longitude: 0,
+  });
+
+  // console.log(origin);
+
+  useFocusEffect(
+    useCallback(() => {
+      setloding(true);
+      let retryCount = 0;
+      const getLocation = () => {
+        if (retryCount > 3) {
+          // console.log("Max retries reached");
+          setloding(false);
+          return;
+        }
+
+        Geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            setOrigin({ latitude, longitude });
+            // getCityAndCountry(latitude, longitude);
+            setloding(false);
+          },
+          (error) => {
+            // console.error(error);
+            if (error.code === 3) {
+              console.log("Retrying to get location...");
+              retryCount += 1;
+              getLocation();
+            }
+            setloding(false);
+          },
+          { enableHighAccuracy: true, timeout: 30000, maximumAge: 1000 }
+        );
+      };
+      getLocation();
+    }, [])
+  );
 
   return (
-    <View style={styles.container}>
-      <StatusBar
-        backgroundColor="#FAF8F7"
-        translucent
-        barStyle="dark-content"
-      />
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Complete Profile</Text>
-        <View style={{ width: 24 }} />
+    <>
+      <View style={styles.container}>
+        <StatusBar
+          backgroundColor="transparent"
+          translucent
+          barStyle="dark-content"
+        />
+
+        <MapView
+          provider={PROVIDER_GOOGLE}
+          style={{ flex: 1 }}
+          region={{
+            latitude: origin.latitude,
+            longitude: origin.longitude,
+            latitudeDelta: 2,
+            longitudeDelta: 2,
+          }}
+        >
+          <Marker
+            draggable
+            coordinate={origin}
+            onDragEnd={(e) =>
+              setOrigin({
+                latitude: e.nativeEvent.coordinate?.latitude,
+                longitude: e.nativeEvent.coordinate?.longitude,
+              })
+            }
+            title="Hold and Drag the pin"
+            pinColor={"skyblue"}
+          />
+        </MapView>
       </View>
 
-      <View style={styles.barview}>
-        <View
-          style={[
-            styles.subbar,
-            {
-              width:
-                userType == "salon"
-                  ? wp((3 / 6) * 70)
-                  : userType == "private"
-                  ? wp((5 / 8) * 70)
-                  : wp((3 / 7) * 70),
-            },
-          ]}
-        />
-      </View>
-      <Text style={styles.description}>
-        {userType == "salon"
-          ? "Tell us where your Salon is located"
-          : userType == "private"
-          ? "Tell us where your Private Suit is located"
-          : "Indicate your preferred location or area for employment"}
-      </Text>
-      <View style={styles.inputContainer}>
-        <Image
-          source={images.profile}
-          resizeMode="contain"
-          style={styles.pro}
-        />
-      </View>
-      <Text>{JSON.stringify(location)}</Text>
-      <TouchableOpacity style={styles.button} onPress={handleAllowLocation}>
-        <Text style={styles.buttonText}>Allow Location Access</Text>
-        <Icon name="navigate-next" size={25} color="white" />
-      </TouchableOpacity>
-      <View style={styles.containerSkip}>
-        <TouchableOpacity
-          style={styles.skipButton}
-          onPress={handleEnterLocationManually}
-        >
-          <Text style={styles.skipText}>Enter Location Manually</Text>
+      <View
+        style={{
+          position: "absolute",
+          paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
+          height: hp(105),
+          alignItems: "center",
+          paddingHorizontal: wp(5),
+        }}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="arrow-back" size={24} color="#000" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Complete Profile</Text>
+          <View style={{ width: 24 }} />
+        </View>
+
+        <View style={styles.barview}>
+          <View
+            style={[
+              styles.subbar,
+              {
+                width:
+                  userType == "professional"
+                    ? wp((4 / 7) * 70)
+                    : wp((4 / 8) * 70),
+              },
+            ]}
+          />
+        </View>
+        <Text style={styles.description}>
+          {userType == "salon"
+            ? "Tell us where your Salon is located"
+            : userType == "private"
+            ? "Tell us where your Private Suite is located"
+            : "Indicate your preferred location or area for employment"}
+        </Text>
+        <View style={styles.inputContainers}>
+          <Icon
+            name="search"
+            size={20}
+            color={"grey"}
+            style={styles.iconStyle}
+          />
+          <GooglePlacesAutocomplete
+            placeholder="Search Location"
+            minLength={2}
+            returnKeyType={"default"}
+            fetchDetails={true}
+            keyboardShouldPersistTaps={"handled"}
+            enablePoweredByContainer={false}
+            styles={{
+              textInputContainer: {
+                backgroundColor: "transparent",
+              },
+              textInput: {
+                marginLeft: 0,
+                marginRight: 0,
+                marginTop: 0,
+                marginBottom: 0,
+                // height: 30,
+                color: "#5d5d5d",
+                width: wp(90),
+
+                fontSize: 14,
+                paddingLeft: wp(1),
+              },
+              predefinedPlacesDescription: {
+                color: "#1faadb",
+              },
+              listView: {
+                top: 42,
+                width: wp(75),
+                borderRadius: 10,
+                backgroundColor: "white",
+                position: "absolute",
+                color: Colors.black,
+                elevation: 5, // Increase elevation for Android
+                zIndex: 1000,
+              },
+            }}
+            query={{
+              key: "AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU",
+              language: "en",
+            }}
+            onPress={(data, details = null) => {
+              // console.log(details);
+              setaddress(data.description);
+              setOrigin({
+                latitude: details?.geometry?.location?.lat,
+                longitude: details?.geometry?.location?.lng,
+              });
+              setcity(details?.name);
+              setcountry(data?.terms[data?.terms.length - 1].value);
+            }}
+          />
+          <TouchableOpacity>
+            <Icon1 name="cross" size={20} color={"#AF9C80"} />
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity style={styles.button} onPress={getLocation}>
+          <Text style={styles.buttonText}>Pick this Location</Text>
         </TouchableOpacity>
       </View>
-    </View>
+
+      <Loader status={loding} />
+    </>
   );
 };
 
@@ -143,8 +264,18 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: "#FAF8F7",
     flex: 1,
-    paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
+  },
+  inputContainers: {
+    backgroundColor: "white",
+    flexDirection: "row",
+    alignItems: "center",
+    width: wp("90%"),
+    marginBottom: hp("2%"),
+    borderWidth: 1,
+    borderColor: "#ccc",
+    paddingHorizontal: wp(2),
+    borderRadius: wp(3),
+    height: hp(6),
   },
   header: {
     flexDirection: "row",
@@ -163,7 +294,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.black,
     textAlign: "center",
-    marginVertical: hp("4.5%"),
+    marginVertical: hp("1.5%"),
     paddingHorizontal: wp("7%"),
     fontFamily: fonts.semibold,
   },
@@ -180,7 +311,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
-    marginTop: hp("23"),
+    marginTop: hp("63"),
   },
   buttonText: {
     color: Colors.white,

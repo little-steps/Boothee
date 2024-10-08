@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import {
   SafeAreaView,
   TouchableOpacity,
@@ -18,46 +18,23 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import { useSelector } from "react-redux";
-
+import { ProfinderApi } from "../../../apis";
+import Loader from "../../../component/loader";
 const Profinder = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
-
+  const token = useSelector((state) => state?.user?.auth);
+  const [btn, setbtn] = useState("Private Suites");
+  const [cardIndex, setCardIndex] = useState(0);
   const [cardmove, setcardmove] = useState(0);
-  const [cards, setcards] = useState([
-    {
-      id: 1,
-      name: "John Doe",
-      category: "Cosmetologist Service Provider",
-      location: "Los Angeles, California",
-      image: "https://via.placeholder.com/150",
-    },
-    {
-      id: 2,
-      name: "John Doe",
-      category: "Graphic Designer",
-      location: "New York",
-      image: "https://via.placeholder.com/150",
-    },
-    {
-      id: 3,
-      name: "John Doe",
-      category: "Web Developer",
-      location: "New York",
-      image: "https://via.placeholder.com/150",
-    },
-    {
-      id: 4,
-      name: "John Doe",
-      category: "Web Developer",
-      location: "New York",
-      image: "https://via.placeholder.com/150",
-    },
-  ]);
+  const [key, setkey] = useState(0);
+  const [salon, setsalon] = useState([]);
+  const [privates, setprivates] = useState([]);
+  const [loding, setloding] = useState(false);
+  console.log("PPP", salon);
 
-  console.log("+++++", cards);
+  // const [currentCards, setCurrentCards] = useState(cards);
 
   const swiperRef = useRef(null);
-
   const rightMove = () => {
     swiperRef.current.swipeRight();
   };
@@ -65,11 +42,30 @@ const Profinder = ({ navigation }) => {
     swiperRef.current.swipeLeft();
   };
   const clickLike = (obnew) => {
-    const objectToRemove = cards.find((obj) => obj.id === obnew.id);
-    const data = cards.filter((obj) => obj.id !== obnew.id);
-    data.push(objectToRemove);
-    setcards(data);
+    // const objectToRemove = cards.find((obj) => obj.id === obnew.id);
+    // const data = cards.filter((obj) => obj.id !== obnew.id);
+    // data.push(objectToRemove);
+    // setcards(data);
     swiperRef.current.swipeTop();
+  };
+
+  useEffect(() => {
+    GetProData(token);
+  }, []);
+
+  const GetProData = async (token) => {
+    setloding(true);
+    await ProfinderApi({ token })
+      .then((res) => {
+        console.log(JSON.stringify(res));
+        setsalon([res.data?.salon]);
+        setprivates([res.data?.privatesuite]);
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error In Home Api______", error);
+      });
   };
   return (
     <View style={styles.safeArea}>
@@ -79,129 +75,322 @@ const Profinder = ({ navigation }) => {
         barStyle="dark-content"
       />
       <Text style={styles.header}>Pro Finder</Text>
-      <Text style={styles.subHeader}>Swipe for Salons</Text>
-      <View style={styles.setview}>
-        <Swiper
-          ref={swiperRef}
-          cards={cards}
-          style={styles.SwiperStyle}
-          renderCard={(card) => (
-            <TouchableOpacity
-              style={styles.card}
-              onPress={() => navigation.navigate("salonprofile")}
-              activeOpacity={1}
-            >
-              <Image
-                source={images.private}
-                style={{
-                  width: wp(90),
-                  height: hp(30),
-                  borderRadius: wp("4%"),
-                }}
-                resizeMode="cover"
-              />
-              <Image
-                source={images.salon}
-                style={{
-                  width: wp(25),
-                  height: wp(25),
-                  top: hp(-6),
-                  alignSelf: "center",
-                }}
-                resizeMode="contain"
-              />
-              <Text style={styles.name}>Jenny’s Saloon</Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  top: hp(-4.3),
-                }}
-              >
-                <Icon name="location-pin" size={20} color="#524532" />
-                <Text style={styles.loc}>California</Text>
-              </View>
-              <View>
-                <Text style={[styles.txtr, { marginBottom: hp(1) }]}>
-                  <Text style={styles.txtb}>Booth Rent:</Text> Not More than
-                  <Text style={styles.txtb}> $200/Week</Text>
-                </Text>
-                <Text style={styles.txtr}>
-                  <Text style={styles.txtb}>Commission:</Text> Not More than
-                  <Text style={styles.txtb}> 50%</Text>
-                </Text>
-              </View>
-              <View
-                style={{
-                  width: wp(80),
-                  borderBottomWidth: 0.5,
-                  borderBottomColor: Colors.temp,
-                  marginVertical: hp(5),
-                }}
-              />
-              <View style={styles.buttonRow}>
-                <TouchableOpacity onPress={() => clickLike(card)}>
-                  <Image
-                    source={images.bk}
-                    style={styles.im}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => rightMove()}>
-                  <Image
-                    source={images.like}
-                    style={[styles.im, { width: wp(15), height: wp(15) }]}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity onPress={() => leftMove()}>
-                  <Image
-                    source={images.x}
-                    style={styles.im}
-                    resizeMode="contain"
-                  />
-                </TouchableOpacity>
-              </View>
-              {cardmove > 0 ? (
-                <Image
-                  source={images.right}
-                  style={{
-                    width: wp(28.5),
-                    height: wp(9.5),
-                    top: hp(1),
-                    left: wp(3),
-                    position: "absolute",
-                  }}
-                  resizeMode="contain"
-                />
-              ) : null}
-              {cardmove < 0 ? (
-                <Image
-                  source={images.left}
-                  style={{
-                    width: wp(28.5),
-                    height: wp(9.5),
-                    top: hp(1),
-                    right: wp(3),
-                    position: "absolute",
-                  }}
-                  resizeMode="contain"
-                />
-              ) : null}
-            </TouchableOpacity>
-          )}
-          cardIndex={0}
-          backgroundColor={"#f0f0f0"}
-          stackSize={3}
-          marginTop={hp(0)}
-          cardVerticalMargin={hp(4)}
-          verticalSwipe={false}
-          onSwipedLeft={() => setcardmove(0)}
-          onSwipedRight={() => setcardmove(0)}
-          onSwiping={(txt) => setcardmove(txt)}
-          onSwipedAborted={() => setcardmove(0)}
-        />
+      <View style={styles.button}>
+        <TouchableOpacity
+          style={[
+            styles.btn,
+            { backgroundColor: btn === "Salons" ? Colors.white : null },
+          ]}
+          onPress={() => {
+            setbtn("Salons");
+          }}
+        >
+          <Text style={styles.btntxt}>Salons</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[
+            styles.btn,
+            { backgroundColor: btn === "Private Suites" ? Colors.white : null },
+          ]}
+          onPress={() => {
+            setbtn("Private Suites");
+          }}
+        >
+          <Text style={styles.btntxt}>Private Suites</Text>
+        </TouchableOpacity>
       </View>
+      <View style={styles.setview}>
+        {btn == "Salons" ? (
+          <Swiper
+            // key={currentCards === cards ? "public" : "private"}
+            ref={swiperRef}
+            cards={salon}
+            style={styles.SwiperStyle}
+            renderCard={(card, index) => {
+              console.log("0000", card);
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={styles.card}
+                  onPress={() => navigation.navigate("salonprofile")}
+                  activeOpacity={1}
+                >
+                  <Image
+                    source={images.private}
+                    style={{
+                      width: wp(90),
+                      height: hp(30),
+                      borderRadius: wp("4%"),
+                    }}
+                    resizeMode="cover"
+                  />
+                  <Image
+                    source={
+                      card?.logo != "" ? { uri: card?.logo } : images.salon
+                    }
+                    style={{
+                      width: wp(25),
+                      height: wp(25),
+                      top: hp(-6),
+                      alignSelf: "center",
+                    }}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.name}>{card?.name}</Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      top: hp(-4.3),
+                    }}
+                  >
+                    <Icon name="location-pin" size={20} color="#524532" />
+                    <Text style={styles.loc}>{card?.location}</Text>
+                  </View>
+                  <View>
+                    <Text style={[styles.txtr, { marginBottom: hp(1) }]}>
+                      <Text style={styles.txtb}>Booth Rent:</Text> Not More than
+                      <Text style={styles.txtb}>
+                        {" "}
+                        ${card?.salaryscreenData?.boothRent}/Week
+                      </Text>
+                    </Text>
+                    <Text style={styles.txtr}>
+                      <Text style={styles.txtb}>Commission:</Text> Not More than
+                      <Text style={styles.txtb}>
+                        {" "}
+                        {card?.salaryscreenData?.commission}%
+                      </Text>
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: wp(80),
+                      borderBottomWidth: 0.5,
+                      borderBottomColor: Colors.temp,
+                      marginVertical: hp(5),
+                    }}
+                  />
+                  <View style={styles.buttonRow}>
+                    <TouchableOpacity onPress={() => clickLike(card)}>
+                      <Image
+                        source={images.bk}
+                        style={styles.im}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => rightMove()}>
+                      <Image
+                        source={images.like}
+                        style={[styles.im, { width: wp(15), height: wp(15) }]}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => leftMove()}>
+                      <Image
+                        source={images.x}
+                        style={styles.im}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  {cardmove > 0 && cardmove != 0 && index === cardIndex ? (
+                    <Image
+                      source={images.right}
+                      style={{
+                        width: wp(28.5),
+                        height: wp(9.5),
+                        top: hp(1),
+                        left: wp(3),
+                        position: "absolute",
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : null}
+                  {cardmove < 0 && cardmove != 0 && index === cardIndex ? (
+                    <Image
+                      source={images.left}
+                      style={{
+                        width: wp(28.5),
+                        height: wp(9.5),
+                        top: hp(1),
+                        right: wp(3),
+                        position: "absolute",
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            }}
+            cardIndex={cardIndex}
+            infinite
+            backgroundColor={"#f0f0f0"}
+            // stackSize={3}
+            marginTop={hp(0)}
+            cardVerticalMargin={hp(3)}
+            verticalSwipe={false}
+            onSwipedLeft={() => {
+              setcardmove(0);
+              setCardIndex((prev) => prev + 1);
+            }}
+            onSwipedRight={() => {
+              setcardmove(0);
+              setCardIndex((prev) => prev + 1);
+            }}
+            onSwiping={(txt) => {
+              setcardmove(txt), setkey(key + 1);
+            }}
+            onSwipedAborted={() => setcardmove(0)}
+            goBackToPreviousCardOnSwipeTop={true}
+          />
+        ) : (
+          <Swiper
+            // key={currentCards === cards ? "public" : "private"}
+            ref={swiperRef}
+            cards={privates}
+            style={styles.SwiperStyle}
+            renderCard={(card, index) => {
+              console.log("0000", card);
+              return (
+                <TouchableOpacity
+                  key={index}
+                  style={styles.card}
+                  onPress={() => navigation.navigate("salonprofile")}
+                  activeOpacity={1}
+                >
+                  <Image
+                    source={
+                      card?.logo != "" ? { uri: card?.logo } : images.private
+                    }
+                    style={{
+                      width: wp(90),
+                      height: hp(30),
+                      borderRadius: wp("4%"),
+                    }}
+                    resizeMode="cover"
+                  />
+                  <Image
+                    source={images.salon}
+                    style={{
+                      width: wp(25),
+                      height: wp(25),
+                      top: hp(-6),
+                      alignSelf: "center",
+                    }}
+                    resizeMode="contain"
+                  />
+                  <Text style={styles.name}>{card?.name}</Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      top: hp(-4.3),
+                    }}
+                  >
+                    <Icon name="location-pin" size={20} color="#524532" />
+                    <Text style={styles.loc}>{card?.location}</Text>
+                  </View>
+                  <View>
+                    <Text style={[styles.txtr, { marginBottom: hp(1) }]}>
+                      <Text style={styles.txtb}>Number of Units:</Text>
+                      <Text style={styles.txtb}>
+                        {" "}
+                        $ {card?.unitRentData?.unitSize}/Week
+                      </Text>
+                    </Text>
+                    <Text style={styles.txtr}>
+                      <Text style={styles.txtb}>Starting from:</Text>
+                      <Text style={styles.txtb}>
+                        {" "}
+                        {card?.unitRentData?.unitRent}%
+                      </Text>
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      width: wp(80),
+                      borderBottomWidth: 0.5,
+                      borderBottomColor: Colors.temp,
+                      marginVertical: hp(5),
+                    }}
+                  />
+                  <View style={styles.buttonRow}>
+                    <TouchableOpacity onPress={() => clickLike(card)}>
+                      <Image
+                        source={images.bk}
+                        style={styles.im}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => rightMove()}>
+                      <Image
+                        source={images.like}
+                        style={[styles.im, { width: wp(15), height: wp(15) }]}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => leftMove()}>
+                      <Image
+                        source={images.x}
+                        style={styles.im}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                  </View>
+                  {cardmove > 0 && cardmove != 0 && index === cardIndex ? (
+                    <Image
+                      source={images.right}
+                      style={{
+                        width: wp(28.5),
+                        height: wp(9.5),
+                        top: hp(1),
+                        left: wp(3),
+                        position: "absolute",
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : null}
+                  {cardmove < 0 && cardmove != 0 && index === cardIndex ? (
+                    <Image
+                      source={images.left}
+                      style={{
+                        width: wp(28.5),
+                        height: wp(9.5),
+                        top: hp(1),
+                        right: wp(3),
+                        position: "absolute",
+                      }}
+                      resizeMode="contain"
+                    />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            }}
+            cardIndex={cardIndex}
+            infinite
+            backgroundColor={"#f0f0f0"}
+            // stackSize={3}
+            marginTop={hp(0)}
+            cardVerticalMargin={hp(3)}
+            verticalSwipe={false}
+            onSwipedLeft={() => {
+              setcardmove(0);
+              setCardIndex((prev) => prev + 1);
+            }}
+            onSwipedRight={() => {
+              setcardmove(0);
+              setCardIndex((prev) => prev + 1);
+            }}
+            onSwiping={(txt) => {
+              setcardmove(txt), setkey(key + 1);
+            }}
+            onSwipedAborted={() => setcardmove(0)}
+            goBackToPreviousCardOnSwipeTop={true}
+          />
+        )}
+      </View>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -328,5 +517,28 @@ const styles = StyleSheet.create({
   top: {
     position: "absolute",
     left: 0,
+  },
+  btn: {
+    width: wp(28),
+    borderRadius: wp(10),
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  button: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: Colors.inputback,
+    borderRadius: wp(10),
+    alignSelf: "center",
+    justifyContent: "space-between",
+    paddingVertical: wp(1),
+    paddingHorizontal: wp(1),
+    elevation: 3,
+    marginTop: hp(2),
+  },
+  btntxt: {
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: Colors.black,
   },
 });

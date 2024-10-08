@@ -21,14 +21,30 @@ import {
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
+import SplashScreen from "react-native-splash-screen";
+import Toast from "react-native-simple-toast";
+import {
+  ProfessionalHomeApi,
+  UpdateTokenApi,
+  GetUserLatLongHomeAPI,
+} from "../../../apis";
+import Loader from "../../../component/loader";
+import messaging from "@react-native-firebase/messaging";
 
 const Prohome = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
-
+  const userData = useSelector((state) => state?.user?.userdata);
+  const token = useSelector((state) => state?.user?.auth);
+  const [locationList, setLocationList] = useState([]);
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
   const refRBSheet = useRef();
   const [btn, setbtn] = useState("Salons");
   const [password, setpassword] = useState("");
   const [loc, setloc] = useState("");
+  const [loding, setloding] = useState(false);
+  const [salon, setsalon] = useState([]);
+  const [privates, setprivates] = useState([]);
   const categoriesData = [
     {
       category: "Hairstylist",
@@ -155,17 +171,19 @@ const Prohome = ({ navigation }) => {
       ],
     },
   ];
-  const toprender = () => (
+  const toprender = ({ item }) => (
     <TouchableOpacity
+      key={item?.id}
       style={styles.main}
       onPress={() =>
         navigation.navigate(
-          btn === "Salons" ? "salonprofile" : "privateprofiledetail"
+          btn === "Salons" ? "salonprofile" : "privateprofiledetail",
+          { userId: item?.id }
         )
       }
     >
       <ImageBackground
-        source={images.private}
+        source={item?.img != "" ? { uri: item?.img } : images.private}
         resizeMode="contian"
         imageStyle={{ borderRadius: wp(5) }}
         style={styles.toppic}
@@ -186,9 +204,9 @@ const Prohome = ({ navigation }) => {
           left: wp(12),
         }}
       >
-        90 % Match
+        {item?.matchpercentage} % Match
       </Text>
-      <Text style={styles.name}>Andi Lane</Text>
+      <Text style={styles.name}>{item?.name}</Text>
       <View
         style={[
           styles.header,
@@ -196,18 +214,24 @@ const Prohome = ({ navigation }) => {
         ]}
       >
         <Icon name="location-pin" size={15} color={Colors.black} />
-        <Text style={styles.loc}>Los Angeles, CA</Text>
+        <Text style={styles.loc}>{item?.location}</Text>
       </View>
     </TouchableOpacity>
   );
-  const nearrender = () => (
+  const nearrender = ({ item }) => (
     <TouchableOpacity
+      key={item?.id}
       style={styles.main2}
-      onPress={() => navigation.navigate("salonprofile")}
+      onPress={() =>
+        navigation.navigate(
+          btn === "Salons" ? "salonprofile" : "privateprofiledetail",
+          { userId: item?.id }
+        )
+      }
     >
       <View style={styles.sub2}>
         <ImageBackground
-          source={images.private}
+          source={item?.img != "" ? { uri: item?.img } : images.private}
           resizeMode="cover"
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
@@ -228,11 +252,10 @@ const Prohome = ({ navigation }) => {
             left: wp(7),
           }}
         >
-          90 % Match
+          {item?.matchpercentage} % Match
         </Text>
       </View>
-      <Text style={styles.name}>Andi Lane</Text>
-      {/* <Text style={styles.desg}>Cosmetologist</Text>  */}
+      <Text style={styles.name}>{item?.name}</Text>
       <View
         style={[
           styles.header,
@@ -240,14 +263,81 @@ const Prohome = ({ navigation }) => {
         ]}
       >
         <Icon name="location-pin" size={15} color={Colors.black} />
-        <Text style={styles.loc}>Los Angeles, CA</Text>
+        <Text style={styles.loc}>{item?.name}</Text>
       </View>
     </TouchableOpacity>
   );
+  useEffect(() => {
+    GetHomeData(token);
+  }, []);
 
-  const [sheetHeight, setSheetHeight] = useState(48);
-  console.log(sheetHeight);
+  const GetHomeData = async (token) => {
+    setloding(true);
+    await ProfessionalHomeApi({ token })
+      .then((res) => {
+        // console.log(JSON.stringify(res.data));
+        setsalon(res.data?.salon);
+        setprivates(res.data?.privatesuite);
+        LatLongDataAPI(token);
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error In Home Api______", error);
+      });
+  };
 
+  useEffect(() => {
+    const fetchData = async () => {
+      let fcmToken = await messaging().getToken();
+      await updateToken(token, fcmToken);
+    };
+    fetchData();
+  }, []);
+  const updateToken = async (token, fcmToken) => {
+    const data = {
+      apptoken: fcmToken,
+    };
+    await UpdateTokenApi({ token, data })
+      .then((res) => {
+        console.log("Toeknsss", res);
+      })
+      .catch((error) => {
+        console.log("_____error in Token API______", error);
+      });
+  };
+  const LatLongDataAPI = async (token) => {
+    const [latString, longString] =
+      userData?.userInformation?.locCoordinates.split(",");
+    const lat = parseFloat(latString);
+    const long = parseFloat(longString);
+
+    const data = {
+      lat: lat,
+      lng: long,
+    };
+    await GetUserLatLongHomeAPI({ token, data })
+      .then((res) => {
+        console.log(res);
+        const combinedData = [
+          ...res?.data?.salons,
+          ...res?.data?.privateSuites,
+        ];
+        const formattedLocations = combinedData?.map((item, index) => {
+          const [lat, long] = item.locCoordinates.split(",").map(Number);
+
+          return {
+            id: index + 1,
+            lat: lat,
+            long: long,
+          };
+        });
+        setLocationList(formattedLocations);
+      })
+      .catch((error) => {
+        console.log("_____error in Token API______", error);
+      });
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -266,7 +356,15 @@ const Prohome = ({ navigation }) => {
           style={[styles.header, { justifyContent: "flex-start" }]}
           onPress={() => navigation.navigate("proprofiledetail")}
         >
-          <Image source={images.man} style={styles.img1} resizeMode="contain" />
+          <Image
+            source={
+              userData?.userInformation?.profile != ""
+                ? { uri: userData?.userInformation?.profile }
+                : images.man
+            }
+            style={styles.img1}
+            resizeMode="contain"
+          />
           <View
             style={{
               flexDirection: "column",
@@ -275,10 +373,16 @@ const Prohome = ({ navigation }) => {
             }}
           >
             <Text style={styles.headtxt}>Hello!</Text>
-            <Text style={styles.headtxt1}>Alexa Jhons</Text>
+            <Text style={styles.headtxt1}>{userData?.fullName}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => navigation.navigate("maplocation")}>
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("maplocation", {
+              cords: locationList,
+            })
+          }
+        >
           <Image
             source={images.global}
             style={styles.img2}
@@ -351,12 +455,23 @@ const Prohome = ({ navigation }) => {
           { marginTop: Platform.OS == "ios" ? hp(1) : hp(1) },
         ]}
       >
-        <FlatList
-          data={[1, 2, 3, 4, 5, 6]}
-          renderItem={toprender}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-        />
+        {btn == "Salons" ? (
+          <FlatList
+            data={salon?.topmatches}
+            renderItem={toprender}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item, index) => String(index)}
+          />
+        ) : (
+          <FlatList
+            data={privates?.topmatches}
+            renderItem={toprender}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item, index) => String(index)}
+          />
+        )}
       </View>
       <View
         style={[
@@ -370,12 +485,23 @@ const Prohome = ({ navigation }) => {
         </Text>
       </View>
       <View style={styles.nextview}>
-        <FlatList
-          data={[1, 2, 3, 4, 5, 6]}
-          renderItem={nearrender}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-        />
+        {btn == "Salons" ? (
+          <FlatList
+            data={salon?.nearme}
+            renderItem={nearrender}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item, index) => String(index)}
+          />
+        ) : (
+          <FlatList
+            data={privates?.nearme}
+            renderItem={nearrender}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyExtractor={(item, index) => String(index)}
+          />
+        )}
       </View>
       <RBSheet
         ref={refRBSheet}
@@ -459,40 +585,10 @@ const Prohome = ({ navigation }) => {
             ))}
           </View>
 
-          {/* <Text style={[styles.labelnet, {marginTop: hp(2)}]}>
-            Availability Days
-          </Text>
-
-          <View style={styles.week}>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Mo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Tu</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, {backgroundColor: Colors.main}]}>
-              <Text style={[styles.weektxt, {color: Colors.white}]}>We</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Th</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Fr</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, {backgroundColor: Colors.main}]}>
-              <Text style={[styles.weektxt, {color: Colors.white}]}>Sa</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, {backgroundColor: Colors.main}]}>
-              <Text style={[styles.weektxt, {color: Colors.white}]}>Su</Text>
-            </TouchableOpacity>
-          </View> */}
-
           <Button text="Search" top="4" />
         </View>
       </RBSheet>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -716,5 +812,10 @@ const styles = StyleSheet.create({
     paddingVertical: wp(1),
     paddingHorizontal: wp(1),
     elevation: 3,
+  },
+  btntxt: {
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    color: Colors.black,
   },
 });

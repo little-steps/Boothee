@@ -10,7 +10,7 @@ import {
   StatusBar,
   Platform,
 } from "react-native";
-import React, { useState, useContext, useRef, useMemo, useEffect } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import RBSheet from "react-native-raw-bottom-sheet";
 import Button from "../../../component/button";
@@ -21,11 +21,22 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
+import SplashScreen from "react-native-splash-screen";
+import Loader from "../../../component/loader";
+import { ProfessionalHomeApi, UpdateTokenApi } from "../../../apis";
+import messaging from "@react-native-firebase/messaging";
+
 const Home = ({ navigation }) => {
+  const userData = useSelector((state) => state?.user?.userdata);
   const userType = useSelector((state) => state?.user?.cat);
+  const token = useSelector((state) => state?.user?.auth);
+  const [loding, setloding] = useState(false);
   const [password, setpassword] = useState("");
   const refRBSheet = useRef();
-  const snapPoints = useMemo(() => ["25%", "100%"], []);
+  const [homedata, sethomedata] = useState({});
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
   const categoriesData = [
     {
       category: "Hairstylist",
@@ -152,13 +163,28 @@ const Home = ({ navigation }) => {
       ],
     },
   ];
-  const toprender = () => (
+  useEffect(() => {
+    GetHomeData(token);
+  }, []);
+  const GetHomeData = (token) => {
+    setloding(true);
+    ProfessionalHomeApi({ token })
+      .then((res) => {
+        setloding(false);
+        sethomedata(res?.data?.professional);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____home date error______", error);
+      });
+  };
+  const toprender = ({ item }) => (
     <TouchableOpacity
       style={styles.main}
-      onPress={() => navigation.navigate("profiledetail")}
+      onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
     >
       <ImageBackground
-        source={images.toppic}
+        source={item?.img != "" ? { uri: item?.img } : images.toppic}
         resizeMode="cover"
         imageStyle={{ borderRadius: wp(5) }}
         style={styles.toppic}
@@ -179,9 +205,9 @@ const Home = ({ navigation }) => {
           left: wp(12),
         }}
       >
-        90 % Match
+        {item?.matchpercentage} % Match
       </Text>
-      <Text style={styles.name}>Andi Lane</Text>
+      <Text style={styles.name}>{item?.name}</Text>
       <Text style={styles.desg}>Cosmetologist</Text>
       <View
         style={[
@@ -190,18 +216,18 @@ const Home = ({ navigation }) => {
         ]}
       >
         <Icon name="location-pin" size={15} color={Colors.black} />
-        <Text style={styles.loc}>Los Angeles, CA</Text>
+        <Text style={styles.loc}>{item?.location}</Text>
       </View>
     </TouchableOpacity>
   );
-  const nearrender = () => (
+  const nearrender = ({ item }) => (
     <TouchableOpacity
       style={styles.main2}
       onPress={() => navigation.navigate("profiledetail")}
     >
       <View style={styles.sub2}>
         <ImageBackground
-          source={images.home}
+          source={item?.img != "" ? { uri: item?.img } : images.home}
           resizeMode="contain"
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
@@ -222,10 +248,10 @@ const Home = ({ navigation }) => {
             left: wp(7),
           }}
         >
-          90 % Match
+          {item?.matchpercentage} % Match
         </Text>
       </View>
-      <Text style={styles.name}>Andi Lane</Text>
+      <Text style={styles.name}>{item?.name}</Text>
       <Text style={styles.desg}>Cosmetologist</Text>
       <View
         style={[
@@ -234,10 +260,38 @@ const Home = ({ navigation }) => {
         ]}
       >
         <Icon name="location-pin" size={15} color={Colors.black} />
-        <Text style={styles.loc}>Los Angeles, CA</Text>
+        <Text style={styles.loc}>{item?.location}</Text>
       </View>
     </TouchableOpacity>
   );
+
+  useEffect(() => {
+    const fetchFCMToken = async () => {
+      try {
+        const fcmToken = await messaging().getToken();
+        updateToken(token, fcmToken);
+      } catch (error) {
+        console.error("Error fetching FCM token:", error);
+      }
+    };
+
+    fetchFCMToken();
+  }, []);
+  const updateToken = (token, fcmToken) => {
+    setloding(true);
+    const data = {
+      apptoken: fcmToken,
+    };
+    UpdateTokenApi({ token, data })
+      .then((res) => {
+        console.log("Toeknsss", res);
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        // console.log("_____error in token______", error);
+      });
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -262,7 +316,7 @@ const Home = ({ navigation }) => {
           }}
         >
           <Text style={styles.headtxt}>Hello!</Text>
-          <Text style={styles.headtxt1}>Alexa Jhons</Text>
+          <Text style={styles.headtxt1}>{userData?.fullName}</Text>
         </View>
       </TouchableOpacity>
       <View
@@ -305,7 +359,7 @@ const Home = ({ navigation }) => {
       </View>
       <View style={styles.topview}>
         <FlatList
-          data={[1, 2, 3, 4, 5, 6]}
+          data={homedata?.topmatches}
           renderItem={toprender}
           showsHorizontalScrollIndicator={false}
           horizontal
@@ -324,7 +378,7 @@ const Home = ({ navigation }) => {
       </View>
       <View style={styles.nextview}>
         <FlatList
-          data={[1, 2, 3, 4, 5, 6]}
+          data={homedata?.nearme}
           renderItem={nearrender}
           showsVerticalScrollIndicator={false}
           horizontal
@@ -337,7 +391,7 @@ const Home = ({ navigation }) => {
         closeOnDragDown={true}
         closeOnPressMask={true}
         animationDuration={250}
-        height={hp(68)}
+        height={hp(54)}
         keyboardBehavior="extend"
         customStyles={{
           container: {
@@ -414,42 +468,11 @@ const Home = ({ navigation }) => {
               </View>
             ))}
           </View>
-          <Text style={[styles.labelnet, { marginTop: hp(2) }]}>
-            Availability Days
-          </Text>
 
-          <View style={styles.week}>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Mo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Tu</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
-            >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>We</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Th</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Fr</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
-            >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>Sa</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
-            >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>Su</Text>
-            </TouchableOpacity>
-          </View>
-          <Button text="Search" top="1" />
+          <Button text="Search" top="3" />
         </View>
       </RBSheet>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -499,6 +522,17 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 14,
+  },
+  headtxt: {
+    fontSize: 14,
+    color: "#B6B6C2",
+    fontFamily: fonts.regular,
+    top: hp(0.5),
+  },
+  headtxt1: {
+    fontSize: 18,
+    color: Colors.black,
+    fontFamily: fonts.medium,
   },
   inputContainer: {
     backgroundColor: "white",

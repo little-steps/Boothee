@@ -19,26 +19,29 @@ import ImagePicker from "react-native-image-crop-picker";
 import Icon2 from "react-native-vector-icons/Entypo";
 import DocumentPicker from "react-native-document-picker";
 import { useSelector } from "react-redux";
+import { SignupOnboardApi, SubmitDocumentApi } from "../../../apis";
+import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
 
 const Pro = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
-
-  const user = route.params?.type;
+  const userData = useSelector((state) => state?.user?.userdata);
+  const cv = userData?.userInformation?.cvUrl;
+  const codeData = route.params?.routingData;
   const [img, setimg] = useState([]);
-  const [pdf, setpdf] = useState("");
-
+  const [pdf, setpdf] = useState(cv);
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true, // Allow multiple image selection
       width: 300,
       height: 400,
-      cropping: true,
     }).then((images) => {
       const imagePaths = images.map((image) => image.path);
       setimg(imagePaths);
     });
   };
-  console.log(pdf);
 
   const selectPDF = async () => {
     try {
@@ -62,6 +65,72 @@ const Pro = ({ navigation, route }) => {
   const removepdf = (ob) => {
     setpdf("");
   };
+
+  const validApi = () => {
+    setloding(true);
+
+    if (pdf == "") {
+      seterr("Please upload your cv");
+    } else if (img.length == 0) {
+      seterr("Please upload your portfolio");
+    } else {
+      const data = {
+        ...codeData,
+      };
+      // console.log("))))))", data);
+
+      SignupOnboardApi({ data })
+        .then((res) => {
+          console.log("____________________", res);
+          if (res.status === 200) {
+            const id = res.data.userInformationId;
+            uploadDocument(id);
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("error in onboard", error);
+          seterr(error.message);
+        });
+    }
+  };
+
+  const uploadDocument = async (id) => {
+    const portfolioImages = img.map((img, index) => ({
+      uri: img,
+      type: "image/jpeg",
+      name: `image_${index}.jpg`,
+    }));
+    const profiles = {
+      uri: codeData?.profile,
+      type: "image/jpeg",
+      name: "image.jpg",
+    };
+    const cvis = {
+      uri: pdf,
+      type: "application/pdf", // MIME type for PDF
+      name: "document.pdf", // Name of the PDF file
+    };
+    const data = new FormData();
+    data.append("userInformationId", id);
+    data.append("profile", profiles);
+    portfolioImages.forEach((image) => {
+      data.append("portfolio", image);
+    });
+    data.append("cv", cvis);
+    console.log(JSON.stringify(img));
+    await SubmitDocumentApi({ data })
+      .then((res) => {
+        setloding(false);
+        console.log("///////////", res);
+        navigation.navigate("step3", { id });
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("error in onboard", error);
+        seterr(error);
+      });
+  };
   return (
     <View style={styles.container}>
       <StatusBar
@@ -76,18 +145,12 @@ const Pro = ({ navigation, route }) => {
         <Text style={styles.headerTitle}>Complete Profile</Text>
         <View style={{ width: 24 }} />
       </View>
-      {/* <Image source={images.hor} resizeMode="contain" style={styles.icn} /> */}
       <View style={styles.barview}>
         <View
           style={[
             styles.subbar,
             {
-              width:
-                userType == "salon"
-                  ? wp(70 / 5)
-                  : userType == "private"
-                  ? wp((7 / 8) * 70)
-                  : wp((6 / 7) * 70),
+              width: wp((6 / 7) * 70),
             },
           ]}
         />
@@ -169,13 +232,11 @@ const Pro = ({ navigation, route }) => {
         )}
       </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.navigate("step3")}
-      >
+      <TouchableOpacity style={styles.button} onPress={() => validApi()}>
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
+      <Loader status={loding} />
     </View>
   );
 };

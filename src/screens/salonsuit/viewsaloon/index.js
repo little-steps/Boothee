@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   ScrollView,
   View,
@@ -12,18 +12,26 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon2 from "react-native-vector-icons/Ionicons";
+import Icon4 from "react-native-vector-icons/SimpleLineIcons";
 import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
-import { useSelector } from "react-redux";
-
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import Loader from "../../../component/loader";
 const ViewSaloon = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
+  const userData = useSelector((state) => state?.user?.userdata);
+  console.log(":", userData);
 
+  const allcat = useSelector((state) => state?.user?.categories);
+  const [sub, setsub] = useState([]);
+  const [loding, setloding] = useState(false);
+  const dispatch = useDispatch();
+  const weekdata = userData?.userInformation?.SalaryExps[0].workingDays;
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -31,6 +39,36 @@ const ViewSaloon = ({ navigation }) => {
     location: "San Francisco",
     about:
       "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
+  };
+
+  useEffect(() => {
+    const subcategoryIds = userData.userInformation.categoriesId;
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category.subcategories.filter(
+          (subcategory) => subcategoryIds.includes(subcategory.id)
+        );
+
+        if (matchedSubcategories.length > 0) {
+          return {
+            category: category.name, // Ensures category name is included
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    setsub(matchedCategories);
+  }, []);
+
+  const [expandedCategory, setExpandedCategory] = useState(null); // To track expanded category
+
+  const toggleExpand = (category) => {
+    if (expandedCategory === category) {
+      setExpandedCategory(null); // Collapse if already expanded
+    } else {
+      setExpandedCategory(category); // Expand if collapsed
+    }
   };
 
   return (
@@ -50,9 +88,7 @@ const ViewSaloon = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-back-ios" size={20} color={Colors.black} />
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("editsalonprofile")}
-        >
+        <TouchableOpacity onPress={() => dispatch(userAction.updating(true))}>
           <Icon1 name="edit" size={20} color={Colors.black} />
         </TouchableOpacity>
       </View>
@@ -61,32 +97,88 @@ const ViewSaloon = ({ navigation }) => {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <Image source={images.salon} style={styles.profileImage} />
-        <Text style={styles.name}>{profileData.name}</Text>
+        <Image source={profileData.image} style={styles.profileImage} />
+        <Text style={styles.name}>{userData?.fullName}</Text>
         <View style={styles.locationContainer}>
           <Icon name="location-pin" size={15} color={Colors.main} />
-          <Text style={styles.location}>{profileData.location}</Text>
+          <Text style={styles.location}>{userData?.userInformation.city}</Text>
         </View>
 
         <Text style={styles.aboutTitle}>About</Text>
-        <Text style={styles.aboutText}>{profileData.about}</Text>
-        <Text style={styles.salaryTitle}>Positions Available</Text>
-        <View style={styles.salaryInputContainer}>
-          <TextInput style={styles.salaryInput} editable={false} value="" />
-          <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Brow Artist</Text>
-          </Text>
+        <Text style={styles.aboutText}>{userData?.userInformation.about}</Text>
+        <Text style={styles.salaryTitle}>Positions Availble</Text>
+        <View>
+          {sub.length !== 0
+            ? sub.map((obj) => {
+                return (
+                  <View key={obj.category}>
+                    {/* Main Category */}
+                    <TouchableOpacity
+                      onPress={() => toggleExpand(obj.category)} // Toggle on icon press
+                      style={[
+                        styles.ctt,
+                        {
+                          borderBottomWidth:
+                            expandedCategory === obj.category ? 0 : 1,
+                          borderBottomLeftRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                          borderBottomRightRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontFamily: fonts.regular,
+                          color: Colors.black,
+                        }}
+                      >
+                        {obj?.category}
+                      </Text>
+                      <Icon
+                        name={
+                          expandedCategory === obj.category
+                            ? "keyboard-arrow-up"
+                            : "keyboard-arrow-down"
+                        }
+                        size={24}
+                        color="black"
+                      />
+                    </TouchableOpacity>
+                    {expandedCategory === obj.category ? (
+                      <View style={styles.ki}>
+                        {expandedCategory === obj.category &&
+                          obj.subcategories.map((sub) => (
+                            <View key={sub.id} style={styles.subCategory}>
+                              <Icon
+                                name="check"
+                                size={20}
+                                color={Colors.main}
+                              />
+
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontFamily: fonts.regular,
+                                  color: Colors.black,
+                                  marginLeft: wp(1),
+                                }}
+                              >
+                                {sub.name}
+                              </Text>
+                            </View>
+                          ))}
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })
+            : null}
         </View>
 
         <Text style={styles.salaryTitle}>All services we offer</Text>
-        <View style={styles.salaryInputContainer}>
-          <TextInput style={styles.salaryInput} editable={false} value="" />
-          <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Brow Artist</Text>
-          </Text>
-        </View>
-
-        <Text style={styles.salaryTitle}>Packages</Text>
+        <Text style={styles.salaryTitle}>Pakages</Text>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
@@ -99,7 +191,9 @@ const ViewSaloon = ({ navigation }) => {
             >
               Not more than{" "}
             </Text>
-            <Text style={styles.highlightText}>$200 / week</Text>
+            <Text style={styles.highlightText}>
+              ${userData.userInformation.SalaryExps[0].boothRent} / week
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -114,7 +208,9 @@ const ViewSaloon = ({ navigation }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>50%</Text>
+            <Text style={styles.highlightText}>
+              {userData.userInformation.SalaryExps[0].commission}%
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -129,13 +225,15 @@ const ViewSaloon = ({ navigation }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>$40,000/year</Text>
+            <Text style={styles.highlightText}>
+              ${userData.userInformation.SalaryExps[0].salary}/year
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Booth Rent: </Text>
+            <Text style={styles.boldText}>Hourly Rent: </Text>
             <Text
               style={[
                 styles.boldText,
@@ -144,7 +242,9 @@ const ViewSaloon = ({ navigation }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>$50/hour</Text>
+            <Text style={styles.highlightText}>
+              ${userData.userInformation.SalaryExps[0].hourly}/hour
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -159,39 +259,175 @@ const ViewSaloon = ({ navigation }) => {
             >
               Not more than{" "}
             </Text>
-            <Text style={styles.highlightText}>$300/Month</Text>
+            <Text style={styles.highlightText}>
+              ${userData.userInformation.SalaryExps[0].leaseFee}/Month
+            </Text>
           </Text>
         </View>
 
         <Text style={styles.salaryTitle}>Operational Days</Text>
         <View style={styles.salaryInputContainer}>
           <View style={styles.week}>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Mo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Tu</Text>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Monday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Monday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Mo
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Tuesday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
             >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>We</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Th</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Fr</Text>
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Tuesday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Tu
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Wednesday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
             >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>Sa</Text>
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Wednesday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                We
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Thursday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
             >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>Su</Text>
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Thursday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Th
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Friday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Friday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Fr
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Saturday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Saturday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Sa
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdata?.includes("Sunday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdata?.includes("Sunday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Su
+              </Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.label}>Work Hours</Text>
@@ -202,7 +438,11 @@ const ViewSaloon = ({ navigation }) => {
               <TextInput
                 style={styles.timeinupt}
                 onChangeText={() => console.log("first")}
-                // value={leaseFee}
+                value={
+                  userData.userInformation?.SalaryExps[0].startTime
+                    ? userData.userInformation?.SalaryExps[0].startTime
+                    : ""
+                }
                 placeholder="Start Time"
                 placeholderTextColor="#888"
                 editable={false}
@@ -215,7 +455,11 @@ const ViewSaloon = ({ navigation }) => {
               <TextInput
                 style={styles.timeinupt}
                 onChangeText={() => console.log("first")}
-                // value={leaseFee}
+                value={
+                  userData.userInformation?.SalaryExps[0].endTime
+                    ? userData.userInformation?.SalaryExps[0].endTime
+                    : ""
+                }
                 placeholder="End Time"
                 placeholderTextColor="#888"
                 editable={false}
@@ -225,7 +469,7 @@ const ViewSaloon = ({ navigation }) => {
         </View>
 
         <View style={styles.header}>
-          <Text style={styles.top}>Salon Pictures</Text>
+          <Text style={styles.top}>Salon Picture</Text>
           <Text
             style={styles.see}
             onPress={() => navigation.navigate("seeallpic")}
@@ -242,6 +486,7 @@ const ViewSaloon = ({ navigation }) => {
           <Image source={images.tt} style={styles.tt} resizeMode="contain" />
         </View>
       </ScrollView>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -450,5 +695,39 @@ const styles = StyleSheet.create({
     color: "#AF9C80",
     fontSize: 14,
     fontFamily: fonts.semibold,
+  },
+  ctt: {
+    width: wp(90),
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexDirection: "row",
+    alignSelf: "center",
+    backgroundColor: "#fff",
+    minWidth: "100%",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: wp(2),
+    paddingHorizontal: wp(3),
+    // height: hp(6),
+    paddingVertical: hp(1.3),
+    marginTop: hp(1),
+  },
+  subCategory: {
+    // Your subcategory styles here
+    paddingLeft: 20,
+    paddingBottom: 5,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  ki: {
+    backgroundColor: "#fff",
+    borderLeftWidth: 1,
+    borderLeftColor: "#ccc",
+    borderRightWidth: 1,
+    borderRightColor: "#ccc",
+    borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+    borderBottomLeftRadius: wp(2),
+    borderBottomRightRadius: wp(2),
   },
 });

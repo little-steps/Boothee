@@ -20,10 +20,9 @@ import Colors, { images, fonts } from "../../../constant";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 import { useSelector } from "react-redux";
 
-const Location = ({ navigation, route }) => {
+const Location = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
 
-  const user = route.params?.type;
   const [address, setaddress] = useState();
   const [city, setcity] = useState();
   const [loc, setloc] = useState({});
@@ -104,7 +103,7 @@ const Location = ({ navigation, route }) => {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.navigate("step1", { type: user })}
+        onPress={() => navigation.navigate("step1")}
       >
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />

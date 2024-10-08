@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useState } from "react";
 import {
   View,
   TextInput,
@@ -8,6 +8,7 @@ import {
   Image,
   SafeAreaView,
   StatusBar,
+  Platform,
 } from "react-native";
 import {
   widthPercentageToDP as wp,
@@ -16,19 +17,64 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
-import { useSelector } from "react-redux";
-const Signin = ({ navigation, route }) => {
-  const userType = useSelector((state) => state?.user?.cat);
-  console.log("))))", userType);
-  const user = route.params?.type;
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+import { useDispatch, useSelector } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
+import Toast from "react-native-simple-toast";
+import { GetUserDetailsApi, LoginApi } from "../../../apis";
+import Loader from "../../../component/loader";
+const Signin = ({ navigation }) => {
+  const dispatch = useDispatch();
+  // const userType = useSelector((state) => state?.user?.categories);
+  const [mail, setmail] = useState("");
+  const [pass, setpass] = useState("");
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
 
-  const validateEmail = (email) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(String(email).toLowerCase());
+  const validApi = () => {
+    let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
+      mail.replace(/\s/g, "")
+    );
+    seterr("");
+    setloding(true);
+    if (!mail || !pass) {
+      setloding(false);
+      seterr("All fields are required");
+    } else if (!valid) {
+      setloding(false);
+      seterr("Please enter valid email address");
+    } else {
+      const data = {
+        email: mail,
+        password: pass,
+      };
+      LoginApi({ data })
+        .then((res) => {
+          if (res.status === 200) {
+            getuser(res.data.token);
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("_____error in Login Api______", error);
+          seterr(error?.message);
+        });
+    }
+  };
+
+  const getuser = async (token) => {
+    GetUserDetailsApi({ token })
+      .then((res) => {
+        setloding(false);
+        dispatch(userAction.userauth(token));
+        dispatch(userAction.userdata(res.data));
+        Toast.show("Login successfully");
+      })
+      .catch((error) => {
+        setloding(false);
+        // console.log("_____ds______", error);
+      });
   };
 
   return (
@@ -65,8 +111,8 @@ const Signin = ({ navigation, route }) => {
           />
           <TextInput
             style={styles.input}
-            onChangeText={setEmail}
-            value={email}
+            onChangeText={(txt) => setmail(txt)}
+            value={mail}
             placeholder="Email Address"
             keyboardType="email-address"
             autoCapitalize="none"
@@ -74,11 +120,6 @@ const Signin = ({ navigation, route }) => {
             onFocus={() => setEmailFocused(true)}
             onBlur={() => setEmailFocused(false)}
           />
-          {email && validateEmail(email) && (
-            <View style={styles.validIconContainer}>
-              <Icon name="check" size={20} color="white" />
-            </View>
-          )}
         </View>
 
         <View
@@ -95,8 +136,8 @@ const Signin = ({ navigation, route }) => {
           />
           <TextInput
             style={styles.input}
-            onChangeText={setPassword}
-            value={password}
+            onChangeText={(txt) => setpass(txt)}
+            value={pass}
             placeholder="Password"
             secureTextEntry={!passwordFocused}
             placeholderTextColor="#888"
@@ -117,19 +158,20 @@ const Signin = ({ navigation, route }) => {
           style={styles.forgetPassword}
           onPress={() => navigation.navigate("forgotfirst")}
         >
-          Forget Password?
+          Forgot Password?
         </Text>
-
-        <Button
-          text="Sign In"
-          top="6"
-          // mov={handleLogin}
-          mov={() =>
-            navigation.navigate(
-              userType == "professional" ? "probottomtab" : "bottomtab"
-            )
-          }
-        />
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "red",
+            textAlign: "center",
+            marginTop: hp(5),
+          }}
+        >
+          {err}
+        </Text>
+        <Button text="Sign In" top="1" mov={validApi} />
         <View style={styles.dividerContainer}>
           <View style={styles.divider} />
           <Text style={styles.socialLoginText}>Or sign in with</Text>
@@ -151,13 +193,15 @@ const Signin = ({ navigation, route }) => {
               style={styles.icn}
             />
           </TouchableOpacity>
-          <TouchableOpacity>
-            <Image
-              source={images.apple}
-              resizeMode="contain"
-              style={styles.icn}
-            />
-          </TouchableOpacity>
+          {Platform.OS == "ios" ? (
+            <TouchableOpacity>
+              <Image
+                source={images.apple}
+                resizeMode="contain"
+                style={styles.icn}
+              />
+            </TouchableOpacity>
+          ) : null}
         </View>
         <Text style={styles.lasttxt}>
           Don't have an account? {""}
@@ -169,6 +213,7 @@ const Signin = ({ navigation, route }) => {
           </Text>
         </Text>
       </View>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -230,6 +275,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 14,
+    color: Colors.black,
   },
   forgetPassword: {
     alignSelf: "flex-end",

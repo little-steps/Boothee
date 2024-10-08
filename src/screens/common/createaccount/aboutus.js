@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -18,10 +18,24 @@ import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
 
 const Aboutus = ({ navigation, route }) => {
-  const user = route.params?.type;
-  const [val, setval] = useState("");
+  const codeData = route.params?.routingData;
+  const userData = useSelector((state) => state?.user?.userdata);
+  const info = userData?.userInformation?.about;
+  const [val, setval] = useState(info);
   const userType = useSelector((state) => state?.user?.cat);
-
+  const [err, seterr] = useState("");
+  // console.log(userData);
+  const validApi = () => {
+    if (val === undefined) {
+      seterr("Please fill the Text Box ");
+    } else {
+      const routingData = {
+        ...codeData,
+        about: val,
+      };
+      navigation.navigate("completeprofile2", { routingData });
+    }
+  };
   return (
     <View style={styles.container}>
       <StatusBar
@@ -42,11 +56,9 @@ const Aboutus = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                userType == "salon"
-                  ? wp((1 / 6) * 70)
-                  : userType == "private"
-                  ? wp((1 / 8) * 70)
-                  : wp((1 / 7) * 70),
+                userType == "professional"
+                  ? wp((3 / 7) * 70)
+                  : wp((4 / 8) * 70),
             },
           ]}
         />
@@ -55,29 +67,29 @@ const Aboutus = ({ navigation, route }) => {
         {userType == "salon"
           ? "Tell others about your Salon"
           : userType == "private"
-          ? "Tell others about your Private Suit"
+          ? "Tell others about your Private Suite"
           : "Tell others about You"}
       </Text>
       <View style={styles.inputContainer}>
         <TextInput
-          val={val}
+          value={val}
           onChangeText={(txt) => setval(txt)}
           style={styles.input}
           placeholder="Type Here:"
         />
       </View>
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          navigation.navigate(
-            userType === "salon"
-              ? "completeprofile"
-              : userType === "private"
-              ? "privateprofile"
-              : "completeprofile"
-          )
-        }
+      <Text
+        style={{
+          fontSize: 12,
+          fontFamilyL: fonts.regular,
+          color: "red",
+          textAlign: "center",
+          marginTop: hp("19"),
+        }}
       >
+        {err}
+      </Text>
+      <TouchableOpacity style={styles.button} onPress={() => validApi()}>
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={20} color="white" />
       </TouchableOpacity>
@@ -126,7 +138,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
 
-    marginTop: hp("25"),
+    marginTop: hp("2"),
   },
   buttonText: {
     color: Colors.white,

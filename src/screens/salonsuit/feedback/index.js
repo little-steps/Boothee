@@ -18,11 +18,40 @@ import Colors, { images, fonts } from "../../../constant";
 import StarRating from "react-native-star-rating-widget";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
-
+import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
+import { FeedbackApi } from "../../../apis";
 const Feedback = ({ navigation }) => {
-  const [rating, setRating] = useState(0);
-  const userType = useSelector((state) => state?.user?.cat);
+  const [rating, setRating] = useState(1);
+  const token = useSelector((state) => state?.user?.auth);
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
+  const [val, setval] = useState("");
 
+  const validApi = () => {
+    setloding(true);
+
+    if (!val) {
+      setloding(false);
+      seterr("Please enter comment");
+    } else {
+      const data = {
+        starsCount: rating,
+        text: val,
+      };
+      FeedbackApi({ token, data })
+        .then((res) => {
+          setloding(false);
+          if (res.status == 201) {
+            Toast.show("Thanks for your Feedback");
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          seterr(error?.message);
+        });
+    }
+  };
   return (
     <View style={styles.container}>
       <StatusBar
@@ -48,9 +77,9 @@ const Feedback = ({ navigation }) => {
           <Text style={styles.des}>Select Rating</Text>
           <StarRating
             rating={rating}
-            // onChange={setRating}
+            onChange={(txt) => setRating(txt)}
             starSize={25}
-            rating={3}
+            rating={rating}
             starStyle={{ marginHorizontal: 2 }}
           />
         </View>
@@ -59,14 +88,23 @@ const Feedback = ({ navigation }) => {
           style={styles.input}
           placeholderTextColor={"black"}
           multiline={true}
+          value={val}
+          onChangeText={(txt) => setval(txt)}
         />
-        <Button
-          text="Submit"
-          top="4"
-          wid="90"
-          mov={() => navigation.navigate("signin")}
-        />
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "red",
+            textAlign: "center",
+            marginTop: hp(3),
+          }}
+        >
+          {err}
+        </Text>
+        <Button text="Submit" top="2" wid="90" mov={() => validApi()} />
       </View>
+      <Loader status={loding} />
     </View>
   );
 };

@@ -1,311 +1,4 @@
-// import {
-//   StyleSheet,
-//   StatusBar,
-//   TouchableOpacity,
-//   Text,
-//   View,
-//   Image,
-//   ScrollView,
-// } from "react-native";
-// import React from "react";
-// import Icon from "react-native-vector-icons/MaterialIcons";
-// import {
-//   widthPercentageToDP as wp,
-//   heightPercentageToDP as hp,
-// } from "react-native-responsive-screen";
-// import Colors, { images, fonts } from "../../../constant";
-// import { SwiperFlatList } from "react-native-swiper-flatlist";
-
-// const Privateprofiledetail = ({ navigation }) => {
-//   const data = [
-//     {
-//       img: images.private,
-//       text: "Visit Or Tour Places",
-//     },
-//     {
-//       img: images.private,
-//     },
-//     {
-//       img: images.private,
-//     },
-//   ];
-//   const render = ({ item }) => (
-//     <View style={styles.item}>
-//       <Image source={item.img} style={styles.imgs} resizeMode="contain" />
-//     </View>
-//   );
-//   return (
-//     <View style={styles.root}>
-//       <StatusBar
-//         backgroundColor="transparent"
-//         translucent={true}
-//         barStyle="dark-content"
-//       />
-//       <View>
-//         <SwiperFlatList
-//           autoplay
-//           autoplayDelay={3}
-//           autoplayLoop
-//           index={2}
-//           showPagination
-//           data={data}
-//           renderItem={render}
-//           paginationStyle={{ top: hp(27) }}
-//           paginationStyleItem={{ width: 8, height: 8, marginHorizontal: 4 }}
-//           paginationActiveColor={Colors.main}
-//           paginationDefaultColor="white"
-//         />
-//         <TouchableOpacity
-//           style={{ position: "absolute", top: hp(3), left: wp(3) }}
-//           onPress={() => navigation.goBack()}
-//         >
-//           <Image source={images.pp} resizeMode="cover" style={styles.pp} />
-//         </TouchableOpacity>
-//       </View>
-
-//       {/* <View style={styles.header}>
-//         <Image source={images.private} resizeMode="cover" style={styles.img} />
-//         <TouchableOpacity
-//           style={{position: 'absolute', top: hp(3), left: wp(3)}}
-//           onPress={() => navigation.goBack()}>
-//           <Image source={images.pp} resizeMode="cover" style={styles.pp} />
-//         </TouchableOpacity>
-//       </View> */}
-//       <ScrollView>
-//         <View style={styles.container}>
-//           <View style={[styles.headerview, { marginBottom: hp(2) }]}>
-//             <View style={[styles.headerview, { justifyContent: "flex-start" }]}>
-//               <Image
-//                 source={images.salon}
-//                 style={styles.img1}
-//                 resizeMode="contain"
-//               />
-//               <View
-//                 style={{
-//                   flexDirection: "column",
-//                   marginLeft: wp(2),
-//                   alignItems: "flex-start",
-//                 }}
-//               >
-//                 <Text style={styles.headtxt}>Private Suite</Text>
-//                 <View style={[styles.headerview, { marginTop: hp(0.5) }]}>
-//                   <Icon name="location-pin" size={14} color={"black"} />
-//                   <Text style={styles.headtxt1}>California</Text>
-//                 </View>
-//               </View>
-//             </View>
-//             <TouchableOpacity onPress={() => navigation.navigate("chat")}>
-//               <Image
-//                 source={images.message}
-//                 style={styles.message}
-//                 resizeMode="cover"
-//               />
-//             </TouchableOpacity>
-//           </View>
-//           <View
-//             style={{
-//               flexDirection: "row",
-//               alignItems: "center",
-//               justifyContent: "space-between",
-//               marginBottom: hp(1),
-//             }}
-//           >
-//             <Text style={styles.title}>About</Text>
-//             <TouchableOpacity
-//               style={{ flexDirection: "row", alignItems: "center" }}
-//               onPress={() => navigation.navigate("maplocation")}
-//             >
-//               <Image
-//                 source={images.global}
-//                 resizeMode="cover"
-//                 style={{ width: wp(4), height: wp(4), marginRight: wp(1) }}
-//               />
-
-//               <Text
-//                 style={{
-//                   color: Colors.main,
-//                   fontSize: 14,
-//                   fontFamily: fonts.medium,
-//                 }}
-//               >
-//                 See on Map
-//               </Text>
-//             </TouchableOpacity>
-//           </View>
-//           <Text style={styles.des}>
-//             At Jenny’s Private Suites, we blend beauty with artistry. Seeking
-//             makeup artists to join our team in crafting personalized looks that
-//             leave lasting impressions.
-//           </Text>
-//           <Text style={styles.title}>This Space can Accomodate</Text>
-//           <View style={styles.box}>
-//             <Text style={styles.boxtitile}>Hair Stylist</Text>
-//           </View>
-//           <View style={styles.box}>
-//             <Text style={styles.boxtitile}>Barber</Text>
-//           </View>
-//           <View style={styles.box}>
-//             <Text style={styles.boxtitile}>Esthetician</Text>
-//           </View>
-
-//           <Text style={[styles.title, { marginTop: hp(2) }]}>
-//             Available Units
-//           </Text>
-//           <View
-//             style={[
-//               styles.box,
-//               {
-//                 flexDirection: "row",
-//                 justifyContent: "space-between",
-//                 alignItems: "center",
-//               },
-//             ]}
-//           >
-//             <Text style={styles.txtr}>
-//               <Text style={styles.txtb}>Unit 1: </Text> Size 50 Sqft
-//             </Text>
-
-//             <Text style={styles.txtr}>
-//               <Text style={styles.txtb}>Rent </Text> $160/mon
-//             </Text>
-//           </View>
-
-//           <View
-//             style={[
-//               styles.box,
-//               {
-//                 flexDirection: "row",
-//                 justifyContent: "space-between",
-//                 alignItems: "center",
-//               },
-//             ]}
-//           >
-//             <Text style={styles.txtr}>
-//               <Text style={styles.txtb}>Unit 2: </Text> Size 60 Sqft
-//             </Text>
-
-//             <Text style={styles.txtr}>
-//               <Text style={styles.txtb}>Rent: </Text> $100/mon
-//             </Text>
-//           </View>
-
-//           <View
-//             style={[
-//               styles.box,
-//               {
-//                 flexDirection: "row",
-//                 justifyContent: "space-between",
-//                 alignItems: "center",
-//               },
-//             ]}
-//           >
-//             <Text style={styles.txtr}>
-//               <Text style={styles.txtb}>Unit 3: </Text> Size 20 Sqft
-//             </Text>
-
-//             <Text style={styles.txtr}>
-//               <Text style={styles.txtb}>Rent </Text> $200/mon
-//             </Text>
-//           </View>
-//         </View>
-//       </ScrollView>
-//     </View>
-//   );
-// };
-
-// export default Privateprofiledetail;
-
-// const styles = StyleSheet.create({
-//   container: {
-//     marginTop: hp(2),
-//     paddingHorizontal: wp(5),
-//   },
-//   headerview: {
-//     flexDirection: "row",
-//     alignItems: "center",
-//     justifyContent: "space-between",
-//   },
-//   img1: {
-//     width: wp(15),
-//     height: wp(15),
-//   },
-//   message: {
-//     width: wp(34),
-//     height: hp(5),
-//   },
-//   headtxt: {
-//     fontSize: 16,
-//     color: Colors.black,
-//     fontFamily: fonts.semibold,
-//   },
-//   headtxt1: {
-//     fontSize: 12,
-//     color: Colors.temp,
-//     fontFamily: fonts.medium,
-//   },
-//   root: {
-//     backgroundColor: "#FAF8F7",
-//     flex: 1,
-//   },
-//   header: {
-//     width: wp(100),
-//     height: hp(25),
-//   },
-//   img: {
-//     width: wp(100),
-//     height: hp(25),
-//   },
-//   pp: {
-//     width: wp(12),
-//     height: wp(12),
-//   },
-//   txtb: {
-//     fontSize: 14,
-//     fontFamily: fonts.semibold,
-//     color: "#524532",
-//   },
-//   txtr: {
-//     fontSize: 14,
-//     fontFamily: fonts.regular,
-//     color: Colors.temp,
-//   },
-//   title: {
-//     fontSize: 16,
-//     color: Colors.black,
-//     fontFamily: fonts.medium,
-//   },
-//   des: {
-//     fontSize: 14,
-//     color: "#7F7F7F",
-//     fontFamily: fonts.regular,
-//     marginBottom: hp(2),
-//   },
-//   box: {
-//     width: wp(90),
-//     height: hp(6),
-//     borderRadius: wp(3),
-//     justifyContent: "center",
-//     paddingHorizontal: wp(3),
-//     backgroundColor: Colors.white,
-//     marginTop: hp(2),
-//   },
-//   boxtitile: {
-//     fontSize: 14,
-//     color: Colors.black,
-//     fontFamily: fonts.medium,
-//   },
-//   item: {
-//     // flex: 1,
-//     width: wp(100),
-//     justifyContent: "center",
-//     alignItems: "center",
-//   },
-//   imgs: {
-//     width: wp(100),
-//     height: hp(32),
-//   },
-// });
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   ScrollView,
   View,
@@ -323,14 +16,20 @@ import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
-
+import { GetUserProfileDetailsApi } from "../../../apis";
+import Loader from "../../../component/loader";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-const Privateprofiledetail = ({ navigation }) => {
+const Privateprofiledetail = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
-
+  const [loding, setloding] = useState(false);
+  const token = useSelector((state) => state?.user?.auth);
+  const userID = route.params?.userId;
+  const allcat = useSelector((state) => state?.user?.categories);
+  const [sub, setsub] = useState([]);
+  const [locationData, setlocationData] = useState([]);
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -339,6 +38,69 @@ const Privateprofiledetail = ({ navigation }) => {
     about:
       "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
   };
+  const [userinfo, setuserinfo] = useState({});
+  const [additional, setadditional] = useState({});
+
+  useEffect(() => {
+    GetUserData(token, userID);
+  }, []);
+  const GetUserData = (token, userID) => {
+    setloding(true);
+    const id = userID;
+    GetUserProfileDetailsApi({ token, id })
+      .then((res) => {
+        setloding(false);
+        setadditional(res?.additionalData);
+        setuserinfo(res?.user);
+        getcat(res?.user?.UserInformation?.categoriesId);
+        getlocationresult(res?.user?.UserInformation?.locCoordinates);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("UserData error______", error);
+      });
+  };
+
+  const getcat = (getcat) => {
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category.subcategories.filter(
+          (subcategory) => getcat.includes(subcategory.id)
+        );
+
+        if (matchedSubcategories.length > 0) {
+          return {
+            category: category.name,
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    setsub(matchedCategories);
+  };
+  const [expandedCategory, setExpandedCategory] = useState(null);
+  const toggleExpand = (category) => {
+    if (expandedCategory === category) {
+      setExpandedCategory(null);
+    } else {
+      setExpandedCategory(category);
+    }
+  };
+
+  const getlocationresult = (dt) => {
+    const [latString, longString] = dt.split(",");
+    const lat = parseFloat(latString);
+    const long = parseFloat(longString);
+
+    setlocationData([
+      {
+        lat: lat,
+        long: long,
+      },
+    ]);
+  };
+  console.log(locationData);
 
   return (
     <View style={styles.root}>
@@ -363,11 +125,18 @@ const Privateprofiledetail = ({ navigation }) => {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <Image source={profileData.image} style={styles.profileImage} />
-        <Text style={styles.name}>{profileData.name}</Text>
+        <Image
+          source={
+            userinfo?.UserInformation?.profile != ""
+              ? { uri: userinfo?.UserInformation?.profile }
+              : images.salon
+          }
+          style={styles.profileImage}
+        />
+        <Text style={styles.name}>{userinfo?.fullName}</Text>
         <View style={styles.locationContainer}>
           <Icon name="location-pin" size={15} color={Colors.main} />
-          <Text style={styles.location}>{profileData.location}</Text>
+          <Text style={styles.location}>{userinfo?.UserInformation?.city}</Text>
         </View>
 
         <View
@@ -388,7 +157,11 @@ const Privateprofiledetail = ({ navigation }) => {
           </TouchableOpacity>
           <TouchableOpacity
             style={{ flexDirection: "row", alignItems: "center" }}
-            onPress={() => navigation.navigate("maplocation")}
+            onPress={() =>
+              navigation.navigate("maplocation", {
+                cords: locationData,
+              })
+            }
           >
             <Image
               source={images.global}
@@ -409,13 +182,75 @@ const Privateprofiledetail = ({ navigation }) => {
         </View>
 
         <Text style={styles.aboutTitle}>About Us</Text>
-        <Text style={styles.aboutText}>{profileData.about}</Text>
+        <Text style={styles.aboutText}>{userinfo?.UserInformation?.about}</Text>
         <Text style={styles.salaryTitle}>This Space can accommodate</Text>
-        <View style={styles.salaryInputContainer}>
-          <TextInput style={styles.salaryInput} editable={false} value="" />
-          <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Brow Artist</Text>
-          </Text>
+        <View>
+          {sub.length !== 0
+            ? sub.map((obj) => {
+                return (
+                  <View key={obj.category}>
+                    {/* Main Category */}
+                    <TouchableOpacity
+                      onPress={() => toggleExpand(obj.category)} // Toggle on icon press
+                      style={[
+                        styles.ctt,
+                        {
+                          borderBottomWidth:
+                            expandedCategory === obj.category ? 0 : 1,
+                          borderBottomLeftRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                          borderBottomRightRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontFamily: fonts.regular,
+                          color: Colors.black,
+                        }}
+                      >
+                        {obj?.category}
+                      </Text>
+                      <Icon
+                        name={
+                          expandedCategory === obj.category
+                            ? "keyboard-arrow-up"
+                            : "keyboard-arrow-down"
+                        }
+                        size={24}
+                        color="black"
+                      />
+                    </TouchableOpacity>
+                    {expandedCategory === obj.category ? (
+                      <View style={styles.ki}>
+                        {expandedCategory === obj.category &&
+                          obj.subcategories.map((sub) => (
+                            <View key={sub.id} style={styles.subCategory}>
+                              <Icon
+                                name="check"
+                                size={20}
+                                color={Colors.main}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontFamily: fonts.regular,
+                                  color: Colors.black,
+                                  marginLeft: wp(1),
+                                }}
+                              >
+                                {sub.name}
+                              </Text>
+                            </View>
+                          ))}
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })
+            : null}
         </View>
 
         <Text style={[styles.aboutTitle, { marginTop: hp(2) }]}>
@@ -432,30 +267,13 @@ const Privateprofiledetail = ({ navigation }) => {
           ]}
         >
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 1: </Text> 50 Sqft
+            <Text style={styles.txtb}>Unit 1: </Text> {additional[0]?.unitSize}{" "}
+            Sqft
           </Text>
 
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> $160/mon
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.box,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 2: </Text> 60 Sqft
-          </Text>
-
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent: </Text> $100/mon
+            <Text style={styles.txtb}>Rent </Text> $ {additional[0]?.unitRent}
+            /mon
           </Text>
         </View>
 
@@ -470,11 +288,34 @@ const Privateprofiledetail = ({ navigation }) => {
           ]}
         >
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 3: </Text> 20 Sqft
+            <Text style={styles.txtb}>Unit 2: </Text> {additional[1]?.unitSize}{" "}
+            Sqft
           </Text>
 
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> $200/mon
+            <Text style={styles.txtb}>Rent: </Text> $ {additional[1]?.unitRent}
+            /mon
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.box,
+            {
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            },
+          ]}
+        >
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Unit 3: </Text> {additional[2]?.unitSize}{" "}
+            Sqft
+          </Text>
+
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Rent </Text> $ {additional[2]?.unitRent}
+            /mon
           </Text>
         </View>
 
@@ -496,6 +337,7 @@ const Privateprofiledetail = ({ navigation }) => {
           <Image source={images.tt} style={styles.tt} resizeMode="contain" />
         </View>
       </ScrollView>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -505,6 +347,42 @@ const styles = StyleSheet.create({
     width: wp(28),
     height: hp(15),
   },
+
+  ctt: {
+    width: wp(90),
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexDirection: "row",
+    alignSelf: "center",
+    backgroundColor: "#fff",
+    minWidth: "100%",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: wp(2),
+    paddingHorizontal: wp(3),
+    // height: hp(6),
+    paddingVertical: hp(1.3),
+    marginTop: hp(1),
+  },
+  subCategory: {
+    // Your subcategory styles here
+    paddingLeft: 20,
+    paddingBottom: 5,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  ki: {
+    backgroundColor: "#fff",
+    borderLeftWidth: 1,
+    borderLeftColor: "#ccc",
+    borderRightWidth: 1,
+    borderRightColor: "#ccc",
+    borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+    borderBottomLeftRadius: wp(2),
+    borderBottomRightRadius: wp(2),
+  },
+
   message: {
     width: wp(34),
     height: hp(5),

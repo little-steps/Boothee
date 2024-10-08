@@ -15,7 +15,9 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
-
+import React, { useEffect, useState } from "react";
+import Loader from "../../../component/loader";
+import { NotificationApi } from "../../../apis";
 const notifications = [
   {
     id: "1",
@@ -43,7 +45,23 @@ const notifications = [
 
 const Notification = () => {
   const userType = useSelector((state) => state?.user?.cat);
-
+  const [loding, setloding] = useState(false);
+  const token = useSelector((state) => state?.user?.auth);
+  useEffect(() => {
+    NotificationData(token);
+  }, []);
+  const NotificationData = async (token) => {
+    setloding(true);
+    NotificationApi({ token })
+      .then((res) => {
+        setloding(false);
+        console.log("{}{}{}{}{}", JSON.stringify(res));
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
+  };
   const renderItem = ({ item }) => {
     return (
       <TouchableOpacity style={styles.notificationContainer}>
@@ -74,6 +92,7 @@ const Notification = () => {
           keyExtractor={(item) => item.id}
         />
       </View>
+      <Loader status={loding} />
     </View>
   );
 };

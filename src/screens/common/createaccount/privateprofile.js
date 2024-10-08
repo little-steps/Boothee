@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -21,11 +21,30 @@ import { useSelector } from "react-redux";
 
 const Privateprofile = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
-
-  const user = route.params?.type;
+  const userInformationId = route.params?.id;
   const [modalVisible, setmodalVisible] = useState(false);
   const [no, setno] = useState(1);
-  const [val, setval] = useState("");
+  const [inputValues, setInputValues] = useState(Array(no).fill(""));
+  useEffect(() => {
+    setInputValues((prevValues) => {
+      return Array.from({ length: no }, (_, i) => prevValues[i] || "");
+    });
+  }, [no]);
+  console.log(inputValues);
+  const handleInputChange = (text, index) => {
+    const updatedValues = [...inputValues];
+    updatedValues[index] = text;
+    setInputValues(updatedValues);
+  };
+
+  const validApi = () => {
+    const routingData = {
+      unitSizes: inputValues,
+      userInformationId,
+    };
+    navigation.navigate("step3", { routingData });
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -45,12 +64,7 @@ const Privateprofile = ({ navigation, route }) => {
           style={[
             styles.subbar,
             {
-              width:
-                userType == "salon"
-                  ? wp(70 / 6)
-                  : userType == "private"
-                  ? wp((2 / 8) * 70)
-                  : wp(70 / 7),
+              width: wp((6 / 8) * 70),
             },
           ]}
         />
@@ -60,7 +74,8 @@ const Privateprofile = ({ navigation, route }) => {
         nestedScrollEnabled={true}
       >
         <Text style={styles.description}>
-          Please Enter the Number and Size of all the Units in your Private Suit
+          Please Enter the Number and Size of all the Units in your Private
+          Suite
         </Text>
 
         <TouchableOpacity
@@ -68,7 +83,7 @@ const Privateprofile = ({ navigation, route }) => {
           onPress={() => setmodalVisible(!modalVisible)}
         >
           <Text style={styles.showbtntxt}>
-            How many units are there in your Private Suit?
+            How many units are there in your Private Suite?
           </Text>
           <Icon name="keyboard-arrow-down" size={20} color={"black"} />
         </TouchableOpacity>
@@ -90,8 +105,8 @@ const Privateprofile = ({ navigation, route }) => {
                 <Text style={styles.labeltxt}>Unit {index + 1} Size</Text>
                 <TextInput
                   style={[styles.input, { width: wp(20) }]}
-                  onChangeText={() => console.log("first")}
-                  value={val}
+                  onChangeText={(text) => handleInputChange(text, index)}
+                  value={inputValues[index] || ""}
                   placeholder="00/sq.ft"
                   placeholderTextColor="#888"
                 />
@@ -100,10 +115,7 @@ const Privateprofile = ({ navigation, route }) => {
           </ScrollView>
         </View>
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => navigation.navigate("privateprofile2", { type: user })}
-        >
+        <TouchableOpacity style={styles.button} onPress={() => validApi()}>
           <Text style={styles.buttonText}>Continue</Text>
           <Icon name="navigate-next" size={25} color="white" />
         </TouchableOpacity>
@@ -228,6 +240,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: fonts.regular,
     color: Colors.temp,
+    marginRight: wp(3),
   },
 
   button: {

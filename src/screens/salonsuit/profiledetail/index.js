@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   ScrollView,
   View,
@@ -20,9 +20,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-const Profiledetail = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
+import { GetUserProfileDetailsApi } from "../../../apis";
+import Loader from "../../../component/loader";
 
+const Profiledetail = ({ navigation, route }) => {
+  const userType = useSelector((state) => state?.user?.cat);
+  const token = useSelector((state) => state?.user?.auth);
+  const userID = route.params?.userid;
+  const allcat = useSelector((state) => state?.user?.categories);
+  const [sub, setsub] = useState([]);
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -30,6 +36,57 @@ const Profiledetail = ({ navigation }) => {
     location: "San Francisco",
     about:
       "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
+  };
+  const [loding, setloding] = useState(false);
+  const [additional, setadditional] = useState({});
+  const [userinfo, setuserinfo] = useState({});
+  const [weekdays, setweekdays] = useState("");
+  useEffect(() => {
+    GetUserData(token, userID);
+  }, []);
+  const GetUserData = (token, userID) => {
+    setloding(true);
+    const id = userID;
+    GetUserProfileDetailsApi({ token, id })
+      .then((res) => {
+        console.log(res);
+        setloding(false);
+        setadditional(res?.additionalData[0]);
+        setuserinfo(res?.user);
+        getcat(res?.user?.UserInformation?.categoriesId);
+        setweekdays(res?.additionalData[0].workingDays);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("UserData error______", error);
+      });
+  };
+
+  const getcat = (getcat) => {
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category.subcategories.filter(
+          (subcategory) => getcat.includes(subcategory.id)
+        );
+
+        if (matchedSubcategories.length > 0) {
+          return {
+            category: category.name,
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    setsub(matchedCategories);
+  };
+  const [expandedCategory, setExpandedCategory] = useState(null);
+  const toggleExpand = (category) => {
+    if (expandedCategory === category) {
+      setExpandedCategory(null);
+    } else {
+      setExpandedCategory(category);
+    }
   };
 
   return (
@@ -56,11 +113,11 @@ const Profiledetail = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         <Image source={profileData.image} style={styles.profileImage} />
-        <Text style={styles.name}>{profileData.name}</Text>
-        <Text style={styles.category}>{profileData.category}</Text>
+        <Text style={styles.name}>{userinfo?.fullName}</Text>
+        <Text style={styles.category}>{sub[0]?.category}</Text>
         <View style={styles.locationContainer}>
           <Icon name="location-pin" size={15} color={Colors.main} />
-          <Text style={styles.location}>{profileData.location}</Text>
+          <Text style={styles.location}>{userinfo?.UserInformation?.city}</Text>
         </View>
         <View
           style={{
@@ -70,7 +127,16 @@ const Profiledetail = ({ navigation }) => {
             width: wp(80),
           }}
         >
-          <TouchableOpacity style={styles.messageButton}>
+          <TouchableOpacity
+            style={styles.messageButton}
+            onPress={() =>
+              navigation.navigate("mesg", {
+                userId: userinfo?.id,
+                profileimg: userinfo?.UserInformation?.profile,
+                name: userinfo?.fullName,
+              })
+            }
+          >
             <Text style={styles.messageText}>Message</Text>
             <Icon1 name="send" size={15} color={Colors.white} />
           </TouchableOpacity>
@@ -79,13 +145,75 @@ const Profiledetail = ({ navigation }) => {
           </TouchableOpacity>
         </View>
         <Text style={styles.aboutTitle}>About</Text>
-        <Text style={styles.aboutText}>{profileData.about}</Text>
+        <Text style={styles.aboutText}>{userinfo?.UserInformation?.about}</Text>
         <Text style={styles.salaryTitle}>Profession & Expertise</Text>
-        <View style={styles.salaryInputContainer}>
-          <TextInput style={styles.salaryInput} editable={false} value="" />
-          <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Brow Artist</Text>
-          </Text>
+        <View>
+          {sub.length !== 0
+            ? sub.map((obj) => {
+                return (
+                  <View key={obj.category}>
+                    {/* Main Category */}
+                    <TouchableOpacity
+                      onPress={() => toggleExpand(obj.category)} // Toggle on icon press
+                      style={[
+                        styles.ctt,
+                        {
+                          borderBottomWidth:
+                            expandedCategory === obj.category ? 0 : 1,
+                          borderBottomLeftRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                          borderBottomRightRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontFamily: fonts.regular,
+                          color: Colors.black,
+                        }}
+                      >
+                        {obj?.category}
+                      </Text>
+                      <Icon
+                        name={
+                          expandedCategory === obj.category
+                            ? "keyboard-arrow-up"
+                            : "keyboard-arrow-down"
+                        }
+                        size={24}
+                        color="black"
+                      />
+                    </TouchableOpacity>
+                    {expandedCategory === obj.category ? (
+                      <View style={styles.ki}>
+                        {expandedCategory === obj.category &&
+                          obj.subcategories.map((sub) => (
+                            <View key={sub.id} style={styles.subCategory}>
+                              <Icon
+                                name="check"
+                                size={20}
+                                color={Colors.main}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontFamily: fonts.regular,
+                                  color: Colors.black,
+                                  marginLeft: wp(1),
+                                }}
+                              >
+                                {sub.name}
+                              </Text>
+                            </View>
+                          ))}
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })
+            : null}
         </View>
 
         <Text style={styles.salaryTitle}>Salary Expectation</Text>
@@ -101,7 +229,9 @@ const Profiledetail = ({ navigation }) => {
             >
               Not more than{" "}
             </Text>
-            <Text style={styles.highlightText}>$200 / week</Text>
+            <Text style={styles.highlightText}>
+              ${additional?.boothRent} / week
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -116,7 +246,7 @@ const Profiledetail = ({ navigation }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>50%</Text>
+            <Text style={styles.highlightText}>{additional?.commission} %</Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -131,13 +261,15 @@ const Profiledetail = ({ navigation }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>$40,000/year</Text>
+            <Text style={styles.highlightText}>
+              ${additional?.salary} /year
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Booth Rent: </Text>
+            <Text style={styles.boldText}>Hourly: </Text>
             <Text
               style={[
                 styles.boldText,
@@ -146,7 +278,9 @@ const Profiledetail = ({ navigation }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>$50/hour</Text>
+            <Text style={styles.highlightText}>
+              ${additional?.hourly} /hour
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -161,13 +295,15 @@ const Profiledetail = ({ navigation }) => {
             >
               Not more than{" "}
             </Text>
-            <Text style={styles.highlightText}>$300/Month</Text>
+            <Text style={styles.highlightText}>
+              ${additional?.leaseFee} /Month
+            </Text>
           </Text>
         </View>
 
         <Text style={styles.salaryTitle}>Work Availability</Text>
         <View style={styles.salaryInputContainer}>
-          <View style={styles.week}>
+          {/* <View style={styles.week}>
             <TouchableOpacity style={styles.weekbox}>
               <Text style={styles.weektxt}>Mo</Text>
             </TouchableOpacity>
@@ -195,6 +331,169 @@ const Profiledetail = ({ navigation }) => {
             >
               <Text style={[styles.weektxt, { color: Colors.white }]}>Su</Text>
             </TouchableOpacity>
+          </View> */}
+          <View style={styles.week}>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Monday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Monday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Mo
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Tuesday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Tuesday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Tu
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Wednesday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Wednesday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                We
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Thursday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Thursday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Th
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Friday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Friday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Fr
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Saturday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Saturday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Sa
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[
+                styles.weekbox,
+                {
+                  backgroundColor: weekdays?.includes("Sunday")
+                    ? Colors.main
+                    : Colors.white,
+                },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.weektxt,
+                  {
+                    color: weekdays?.includes("Sunday")
+                      ? Colors.white
+                      : "#B6B6C2",
+                  },
+                ]}
+              >
+                Su
+              </Text>
+            </TouchableOpacity>
           </View>
           <Text style={styles.label}>Work Hours</Text>
           <View style={styles.week}>
@@ -204,7 +503,7 @@ const Profiledetail = ({ navigation }) => {
               <TextInput
                 style={styles.timeinupt}
                 onChangeText={() => console.log("first")}
-                // value={leaseFee}
+                value={additional?.startTime}
                 placeholder="Start Time"
                 placeholderTextColor="#888"
                 editable={false}
@@ -217,7 +516,7 @@ const Profiledetail = ({ navigation }) => {
               <TextInput
                 style={styles.timeinupt}
                 onChangeText={() => console.log("first")}
-                // value={leaseFee}
+                value={additional?.endTime}
                 placeholder="End Time"
                 placeholderTextColor="#888"
                 editable={false}
@@ -244,6 +543,7 @@ const Profiledetail = ({ navigation }) => {
           <Image source={images.tt} style={styles.tt} resizeMode="contain" />
         </View>
       </ScrollView>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -252,6 +552,40 @@ const styles = StyleSheet.create({
   tt: {
     width: wp(28),
     height: hp(15),
+  },
+  ctt: {
+    width: wp(90),
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexDirection: "row",
+    alignSelf: "center",
+    backgroundColor: "#fff",
+    minWidth: "100%",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: wp(2),
+    paddingHorizontal: wp(3),
+    // height: hp(6),
+    paddingVertical: hp(1.3),
+    marginTop: hp(1),
+  },
+  subCategory: {
+    // Your subcategory styles here
+    paddingLeft: 20,
+    paddingBottom: 5,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  ki: {
+    backgroundColor: "#fff",
+    borderLeftWidth: 1,
+    borderLeftColor: "#ccc",
+    borderRightWidth: 1,
+    borderRightColor: "#ccc",
+    borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+    borderBottomLeftRadius: wp(2),
+    borderBottomRightRadius: wp(2),
   },
   header: {
     flexDirection: "row",

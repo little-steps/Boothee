@@ -9,7 +9,7 @@ import {
   Modal,
   Platform,
 } from "react-native";
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import Colors, { images, fonts } from "../../../constant";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useSelector } from "react-redux";
@@ -17,11 +17,51 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import { GetAllThreadsApi } from "../../../apis";
+import Loader from "../../../component/loader";
+import moment from "moment";
+
 const Chat = ({ navigation }) => {
   const [modalVisible, setmodalVisible] = useState(false);
   const userType = useSelector((state) => state?.user?.cat);
+  const userdata = useSelector((state) => state?.user?.userdata);
+  const token = useSelector((state) => state?.user?.auth);
+  const [loding, setloding] = useState(false);
+  const [allthreads, setallthreads] = useState([]);
+  console.log("//", allthreads);
+  useEffect(() => {
+    getthread();
+  }, []);
 
-  const renderItem = () => (
+  const getthread = () => {
+    const id = userdata?.userId;
+    setloding(true);
+    GetAllThreadsApi({ id })
+      .then((res) => {
+        setallthreads(res?.data?.data);
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        seterr(error?.message);
+      });
+  };
+  const formatTime = (time) => {
+    const now = moment();
+    const inputTime = moment(time);
+
+    if (inputTime.isSame(now, "day")) {
+      // If it's today
+      return `Today: ${inputTime.format("h:mm A")}`;
+    } else if (inputTime.isSame(now.subtract(1, "day"), "day")) {
+      // If it's yesterday
+      return `Yesterday: ${inputTime.format("h:mm A")}`;
+    } else {
+      // Otherwise, just return the time in '8:20 AM/PM' format
+      return inputTime.format("h:mm A");
+    }
+  };
+  const renderItem = ({ item }) => (
     <View
       style={{
         flexDirection: "row",
@@ -35,16 +75,29 @@ const Chat = ({ navigation }) => {
     >
       <TouchableOpacity
         style={styles.main}
-        onPress={() => navigation.navigate("mesg")}
+        onPress={() =>
+          navigation.navigate("mesg", {
+            chatID: item?.chatId,
+            userId: item?.receiverId,
+            profileimg: item?.profile,
+            name: item?.fullName,
+          })
+        }
       >
-        <Image source={images.man} resizeMode="cover" style={styles.img} />
+        <Image
+          source={item?.profile != "" ? { uri: item?.profile } : images.man}
+          resizeMode="cover"
+          style={styles.img}
+        />
         <View style={styles.sub}>
-          <Text style={styles.txt}>Isabella Martinez</Text>
-          <Text style={styles.txt1}>Yes, we can take that offer!</Text>
+          <Text style={styles.txt}>{item?.fullName}</Text>
+          <Text style={styles.txt1} numberOfLines={1} ellipsizeMode="tail">
+            {item?.message}
+          </Text>
         </View>
       </TouchableOpacity>
       <View style={styles.time}>
-        <Text style={styles.timetxt}>Today, 8:20 am</Text>
+        <Text style={styles.timetxt}>{formatTime(item?.lastMessageTime)}</Text>
       </View>
     </View>
   );
@@ -80,7 +133,7 @@ const Chat = ({ navigation }) => {
       </View>
       <View style={styles.flatview}>
         <FlatList
-          data={[1, 2, 3, 4]}
+          data={allthreads}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
         />
@@ -111,6 +164,7 @@ const Chat = ({ navigation }) => {
           ></TouchableOpacity>
         </View>
       </Modal>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -225,6 +279,7 @@ const styles = StyleSheet.create({
   img: {
     width: wp(15),
     height: wp(15),
+    borderRadius: wp(8),
   },
   time: {
     flexDirection: "column",

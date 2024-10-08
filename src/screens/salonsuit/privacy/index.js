@@ -5,16 +5,16 @@ import {
   ScrollView,
   View,
   StatusBar,
-  Platform
-} from 'react-native';
-import React from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+  Platform,
+} from "react-native";
+import React from "react";
+import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import Colors, {images, fonts} from '../../../constant';
-const Privacy = ({navigation}) => {
+} from "react-native-responsive-screen";
+import Colors, { images, fonts } from "../../../constant";
+const Privacy = ({ navigation }) => {
   return (
     <View style={styles.container}>
       <StatusBar
@@ -27,11 +27,12 @@ const Privacy = ({navigation}) => {
           <Icon name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Privacy Policy</Text>
-        <View style={{width: 24}} />
+        <View style={{ width: 24 }} />
       </View>
       <ScrollView
-        style={{flex: 1, marginTop: hp(4)}}
-        showsVerticalScrollIndicator={false}>
+        style={{ flex: 1, marginTop: hp(4) }}
+        showsVerticalScrollIndicator={false}
+      >
         <Text style={styles.title}>Boothee’s Privacy Agreement</Text>
         <Text style={styles.headertxt}>Introduction:</Text>
         <Text style={styles.des}>
@@ -84,6 +85,30 @@ const Privacy = ({navigation}) => {
           services for a period of one year following the termination of use of
           the app.
         </Text>
+        <Text style={styles.headertxt}>7. Legal Compliance:</Text>
+        <Text style={styles.des}>
+          Boothee will comply with all applicable privacy laws and regulations,
+          including but not limited to GDPR and CCPA, in the collection and
+          processing of personal data.
+        </Text>
+        <Text style={styles.headertxt}>8. Agreement Updates:</Text>
+        <Text style={styles.des}>
+          Boothee reserves the right to update this Agreement at any time.
+          Continued use of the app after such changes constitutes acceptance of
+          the new terms.
+        </Text>
+        <Text style={styles.headertxt}>9. Acceptance:</Text>
+        <Text style={styles.des}>
+          By downloading and using the Boothee app, the Contractor acknowledges
+          that they have read, understood, and agreed to the terms of this
+          Privacy Agreement.
+        </Text>
+
+        <Text style={styles.des}>
+          This Agreement is binding upon the Parties as of the date of
+          downloading the Boothee app. The Contractor's use of the Boothee app
+          constitutes their acceptance of this Agreement.
+        </Text>
       </ScrollView>
     </View>
   );
@@ -93,20 +118,19 @@ export default Privacy;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#FAF8F7',
+    backgroundColor: "#FAF8F7",
     flex: 1,
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == 'ios' ? hp(0) :  hp(5),
-
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
   },
   headerTitle: {
-    textAlign: 'center',
+    textAlign: "center",
     color: Colors.black,
     fontFamily: fonts.medium,
     fontSize: 18,

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -16,136 +16,31 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
+import { GetCategoriesApi } from "../../../apis";
+import Loader from "../../../component/loader";
 
-const categoriesData = [
-  {
-    category: "Hairstylist",
-    subcategories: [
-      "Colorist",
-      "Stylist",
-      "Updo Specialist",
-      "Texture Specialist",
-      "Extensions Specialist",
-      "Chemical Specialist",
-      "Bridal Hairstylist",
-      "Men’s Stylist",
-      "Natural Hair Stylist",
-    ],
-  },
-  {
-    category: "Barber",
-    subcategories: [
-      "Traditional Barber",
-      "Fade Specialist",
-      "Beard Specialist",
-      "Clipper Cut Specialist",
-      "Hair Tattoo Artist",
-      "Hot Towel Shave Specialist",
-      "Modern Barber",
-    ],
-  },
-  {
-    category: "Tattoo Artist",
-    subcategories: [
-      "Black and Grey Specialist",
-      "Color Tattoo Artist",
-      "Realism Artist",
-      "Traditional Tattoo Artist",
-      "Neo-Traditional Artist",
-      "Japanese Tattoo Artist",
-      "Portrait Artist",
-      "Biomechanical Artist",
-      "Watercolor Tattoo Artist",
-      "Dotwork Artist",
-      "Geometric Tattoo Artist",
-      "Minimalist Tattoo Artist",
-    ],
-  },
-  {
-    category: "Esthetician",
-    subcategories: [
-      "Facialist",
-      "Acne Specialist",
-      "Waxing Specialist",
-      "Microdermabrasion Specialist",
-      "Chemical Peel Specialist",
-      "Laser Technician",
-      "Anti-Aging Specialist",
-      "Body Treatment Specialist",
-      "Brow and Lash Specialist ",
-      "Holistic Esthetician",
-    ],
-  },
-  {
-    category: "Nail Technician",
-    subcategories: [
-      "Manicurist",
-      "Pedicure",
-      "Gel Nail Specialist",
-      "Acrylic Nail Specialist",
-      "Nail Art Specialist",
-      "Natural Nail Care Specialist",
-      "Spa Manicurist/Pedicurist",
-      "Nail Extension Specialist",
-    ],
-  },
-  {
-    category: "Make up Artist",
-    subcategories: [
-      "Bridal Makeup Artist",
-      "Editorial Makeup Artist",
-      "Special Effects (SFX) Makeup Artist",
-      "Airbrush Makeup Artist",
-      "Celebrity Makeup Artist",
-      "Theatrical Makeup Artist",
-      "Film and TV Makeup Artist",
-      "Everyday Makeup Artist",
-      "Glam Makeup Artist",
-      "Cosmetic Tattoo Artist",
-    ],
-  },
-  {
-    category: "Massage therapist",
-    subcategories: [
-      "Swedish Massage Therapist",
-      "Deep Tissue Massage Therapist",
-      "Sports Massage Therapist",
-      "Prenatal Massage Therapist",
-      "Reflexologist",
-      "Trigger Point Therapist",
-      "Hot Stone Massage Therapist",
-      "Aromatherapy Massage Therapist",
-      "Thai Massage Therapist",
-      "Myofascial Release Therapist",
-      "Lymphatic Drainage Therapist",
-    ],
-  },
-  {
-    category: "Eyelash technician",
-    subcategories: [
-      "Classic Lash Technician",
-      "Volume Lash Technician",
-      "Hybrid Lash Technician",
-      "Lash Lift and Tint Specialist",
-      "Mega Volume Lash Technician",
-      "Lash Removal Specialist",
-      "Lash Health Specialist",
-    ],
-  },
-  {
-    category: "Loctician",
-    subcategories: [
-      "Starter Loc Specialist",
-      "Maintenance Loctician",
-      "Interlocking Specialist",
-      "Loc Extensions Specialist",
-      "Micro Loc Specialist",
-    ],
-  },
-];
-
-const Stepsaloon = ({ navigation }) => {
+const Stepsaloon = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
+  const codeData = route.params?.routingData;
+  const [categoriesData, setcategoriesData] = useState([]);
+  const [loding, setloding] = useState(false);
+  useEffect(() => {
+    getcat();
+  }, []);
+
+  const getcat = () => {
+    setloding(true);
+    GetCategoriesApi({})
+      .then((res) => {
+        const datres = res?.data;
+        setcategoriesData(datres?.categories);
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        seterr(error?.message);
+      });
+  };
   const [expandedCategory, setExpandedCategory] = useState(null);
   const [selectedCategoriesState, setSelectedCategoriesState] = useState([]);
   const toggleExpand = (category) => {
@@ -154,49 +49,30 @@ const Stepsaloon = ({ navigation }) => {
 
   const handleSubcategorySelect = (subcategory) => {
     setSelectedCategoriesState((prevState) => {
-      const categoryIndex = prevState.findIndex(
-        (item) => item.category === expandedCategory
-      );
-      if (categoryIndex >= 0) {
-        const updatedSubcategories = prevState[
-          categoryIndex
-        ].subcategories.includes(subcategory)
-          ? prevState[categoryIndex].subcategories.filter(
-              (item) => item !== subcategory
-            )
-          : [...prevState[categoryIndex].subcategories, subcategory];
+      const updatedSubcategories = prevState.includes(subcategory.id)
+        ? prevState.filter((id) => id !== subcategory.id) // Remove the id if already selected
+        : [...prevState, subcategory.id]; // Add the id if not selected
 
-        const updatedState = [...prevState];
-        updatedState[categoryIndex].subcategories = updatedSubcategories;
-
-        return updatedState;
-      } else {
-        return [
-          ...prevState,
-          { category: expandedCategory, subcategories: [subcategory] },
-        ];
-      }
+      return updatedSubcategories;
     });
   };
 
   const handleContinue = () => {
-    setWhatWeOffer(selectedCategoriesState);
-    navigation.navigate("step3");
+    const data = selectedCategoriesState.join(",");
+    const routingData = {
+      ...codeData,
+      positionsOpen: data,
+    };
+    navigation.navigate("privateprofile2", { routingData });
   };
-
   const renderSubcategories = (subcategories) => {
-    const categoryData = selectedCategoriesState.find(
-      (item) => item.category === expandedCategory
-    );
-
-    return subcategories.map((subcategory, index) => (
+    const isSelected = (id) => selectedCategoriesState.includes(id);
+    return subcategories.map((subcategory) => (
       <TouchableOpacity
-        key={index}
+        key={subcategory.id}
         style={[
           styles.subcategoryBox,
-          categoryData && categoryData.subcategories.includes(subcategory)
-            ? styles.selectedSubcategoryBox
-            : null,
+          isSelected(subcategory.id) ? styles.selectedSubcategoryBox : null,
         ]}
         onPress={() => handleSubcategorySelect(subcategory)}
       >
@@ -204,14 +80,12 @@ const Stepsaloon = ({ navigation }) => {
           <Text
             style={[
               styles.subcategoryText,
-              categoryData && categoryData.subcategories.includes(subcategory)
-                ? { color: Colors.main }
-                : null,
+              isSelected(subcategory.id) ? { color: Colors.main } : null,
             ]}
           >
-            {subcategory}
+            {subcategory.name}
           </Text>
-          {categoryData && categoryData.subcategories.includes(subcategory) && (
+          {isSelected(subcategory.id) && (
             <Icon name="check" size={20} color={Colors.main} />
           )}
         </View>
@@ -220,23 +94,28 @@ const Stepsaloon = ({ navigation }) => {
   };
 
   const renderCategory = ({ item }) => {
+    const hasMatchingSubcategory = item.subcategories.some((subcat) =>
+      selectedCategoriesState.includes(subcat.id)
+    );
     return (
       <View>
         <TouchableOpacity
           style={styles.box}
-          onPress={() => toggleExpand(item.category)}
+          onPress={() => toggleExpand(item.name)}
         >
           <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Image
-              source={images.icn}
-              resizeMode="contain"
-              style={styles.cstyle}
-            />
-            <Text style={styles.btxt}>{item.category}</Text>
+            {hasMatchingSubcategory && (
+              <Image
+                source={images.icn}
+                resizeMode="contain"
+                style={styles.cstyle}
+              />
+            )}
+            <Text style={styles.btxt}>{item.name}</Text>
           </View>
           <Icon
             name={
-              expandedCategory === item.category
+              expandedCategory === item.name
                 ? "keyboard-arrow-up"
                 : "keyboard-arrow-down"
             }
@@ -244,7 +123,7 @@ const Stepsaloon = ({ navigation }) => {
             color="#000"
           />
         </TouchableOpacity>
-        {expandedCategory === item.category && (
+        {expandedCategory === item.name && (
           <View style={styles.subcategoryContainer}>
             {renderSubcategories(item.subcategories)}
           </View>
@@ -279,12 +158,7 @@ const Stepsaloon = ({ navigation }) => {
                 style={[
                   styles.subbar,
                   {
-                    width:
-                      userType == "salon"
-                        ? wp((5 / 6) * 70)
-                        : userType == "private"
-                        ? wp((6 / 8) * 70)
-                        : wp(70 / 6),
+                    width: wp((6 / 8) * 70),
                   },
                 ]}
               />

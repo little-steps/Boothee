@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -19,47 +19,181 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { fonts } from "../../../constant";
 import moment from "moment";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
+import {
+  SignupOnboardfinancialApi,
+  GetUserDetailsApi,
+  SignonboardingsuitesApi,
+} from "../../../apis";
+import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
 
 const Step3 = ({ navigation, route }) => {
+  const userInformationId = route.params?.id;
+  const codeData = route.params?.routingData;
+  const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
-
-  const user = route.params?.type;
+  const updates = useSelector((state) => state?.user?.updates);
+  const temptoken = useSelector((state) => state?.user?.tempauth);
   const [start, setstart] = useState(false);
   const [end, setend] = useState(false);
-
-  const [leaseFee, setLeaseFeeState] = useState("");
-  const [boothRent, setBoothRentState] = useState("");
-  const [commission, setCommissionState] = useState("");
-  const [salary, setSalaryState] = useState("");
-  const [hourlyRate, setHourlyRateState] = useState("");
   const [startTime, setStartTimeState] = useState("");
   const [endTime, setEndTimeState] = useState("");
+  const [pLeaseFeee, setpLeaseFeee] = useState("");
+  // -------------------------------for salon $ professional-------
+  const [err, seterr] = useState("");
+  const [spBooth, setspBooth] = useState("");
+  const [spCom, setspCom] = useState("");
+  const [spSalary, setspSalary] = useState("");
+  const [spHour, setspHour] = useState("");
+  const [spLease, setspLease] = useState("");
+  const [totaldays, settotaldays] = useState([]);
+  const [loding, setloding] = useState(false);
+  const selectedDays = (newItem) => {
+    settotaldays((prevItems) => {
+      if (prevItems.includes(newItem)) {
+        return prevItems.filter((item) => item !== newItem);
+      } else {
+        return [...prevItems, newItem];
+      }
+    });
+  };
+  console.log(userType);
 
-  const daysOfWeek = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+  // -------------------------------for salon $ professional End-------
 
+  const daysOfWeek = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
   const hidestartPicker = () => {
     setstart(false);
   };
-
   const handlestart = (date) => {
     const time = moment(date).utc().format("HH:mm");
 
     setStartTimeState(time);
     hidestartPicker();
   };
-
   // ---------
-
   const hideendPicker = () => {
     setend(false);
   };
-
   const handleend = (date) => {
     const time = moment(date).utc().format("HH:mm");
-
     setEndTimeState(time);
     hideendPicker();
+  };
+
+  const getuser = async (token) => {
+    setloding(true);
+    GetUserDetailsApi({ token })
+      .then((res) => {
+        setloding(false);
+        dispatch(userAction.userauth(token));
+        dispatch(userAction.userdata(res.data));
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
+  };
+
+  // ----------------private------
+  const [inputValues, setInputValues] = useState(Array(no).fill(""));
+  const [no, setno] = useState(3);
+  useEffect(() => {
+    setInputValues((prevValues) => {
+      return Array.from({ length: no }, (_, i) => prevValues[i] || "");
+    });
+  }, [no]);
+
+  const handleInputChange = (text, index) => {
+    const updatedValues = [...inputValues];
+    updatedValues[index] = text;
+    setInputValues(updatedValues);
+  };
+
+  const validApi = () => {
+    setloding(true);
+    if (updates === true && userType !== "private") {
+      dispatch(userAction.updating(false));
+    } else if (updates === false && userType === "private") {
+      const data = {
+        ...codeData,
+        unitRents: inputValues,
+      };
+
+      SignonboardingsuitesApi({ data })
+        .then((res) => {
+          console.log(":::", res);
+          setloding(false);
+          if (res.status === 201) {
+            getuser(temptoken);
+            Toast.show("User Created successfully");
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("error in onboard", error);
+          seterr(error.message);
+        });
+    } else {
+      if (
+        !spBooth ||
+        !spCom ||
+        !spSalary ||
+        !spHour ||
+        !spLease ||
+        totaldays.length == 0 ||
+        !startTime ||
+        !endTime
+      ) {
+        setloding(false);
+
+        seterr("All fields  are required");
+      } else {
+        const data = {
+          userInformationId,
+          boothRent: spBooth,
+          commission: spCom,
+          salary: spSalary,
+          hourly: spHour,
+          leaseFee: spLease,
+          workingDays: totaldays.join(","),
+          startTime: startTime,
+          endTime: endTime,
+        };
+
+        SignupOnboardfinancialApi({ data })
+          .then((res) => {
+            setloding(false);
+            if (res.status === 200) {
+              getuser(temptoken);
+              Toast.show("User Created successfully");
+            }
+          })
+          .catch((error) => {
+            setloding(false);
+            //  navigation.navigate("step3", { routingData });
+            console.log("error in onboard", error);
+            seterr(error.message);
+          });
+        // navigation.navigate(
+        //   userType === "professional"
+        //     ? "category"
+        //     : userType === "private"
+        //     ? "privateprofile2"
+        //     : "subscription"
+        // );
+      }
+    }
   };
 
   return (
@@ -82,11 +216,11 @@ const Step3 = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                userType == "salon"
-                  ? wp((6 / 6) * 70)
-                  : userType == "private"
+                userType == "professional"
+                  ? wp((7 / 7) * 70)
+                  : userType == "salon"
                   ? wp((8 / 8) * 70)
-                  : wp((7 / 7) * 70),
+                  : wp((7 / 8) * 70),
             },
           ]}
         />
@@ -107,8 +241,8 @@ const Step3 = ({ navigation, route }) => {
               <Text style={styles.labeltxt}>Not more than </Text>
               <TextInput
                 style={styles.input}
-                onChangeText={setBoothRentState}
-                value={boothRent}
+                onChangeText={(txt) => setspBooth(txt)}
+                value={spBooth}
                 placeholder="$0.00/ Week"
                 placeholderTextColor="#888"
               />
@@ -120,8 +254,8 @@ const Step3 = ({ navigation, route }) => {
               <Text style={styles.labeltxt}>Not Less than </Text>
               <TextInput
                 style={[styles.input, { width: wp(20) }]}
-                onChangeText={setCommissionState}
-                value={commission}
+                onChangeText={(txt) => setspCom(txt)}
+                value={spCom}
                 placeholder="0%"
                 placeholderTextColor="#888"
               />
@@ -133,8 +267,8 @@ const Step3 = ({ navigation, route }) => {
               <Text style={styles.labeltxt}>Not Less than </Text>
               <TextInput
                 style={styles.input}
-                onChangeText={setSalaryState}
-                value={salary}
+                onChangeText={(txt) => setspSalary(txt)}
+                value={spSalary}
                 placeholder="$0.00/Month"
                 placeholderTextColor="#888"
               />
@@ -146,8 +280,8 @@ const Step3 = ({ navigation, route }) => {
               <Text style={styles.labeltxt}>Not Less than </Text>
               <TextInput
                 style={styles.input}
-                onChangeText={setHourlyRateState}
-                value={hourlyRate}
+                onChangeText={(txt) => setspHour(txt)}
+                value={spHour}
                 placeholder="$0.00/Hour"
                 placeholderTextColor="#888"
               />
@@ -159,8 +293,8 @@ const Step3 = ({ navigation, route }) => {
               <Text style={styles.labeltxt}>Not more than </Text>
               <TextInput
                 style={styles.input}
-                onChangeText={setLeaseFeeState} // Update lease fee state
-                value={leaseFee}
+                onChangeText={(txt) => setspLease(txt)} // Update lease fee state
+                value={spLease}
                 placeholder="$0.00/Month"
                 placeholderTextColor="#888"
               />
@@ -173,15 +307,28 @@ const Step3 = ({ navigation, route }) => {
             </Text>
 
             <View style={styles.week}>
-              {daysOfWeek.map((day, index) => (
-                <TouchableOpacity
-                  key={index}
-                  style={styles.weekbox}
-                  onPress={() => toggleSelectedDay(day)}
-                >
-                  <Text style={styles.weektxt}>{day}</Text>
-                </TouchableOpacity>
-              ))}
+              {daysOfWeek.map((day, index) => {
+                const check = totaldays?.includes(day);
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    style={[
+                      styles.weekbox,
+                      { backgroundColor: check ? Colors.main : Colors.white },
+                    ]}
+                    onPress={() => selectedDays(day)}
+                  >
+                    <Text
+                      style={[
+                        styles.weektxt,
+                        { color: check ? Colors.white : "#B6B6C2" },
+                      ]}
+                    >
+                      {day?.substring(0, 2)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             <Text style={styles.label}>Set Time</Text>
@@ -221,16 +368,31 @@ const Step3 = ({ navigation, route }) => {
             <Text style={[styles.label, { marginBottom: hp(2) }]}>
               Lease Fee (Not More Than)
             </Text>
-
-            <View style={styles.inputWrapper}>
-              <Text style={styles.labeltxt}>Unit 1</Text>
-              <TextInput
-                style={styles.input}
-                onChangeText={setLeaseFeeState} // Update lease fee state
-                value={leaseFee}
-                placeholder="$0.00/Month"
-                placeholderTextColor="#888"
-              />
+            <View
+              style={{
+                height: hp(42),
+              }}
+            >
+              <ScrollView showsVerticalScrollIndicator={false}>
+                {Array.from({ length: no }).map((_, index) => (
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      marginBottom: hp(2),
+                    }}
+                  >
+                    <Text style={styles.labeltxt}>Unit {index + 1} Rent</Text>
+                    <TextInput
+                      style={[styles.input, { width: wp(28) }]}
+                      onChangeText={(text) => handleInputChange(text, index)}
+                      value={inputValues[index] || ""}
+                      placeholder="$0.00/Month"
+                      placeholderTextColor="#888"
+                    />
+                  </View>
+                ))}
+              </ScrollView>
             </View>
           </>
         )}
@@ -241,15 +403,10 @@ const Step3 = ({ navigation, route }) => {
               marginTop:
                 userType === "salon" || userType === "professional"
                   ? hp(1)
-                  : hp(53),
+                  : hp(18),
             },
           ]}
-          // onPress={handleContinue}
-          onPressIn={() =>
-            navigation.navigate(
-              userType === "professional" ? "category" : "subscription"
-            )
-          }
+          onPress={() => validApi()}
         >
           <Text style={styles.buttonText}>Continue</Text>
           <Icon name="navigate-next" size={25} color="white" />
@@ -267,6 +424,7 @@ const Step3 = ({ navigation, route }) => {
         onConfirm={handleend}
         onCancel={hideendPicker}
       />
+      <Loader status={loding} />
     </View>
   );
 };

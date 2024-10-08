@@ -1,4 +1,4 @@
-import React, { useContext, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -9,6 +9,7 @@ import {
   StatusBar,
   SafeAreaView,
   ImageBackground,
+  PermissionsAndroid,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors, { images, fonts } from "../../../constant";
@@ -18,19 +19,21 @@ import {
 } from "react-native-responsive-screen";
 import { useDispatch, useSelector } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
+import SplashScreen from "react-native-splash-screen";
 
 const Category = ({ navigation }) => {
   const dispatch = useDispatch();
   const [modalVisible, setModalVisible] = useState(false);
   const openModal = () => setModalVisible(true);
   const closeModal = () => setModalVisible(false);
-
   const handleContinue = (type) => {
     closeModal();
     dispatch(userAction.catagory(type));
     navigation.navigate("signin");
   };
-
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
   return (
     <View style={styles.container}>
       <StatusBar

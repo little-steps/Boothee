@@ -16,26 +16,29 @@ import {
 import Colors, { images, fonts } from "../../../constant";
 import ImagePicker from "react-native-image-crop-picker";
 import { useSelector } from "react-redux";
-
 const Step2 = ({ navigation, route }) => {
+  const codeData = route.params?.routingData;
   const userType = useSelector((state) => state?.user?.cat);
+  const [err, seterr] = useState("");
 
-  const user = route.params?.type;
   const [img, setimg] = useState("");
-  const handleContinue = () => {
-    // Save the saloon logo to the context
-    // setSaloonLogo('saloonLogo');
-    // Navigate to the next step
-    navigation.navigate(userType === "professional" ? "pro" : "step3", {
-      type: user,
-    });
+  const validApi = () => {
+    if (userType == "professional" && img === "") {
+      seterr("Please upload your profile picture");
+    } else {
+      const routingData = {
+        ...codeData,
+        profile: img,
+      };
+      navigation.navigate("aboutus", { routingData });
+    }
   };
 
   const selectImages = () => {
     ImagePicker.openPicker({
       width: 300,
       height: 400,
-      cropping: true,
+      // cropping: true,
     }).then((image) => {
       setimg(image.path);
     });
@@ -61,11 +64,9 @@ const Step2 = ({ navigation, route }) => {
             styles.subbar,
             {
               width:
-                userType == "salon"
-                  ? wp(70 / 5)
-                  : userType == "private"
-                  ? wp((7 / 8) * 70)
-                  : wp((5 / 7) * 70),
+                userType == "professional"
+                  ? wp((2 / 7) * 70)
+                  : wp((2 / 8) * 70),
             },
           ]}
         />
@@ -74,8 +75,8 @@ const Step2 = ({ navigation, route }) => {
         {userType === "professional"
           ? "Let's add your profile picture"
           : userType === "salon"
-          ? "Let's add your saloon's logo for a personalized touch"
-          : "Let's add your Private Suit's logo for a personalized touch"}
+          ? "Let's add your salon's logo for a personalized touch"
+          : "Let's add your Private Suite's logo for a personalized touch"}
       </Text>
       <View style={styles.inputContainer}>
         <TouchableOpacity onPress={() => selectImages()}>
@@ -88,13 +89,31 @@ const Step2 = ({ navigation, route }) => {
           ) : (
             <Image
               source={{ uri: img }}
-              resizeMode="contain"
-              style={[styles.pro, { borderRadius: wp(20) }]}
+              resizeMode="cover"
+              style={[
+                styles.pro,
+                {
+                  borderRadius: wp(20),
+                  borderWidth: 1,
+                  borderColor: Colors.temp,
+                },
+              ]}
             />
           )}
         </TouchableOpacity>
       </View>
-      <TouchableOpacity style={styles.button} onPress={handleContinue}>
+      <Text
+        style={{
+          fontSize: 12,
+          fontFamilyL: fonts.regular,
+          color: "red",
+          textAlign: "center",
+          marginTop: hp("31"),
+        }}
+      >
+        {err}
+      </Text>
+      <TouchableOpacity style={styles.button} onPress={validApi}>
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
@@ -145,7 +164,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
-    marginTop: hp("33"),
+    marginTop: hp("2"),
   },
   buttonText: {
     color: Colors.white,

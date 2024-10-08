@@ -45,8 +45,17 @@ import ViewSaloon from "../screens/salonsuit/viewsaloon";
 import Viewprivatesuit from "../screens/salonsuit/viewprivatesuit";
 import Editprivateprofile from "../screens/salonsuit/editprivateprofile";
 import Editsalonprofile from "../screens/salonsuit/editsalonprofile";
+import Verifyemail from "../screens/common/createaccount/verifyemail";
+import { useSelector } from "react-redux";
+import Term from "../screens/salonsuit/term";
+import Aboutapp from "../screens/salonsuit/aboutapp";
 
 export default function index() {
+  const onboard = useSelector((state) => state?.user?.onboard);
+  const auth = useSelector((state) => state?.user?.auth);
+  const updates = useSelector((state) => state?.user?.updates);
+  const userType = useSelector((state) => state?.user?.cat);
+
   const Stack = createNativeStackNavigator();
   return (
     <NavigationContainer theme={DarkTheme}>
@@ -57,54 +66,113 @@ export default function index() {
         }}
         detachInactiveScreens={false}
       >
-        <Stack.Screen name="first" component={First} />
-        <Stack.Screen name="second" component={Second} />
-        <Stack.Screen name="category" component={Category} />
-        <Stack.Screen name="signin" component={Signin} />
-        <Stack.Screen name="forgotfirst" component={Forgotfirst} />
-        <Stack.Screen name="forgotsecond" component={Forgotsecond} />
-        <Stack.Screen name="forgotthird" component={Forgotthird} />
-        <Stack.Screen name="signup" component={Signup} />
-        <Stack.Screen name="completeprofile" component={Completeprofile} />
-        <Stack.Screen name="completeprofile2" component={Completeprofile2} />
-        <Stack.Screen name="location" component={Location} />
-        <Stack.Screen name="step1" component={Step1} />
-        <Stack.Screen name="step2" component={Step2} />
-        <Stack.Screen name="step3" component={Step3} />
-        <Stack.Screen name="bottomtab" component={Bottomtab} />
-        <Stack.Screen name="subscription" component={Subscription} />
-        <Stack.Screen name="profiledetail" component={Profiledetail} />
-        <Stack.Screen name="request" component={Request} />
-        <Stack.Screen name="mesg" component={Mesg} />
-        <Stack.Screen name="privateprofile" component={Privateprofile} />
-        <Stack.Screen name="privateprofile2" component={Privateprofile2} />
-        <Stack.Screen name="pro" component={Pro} />
-        <Stack.Screen name="probottomtab" component={Probottomtab} />
-        <Stack.Screen name="privacy" component={Privacy} />
-        <Stack.Screen name="salonprofile" component={Salonprofile} />
-        <Stack.Screen name="editprofile" component={Editprofile} />
-        <Stack.Screen name="proprofiledetail" component={Proprofiledetail} />
-        <Stack.Screen name="subscriptionplan" component={SubscriptionPlan} />
-        <Stack.Screen name="paymentselect" component={PaymentSelect} />
-        <Stack.Screen name="feedback" component={Feedback} />
-        <Stack.Screen name="aboutus" component={Aboutus} />
-        <Stack.Screen name="seeall" component={Seeall} />
-        <Stack.Screen name="seepro" component={Seepro} />
-        <Stack.Screen name="seeallpic" component={Seeallpic} />
-        <Stack.Screen name="changepass" component={Changepass} />
-        <Stack.Screen name="stepsaloon" component={Stepsaloon} />
-        <Stack.Screen name="maplocation" component={Maplocation} />
-        <Stack.Screen name="viewsaloon" component={ViewSaloon} />
-        <Stack.Screen name="viewprivatesuit" component={Viewprivatesuit} />
-        <Stack.Screen name="editsalonprofile" component={Editsalonprofile} />
-        <Stack.Screen
-          name="editprivateprofile"
-          component={Editprivateprofile}
-        />
-        <Stack.Screen
-          name="privateprofiledetail"
-          component={Privateprofiledetail}
-        />
+        {!onboard ? (
+          <>
+            <Stack.Screen name="first" component={First} />
+            <Stack.Screen name="second" component={Second} />
+          </>
+        ) : null}
+
+        {auth == "" ? (
+          <>
+            <Stack.Screen name="category" component={Category} />
+            <Stack.Screen name="signin" component={Signin} />
+            <Stack.Screen name="signup" component={Signup} />
+            <Stack.Screen name="verifyemail" component={Verifyemail} />
+            <Stack.Screen name="subscription" component={Subscription} />
+            <Stack.Screen name="privacy" component={Privacy} />
+
+            <Stack.Screen name="completeprofile" component={Completeprofile} />
+            <Stack.Screen
+              name="completeprofile2"
+              component={Completeprofile2}
+            />
+            <Stack.Screen name="location" component={Location} />
+            <Stack.Screen name="step1" component={Step1} />
+            <Stack.Screen name="step2" component={Step2} />
+            <Stack.Screen name="step3" component={Step3} />
+            <Stack.Screen name="privateprofile" component={Privateprofile} />
+            <Stack.Screen name="privateprofile2" component={Privateprofile2} />
+            <Stack.Screen name="pro" component={Pro} />
+            <Stack.Screen
+              name="subscriptionplan"
+              component={SubscriptionPlan}
+            />
+            <Stack.Screen name="aboutus" component={Aboutus} />
+            <Stack.Screen name="forgotfirst" component={Forgotfirst} />
+            <Stack.Screen name="forgotsecond" component={Forgotsecond} />
+            <Stack.Screen name="forgotthird" component={Forgotthird} />
+            <Stack.Screen name="stepsaloon" component={Stepsaloon} />
+          </>
+        ) : auth !== "" && updates === false ? (
+          <>
+            {userType === "professional" ? (
+              <Stack.Screen name="probottomtab" component={Probottomtab} />
+            ) : (
+              <Stack.Screen name="bottomtab" component={Bottomtab} />
+            )}
+
+            <Stack.Screen name="profiledetail" component={Profiledetail} />
+            <Stack.Screen name="request" component={Request} />
+            <Stack.Screen name="mesg" component={Mesg} />
+            <Stack.Screen name="privacy" component={Privacy} />
+            <Stack.Screen name="salonprofile" component={Salonprofile} />
+            <Stack.Screen name="editprofile" component={Editprofile} />
+            <Stack.Screen name="term" component={Term} />
+            <Stack.Screen name="aboutapp" component={Aboutapp} />
+            <Stack.Screen
+              name="proprofiledetail"
+              component={Proprofiledetail}
+            />
+            <Stack.Screen name="paymentselect" component={PaymentSelect} />
+            <Stack.Screen name="feedback" component={Feedback} />
+            <Stack.Screen name="seeall" component={Seeall} />
+            <Stack.Screen name="seepro" component={Seepro} />
+            <Stack.Screen name="seeallpic" component={Seeallpic} />
+            <Stack.Screen name="changepass" component={Changepass} />
+            <Stack.Screen name="maplocation" component={Maplocation} />
+            <Stack.Screen name="viewsaloon" component={ViewSaloon} />
+            <Stack.Screen name="viewprivatesuit" component={Viewprivatesuit} />
+            <Stack.Screen
+              name="editsalonprofile"
+              component={Editsalonprofile}
+            />
+            <Stack.Screen
+              name="editprivateprofile"
+              component={Editprivateprofile}
+            />
+            <Stack.Screen
+              name="privateprofiledetail"
+              component={Privateprofiledetail}
+            />
+          </>
+        ) : null}
+
+        {updates === true ? (
+          <>
+            <Stack.Screen name="completeprofile" component={Completeprofile} />
+            <Stack.Screen
+              name="completeprofile2"
+              component={Completeprofile2}
+            />
+            <Stack.Screen name="location" component={Location} />
+            <Stack.Screen name="step1" component={Step1} />
+            <Stack.Screen name="step2" component={Step2} />
+            <Stack.Screen name="step3" component={Step3} />
+            <Stack.Screen name="privateprofile" component={Privateprofile} />
+            <Stack.Screen name="privateprofile2" component={Privateprofile2} />
+            <Stack.Screen name="pro" component={Pro} />
+            <Stack.Screen
+              name="subscriptionplan"
+              component={SubscriptionPlan}
+            />
+            <Stack.Screen name="aboutus" component={Aboutus} />
+            <Stack.Screen name="forgotfirst" component={Forgotfirst} />
+            <Stack.Screen name="forgotsecond" component={Forgotsecond} />
+            <Stack.Screen name="forgotthird" component={Forgotthird} />
+            <Stack.Screen name="stepsaloon" component={Stepsaloon} />
+          </>
+        ) : null}
       </Stack.Navigator>
     </NavigationContainer>
   );

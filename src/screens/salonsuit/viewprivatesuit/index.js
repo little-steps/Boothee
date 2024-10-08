@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   ScrollView,
   View,
@@ -14,7 +14,8 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon2 from "react-native-vector-icons/Ionicons";
 import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
 
 import {
   widthPercentageToDP as wp,
@@ -22,6 +23,13 @@ import {
 } from "react-native-responsive-screen";
 const Viewprivatesuit = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
+  const dispatch = useDispatch();
+  const userData = useSelector((state) => state?.user?.userdata);
+  console.log(":", userData);
+
+  const allcat = useSelector((state) => state?.user?.categories);
+  const [sub, setsub] = useState([]);
+  const [loding, setloding] = useState(false);
 
   const profileData = {
     image: require("../../../assets/images/man.png"),
@@ -32,6 +40,34 @@ const Viewprivatesuit = ({ navigation }) => {
       "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
   };
 
+  useEffect(() => {
+    const subcategoryIds = userData.userInformation.categoriesId;
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category.subcategories.filter(
+          (subcategory) => subcategoryIds.includes(subcategory.id)
+        );
+
+        if (matchedSubcategories.length > 0) {
+          return {
+            category: category.name, // Ensures category name is included
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    setsub(matchedCategories);
+  }, []);
+  const [expandedCategory, setExpandedCategory] = useState(null);
+
+  const toggleExpand = (category) => {
+    if (expandedCategory === category) {
+      setExpandedCategory(null);
+    } else {
+      setExpandedCategory(category);
+    }
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -49,9 +85,7 @@ const Viewprivatesuit = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-back-ios" size={20} color={Colors.black} />
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => navigation.navigate("editprivateprofile")}
-        >
+        <TouchableOpacity onPress={() => dispatch(userAction.updating(true))}>
           <Icon1 name="edit" size={20} color={Colors.black} />
         </TouchableOpacity>
       </View>
@@ -60,21 +94,91 @@ const Viewprivatesuit = ({ navigation }) => {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <Image source={profileData.image} style={styles.profileImage} />
-        <Text style={styles.name}>{profileData.name}</Text>
+        <Image
+          source={
+            userData?.userInformation?.profile != ""
+              ? { uri: userData?.userInformation?.profile }
+              : profileData.image
+          }
+          style={styles.profileImage}
+        />
+        <Text style={styles.name}>{userData?.fullName}</Text>
         <View style={styles.locationContainer}>
           <Icon name="location-pin" size={15} color={Colors.main} />
-          <Text style={styles.location}>{profileData.location}</Text>
+          <Text style={styles.location}>{userData?.userInformation?.city}</Text>
         </View>
 
         <Text style={styles.aboutTitle}>About Us</Text>
-        <Text style={styles.aboutText}>{profileData.about}</Text>
+        <Text style={styles.aboutText}>{userData?.userInformation?.about}</Text>
         <Text style={styles.salaryTitle}>This Space can accommodate</Text>
-        <View style={styles.salaryInputContainer}>
-          <TextInput style={styles.salaryInput} editable={false} value="" />
-          <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Brow Artist</Text>
-          </Text>
+        <View>
+          {sub.length !== 0
+            ? sub.map((obj) => {
+                return (
+                  <View key={obj.category}>
+                    {/* Main Category */}
+                    <TouchableOpacity
+                      onPress={() => toggleExpand(obj.category)} // Toggle on icon press
+                      style={[
+                        styles.ctt,
+                        {
+                          borderBottomWidth:
+                            expandedCategory === obj.category ? 0 : 1,
+                          borderBottomLeftRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                          borderBottomRightRadius:
+                            expandedCategory === obj.category ? 0 : wp(2),
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontFamily: fonts.regular,
+                          color: Colors.black,
+                        }}
+                      >
+                        {obj?.category}
+                      </Text>
+                      <Icon
+                        name={
+                          expandedCategory === obj.category
+                            ? "keyboard-arrow-up"
+                            : "keyboard-arrow-down"
+                        }
+                        size={24}
+                        color="black"
+                      />
+                    </TouchableOpacity>
+                    {expandedCategory === obj.category ? (
+                      <View style={styles.ki}>
+                        {expandedCategory === obj.category &&
+                          obj.subcategories.map((sub) => (
+                            <View key={sub.id} style={styles.subCategory}>
+                              <Icon
+                                name="check"
+                                size={20}
+                                color={Colors.main}
+                              />
+
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontFamily: fonts.regular,
+                                  color: Colors.black,
+                                  marginLeft: wp(1),
+                                }}
+                              >
+                                {sub.name}
+                              </Text>
+                            </View>
+                          ))}
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })
+            : null}
         </View>
 
         <Text style={[styles.aboutTitle, { marginTop: hp(2) }]}>
@@ -91,30 +195,13 @@ const Viewprivatesuit = ({ navigation }) => {
           ]}
         >
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 1: </Text> 50 Sqft
+            <Text style={styles.txtb}>Unit 1: </Text>{" "}
+            {userData.privateSuiteUnits[0]?.unitRent} Sqft
           </Text>
 
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> $160/mon
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.box,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 2: </Text> 60 Sqft
-          </Text>
-
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent: </Text> $100/mon
+            <Text style={styles.txtb}>Rent </Text> $
+            {userData.privateSuiteUnits[0]?.unitSize}/mon
           </Text>
         </View>
 
@@ -129,11 +216,34 @@ const Viewprivatesuit = ({ navigation }) => {
           ]}
         >
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 3: </Text> 20 Sqft
+            <Text style={styles.txtb}>Unit 2: </Text>{" "}
+            {userData.privateSuiteUnits[1]?.unitRent} Sqft
           </Text>
 
           <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> $200/mon
+            <Text style={styles.txtb}>Rent: </Text> ${" "}
+            {userData.privateSuiteUnits[1]?.unitSize}/mon
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.box,
+            {
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+            },
+          ]}
+        >
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Unit 3: </Text>{" "}
+            {userData.privateSuiteUnits[2]?.unitRent} Sqft
+          </Text>
+
+          <Text style={styles.txtr}>
+            <Text style={styles.txtb}>Rent </Text> ${" "}
+            {userData.privateSuiteUnits[2]?.unitSize}/mon
           </Text>
         </View>
 
@@ -387,5 +497,39 @@ const styles = StyleSheet.create({
     color: "#AF9C80",
     fontSize: 14,
     fontFamily: fonts.semibold,
+  },
+  ctt: {
+    width: wp(90),
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexDirection: "row",
+    alignSelf: "center",
+    backgroundColor: "#fff",
+    minWidth: "100%",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: wp(2),
+    paddingHorizontal: wp(3),
+    // height: hp(6),
+    paddingVertical: hp(1.3),
+    marginTop: hp(1),
+  },
+  subCategory: {
+    // Your subcategory styles here
+    paddingLeft: 20,
+    paddingBottom: 5,
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  ki: {
+    backgroundColor: "#fff",
+    borderLeftWidth: 1,
+    borderLeftColor: "#ccc",
+    borderRightWidth: 1,
+    borderRightColor: "#ccc",
+    borderBottomWidth: 1,
+    borderBottomColor: "#ccc",
+    borderBottomLeftRadius: wp(2),
+    borderBottomRightRadius: wp(2),
   },
 });

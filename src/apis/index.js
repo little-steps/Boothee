@@ -1,0 +1,483 @@
+import axios from "axios";
+
+const API = axios.create({
+  baseURL: "http://3.144.92.56:4000/api",
+});
+
+const LoginApi = async (payload) => {
+  const request = `/auth/login`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const SignupApi = async (payload) => {
+  const request = `/auth/signup`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const SignupOnboardApi = async (payload) => {
+  const request = `/auth/onboarding`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const SignupOnboardfinancialApi = async (payload) => {
+  const request = `/auth/onboardingfinancials`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const SignonboardingsuitesApi = async (payload) => {
+  const request = `/auth/onboardingsuites`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const AuthVerifyApi = async (payload) => {
+  const request = `/auth/verify`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const GetUserDetailsApi = async (payload) => {
+  const request = `/users/get-user`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const ForgetPassEmailSendApi = async (payload) => {
+  const request = `/auth/forgot-password`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const ForgetResetPasswordSendApi = async (payload) => {
+  const request = `/auth/reset-password`;
+  // console.log(payload);
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const ProfileChangePasswordApi = async (payload) => {
+  const request = `/users/change-password`;
+  try {
+    const response = await API.get(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return status === 200 || status === 201 ? data : null;
+  } catch (err) {
+    throw err;
+  }
+};
+
+const FeedbackApi = async (payload) => {
+  const request = `/users/feedback`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const ChangePasswordApi = async (payload) => {
+  const request = `/users/change-password`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const GetCategoriesApi = async (payload) => {
+  const request = `/categories/fetch`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const ProfessionalHomeApi = async (payload) => {
+  const request = `/home/home-screen`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const DeleteAccountApi = async (payload) => {
+  const request = `/users/deleteUser`;
+  try {
+    const response = await API.delete(request, {
+      headers: {
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+const NotificationApi = async (payload) => {
+  const request = `/users/notifications`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const ProfinderLikeApi = async (payload) => {
+  const request = `/users/profinder/like`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const ProfinderDislikeApi = async (payload) => {
+  const request = `/users/profinder/dislike`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const SubmitDocumentApi = async (payload) => {
+  const request = `auth/update-user-images`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    const { data, status } = response;
+    return status === 200 || status === 201 ? data : null;
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const UpdateTokenApi = async (payload) => {
+  const request = `/users/apptoken`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const GetUserProfileDetailsApi = async (payload) => {
+  const request = `/users/user-profile/${payload.id}`;
+  try {
+    const response = await API.get(
+      request,
+      {},
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${payload.token}`,
+        },
+      }
+    );
+    const { data, status } = response;
+    // console.log(":::", status);
+    return status === 200 || status === 201 ? data : null;
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const GetUserLatLongHomeAPI = async (payload) => {
+  const request = `/users/search-by-coordinates`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const ProfinderApi = async (payload) => {
+  const request = `/home/pro-finder`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const GetAllThreadsApi = async (payload) => {
+  const request = `/chats/${payload.id}/threads`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+const GetAllChatsApi = async (payload) => {
+  const request = `/chats/${payload.id}/messages`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err;
+  }
+};
+
+export {
+  LoginApi,
+  SignupApi,
+  SignupOnboardApi,
+  SignupOnboardfinancialApi,
+  AuthVerifyApi,
+  GetUserDetailsApi,
+  ForgetPassEmailSendApi,
+  ForgetResetPasswordSendApi,
+  ProfileChangePasswordApi,
+  FeedbackApi,
+  ChangePasswordApi,
+  GetCategoriesApi,
+  ProfessionalHomeApi,
+  DeleteAccountApi,
+  NotificationApi,
+  ProfinderLikeApi,
+  ProfinderDislikeApi,
+  SubmitDocumentApi,
+  UpdateTokenApi,
+  GetUserProfileDetailsApi,
+  SignonboardingsuitesApi,
+  GetUserLatLongHomeAPI,
+  ProfinderApi,
+  GetAllThreadsApi,
+  GetAllChatsApi,
+};

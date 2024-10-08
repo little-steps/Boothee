@@ -250,7 +250,7 @@ const Seeall = () => {
         closeOnDragDown={true}
         closeOnPressMask={true}
         animationDuration={250}
-        height={hp(68)}
+        height={hp(54)}
         keyboardBehavior="extend"
         customStyles={{
           container: {
@@ -327,40 +327,8 @@ const Seeall = () => {
               </View>
             ))}
           </View>
-          <Text style={[styles.labelnet, { marginTop: hp(2) }]}>
-            Availability Days
-          </Text>
 
-          <View style={styles.week}>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Mo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Tu</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
-            >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>We</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Th</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.weekbox}>
-              <Text style={styles.weektxt}>Fr</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
-            >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>Sa</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.weekbox, { backgroundColor: Colors.main }]}
-            >
-              <Text style={[styles.weektxt, { color: Colors.white }]}>Su</Text>
-            </TouchableOpacity>
-          </View>
-          <Button text="Search" top="1" />
+          <Button text="Search" top="3" />
         </View>
       </RBSheet>
     </View>

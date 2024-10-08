@@ -9,6 +9,7 @@ import {
   Image,
   StatusBar,
   ScrollView,
+  Platform,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -17,23 +18,66 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
-import { useSelector } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
+import { useDispatch, useSelector } from "react-redux";
+
+import Toast from "react-native-simple-toast";
+import { SignupApi } from "../../../apis";
+import Loader from "../../../component/loader";
 
 const Signup = ({ navigation }) => {
+  const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
-  console.log("))))", userType);
+  const [mail, setmail] = useState("");
+  const [pass, setpass] = useState("");
+  const [confirmpass, setconfirmpass] = useState("");
+  const [name, setname] = useState("");
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
+  const [showpass, setshowpass] = useState(false);
+  const [showcon, setshowcon] = useState(false);
+  const validApi = () => {
+    const roleId = userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+    let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
+      mail.replace(/\s/g, "")
+    );
+    seterr("");
+    setloding(true);
+    if (!mail || !pass || !confirmpass) {
+      setloding(false);
+      seterr("All fields are required");
+    } else if (!valid) {
+      setloding(false);
+      seterr("Please enter valid email address");
+    } else if (confirmpass !== pass) {
+      setloding(false);
+      seterr("Password and Confirm Password do not match");
+    } else {
+      const data = {
+        fullName: name,
+        email: mail,
+        password: pass,
+        roleId,
+      };
+      SignupApi({ data })
+        .then((res) => {
+          setloding(false);
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [saloonName, setSaloonName] = useState("");
-
-  const validateEmail = (email) => {
-    const re = /\S+@\S+\.\S+/;
-    return re.test(email);
+          console.log("res ofsignupapi", res);
+          if (res.status === 201) {
+            dispatch(userAction.tempauth(res.data.token));
+            const id = res.data.userId;
+            Toast.show("User Created successfully");
+            navigation.navigate("verifyemail", { mail, id });
+          }
+        })
+        .catch((error) => {
+          console.log(error);
+          setloding(false);
+          seterr(error.message);
+        });
+    }
   };
-
   return (
     <View style={styles.container}>
       <StatusBar
@@ -51,13 +95,13 @@ const Signup = ({ navigation }) => {
           <Icon name="store" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setSaloonName}
-            value={saloonName}
+            onChangeText={(txt) => setname(txt)}
+            value={name}
             placeholder={`${
               userType === "professional"
                 ? "Full Name"
                 : userType === "private"
-                ? "Private Suit Name"
+                ? "Private Suite Name"
                 : " Salon Name"
             }`}
             autoCapitalize="words"
@@ -69,33 +113,28 @@ const Signup = ({ navigation }) => {
           <Icon name="email" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setEmail}
-            value={email}
+            onChangeText={(txt) => setmail(txt)}
+            value={mail}
             placeholder="Email Address"
             keyboardType="email-address"
             autoCapitalize="none"
             placeholderTextColor="#888"
           />
-          {email && validateEmail(email) && (
-            <Icon name="check" size={20} color="green" />
-          )}
         </View>
 
         <View style={styles.inputContainer}>
           <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setPassword}
-            value={password}
+            onChangeText={setpass}
+            value={pass}
             placeholder="Password"
-            secureTextEntry={!passwordVisible}
+            secureTextEntry={showpass}
             placeholderTextColor="#888"
           />
-          <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}
-          >
+          <TouchableOpacity onPress={() => setshowpass(!showpass)}>
             <Icon
-              name={passwordVisible ? "visibility-off" : "visibility"}
+              name={showpass ? "visibility-off" : "visibility"}
               size={20}
               color="gray"
             />
@@ -106,35 +145,41 @@ const Signup = ({ navigation }) => {
           <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setConfirmPassword}
-            value={confirmPassword}
+            onChangeText={(txt) => setconfirmpass(txt)}
+            value={confirmpass}
             placeholder="Confirm Password"
-            secureTextEntry={!passwordVisible}
+            secureTextEntry={showcon}
             placeholderTextColor="#888"
           />
-          <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}
-          >
+          <TouchableOpacity onPress={() => setshowcon(!showcon)}>
             <Icon
-              name={passwordVisible ? "visibility-off" : "visibility"}
+              name={showcon ? "visibility-off" : "visibility"}
               size={20}
               color="gray"
             />
           </TouchableOpacity>
         </View>
-        <View style={styles.switchContainer}>
+        <TouchableOpacity
+          style={styles.switchContainer}
+          onPress={() => navigation.navigate("privacy")}
+        >
           <Text style={styles.label}>
             I agree with the{" "}
             <Text style={styles.linkText}> Terms & Conditions</Text>
           </Text>
-        </View>
-
-        <Button
-          text="Sign Up"
-          top="2"
-          // mov={handleSignup}
-          mov={() => navigation.navigate("aboutus")}
-        />
+        </TouchableOpacity>
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "red",
+            textAlign: "center",
+            marginTop: hp(2),
+          }}
+        >
+          {err}
+        </Text>
+        <Button text="Sign Up" top="1" mov={validApi} />
 
         <View style={styles.dividerContainer}>
           <View style={styles.divider} />
@@ -156,13 +201,15 @@ const Signup = ({ navigation }) => {
               style={styles.icn}
             />
           </TouchableOpacity>
-          <TouchableOpacity>
-            <Image
-              source={images.apple}
-              resizeMode="contain"
-              style={styles.icn}
-            />
-          </TouchableOpacity>
+          {Platform.OS == "ios" ? (
+            <TouchableOpacity>
+              <Image
+                source={images.apple}
+                resizeMode="contain"
+                style={styles.icn}
+              />
+            </TouchableOpacity>
+          ) : null}
         </View>
         <View style={styles.signInTextContainer}>
           <Text style={styles.signInPrompt}>Already have an account? </Text>
@@ -175,6 +222,7 @@ const Signup = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+      <Loader status={loding} />
     </View>
   );
 };

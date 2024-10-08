@@ -17,21 +17,43 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
-
-const Forgotthird = ({ navigation }) => {
+import Toast from "react-native-simple-toast";
+import Loader from "../../../component/loader";
+import { ForgetResetPasswordSendApi } from "../../../apis";
+const Forgotthird = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
-
+  const mail = route.params?.email;
+  const code = route.params?.value;
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
 
   const checkPasswords = () => {
-    navigation.navigate("createAccount");
+    setloding(true);
+
     if (password === confirmPassword) {
-      Alert.alert("Success", "Password is set.");
-      navigation.navigate("CreateAccount");
+      const data = {
+        email: mail,
+        code,
+        password: password,
+      };
+      ForgetResetPasswordSendApi({ data })
+        .then((res) => {
+          // console.log(res);
+          if (res.status == 200) {
+            Toast.show("Password Changed successfully");
+            navigation.navigate("signin");
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          seterr(error?.message);
+          console.log("_____error in Login Api______", error);
+        });
     } else {
-      Alert.alert("Error", "Passwords do not match.");
+      seterr("Password & Confirm Password do not match.");
     }
   };
   return (
@@ -116,14 +138,23 @@ const Forgotthird = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       </View>
-
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.navigate("signin")}
+      <Text
+        style={{
+          fontSize: 12,
+          fontFamilyL: fonts.regular,
+          color: "red",
+          textAlign: "center",
+          marginTop: hp(2),
+        }}
       >
+        {err}
+      </Text>
+
+      <TouchableOpacity style={styles.button} onPress={() => checkPasswords()}>
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={20} color="white" />
       </TouchableOpacity>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -187,7 +218,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: hp(6),
     borderRadius: wp("6%"),
-    marginTop: hp("3%"),
+    marginTop: hp("2%"),
   },
   buttonText: {
     color: Colors.white,

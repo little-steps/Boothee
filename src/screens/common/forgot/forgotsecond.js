@@ -13,50 +13,74 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
-
+import {
+  CodeField,
+  Cursor,
+  useBlurOnFulfill,
+  useClearByFocusCell,
+} from "react-native-confirmation-code-field";
+import Toast from "react-native-simple-toast";
+import Loader from "../../../component/loader";
+import { AuthVerifyApi, ForgetPassEmailSendApi } from "../../../apis";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-const Forgotsecond = ({ navigation }) => {
+const CELL_COUNT = 4;
+const Forgotsecond = ({ navigation, route }) => {
+  const email = route.params?.email;
+  const [value, setValue] = useState("");
   const userType = useSelector((state) => state?.user?.cat);
-
-  const [otp1, setOtp1] = useState("");
-  const [otp2, setOtp2] = useState("");
-  const [otp3, setOtp3] = useState("");
-  const [otp4, setOtp4] = useState("");
-
-  const ref_input1 = useRef();
-  const ref_input2 = useRef();
-  const ref_input3 = useRef();
-  const ref_input4 = useRef();
-
-  const handleInput = (text, index) => {
-    // navigation.navigate("setNewPassword"); // Replace "NextScreen" with your target screen
-
-    switch (index) {
-      case 1:
-        setOtp1(text);
-        text && ref_input2.current.focus();
-        break;
-      case 2:
-        setOtp2(text);
-        text ? ref_input3.current.focus() : ref_input1.current.focus();
-        break;
-      case 3:
-        setOtp3(text);
-        text ? ref_input4.current.focus() : ref_input2.current.focus();
-        break;
-      case 4:
-        setOtp4(text);
-        if (!text) {
-          ref_input3.current.focus();
-        } else if (otp1 && otp2 && otp3 && text) {
-          Alert.alert("OTP Entered", `${otp1}${otp2}${otp3}${text}`);
-          navigation.navigate("NextScreen");
-        }
-        break;
+  const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value,
+    setValue,
+  });
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
+  const validApi = () => {
+    setloding(true);
+    if (value == "") {
+      seterr("Please enter 4-digit code");
+      return;
+    } else {
+      const data = {
+        email: email,
+        code: value,
+      };
+      AuthVerifyApi({ data })
+        .then((res) => {
+          setloding(false);
+          console.log(res);
+          if (res.status == 200) {
+            Toast.show("Verified successfully");
+            navigation.navigate("forgotthird", { email, value });
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          seterr(error?.message);
+          console.log("_____error in Login Api______", error);
+        });
     }
+  };
+  const ResendApi = () => {
+    seterr("");
+    setloding(true);
+    const data = {
+      email: email,
+    };
+    ForgetPassEmailSendApi({ data })
+      .then((res) => {
+        setloding(false);
+        if (res.status == 200) {
+          Toast.show("Token has been resend");
+        }
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
   };
   return (
     <View style={styles.container}>
@@ -80,63 +104,56 @@ const Forgotsecond = ({ navigation }) => {
       <Text style={styles.subtitleText}>
         Input the 4-digit code that has been emailed to you.
       </Text>
-
-      <View style={styles.otpContainer}>
-        <TextInput
-          style={styles.otpInput}
-          onChangeText={(text) => handleInput(text, 1)}
-          value={otp1}
-          keyboardType="numeric"
-          maxLength={1}
-          ref={ref_input1}
-          autoFocus={true}
+      <SafeAreaView style={{ marginVertical: hp(2) }}>
+        <CodeField
+          ref={ref}
+          {...props}
+          value={value}
+          onChangeText={setValue}
+          cellCount={CELL_COUNT}
+          rootStyle={styles.codeFieldRoot}
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          renderCell={({ index, symbol, isFocused }) => (
+            <Text
+              key={index}
+              style={[styles.cell, isFocused && styles.focusCell]}
+              onLayout={getCellOnLayoutHandler(index)}
+            >
+              {symbol || (isFocused ? <Cursor /> : null)}
+            </Text>
+          )}
         />
-        <TextInput
-          style={styles.otpInput}
-          onChangeText={(text) => handleInput(text, 2)}
-          value={otp2}
-          keyboardType="numeric"
-          maxLength={1}
-          ref={ref_input2}
-        />
-        <TextInput
-          style={styles.otpInput}
-          onChangeText={(text) => handleInput(text, 3)}
-          value={otp3}
-          keyboardType="numeric"
-          maxLength={1}
-          ref={ref_input3}
-        />
-        <TextInput
-          style={styles.otpInput}
-          onChangeText={(text) => handleInput(text, 4)}
-          value={otp4}
-          keyboardType="numeric"
-          maxLength={1}
-          ref={ref_input4}
-        />
-      </View>
+      </SafeAreaView>
       <View style={styles.containerResend}>
         <Text style={styles.baseText}>
           Not received code?{" "}
-          <Text
-            style={styles.coloredText}
-            onPress={() => console.log("Resend code")}
-          >
+          <Text style={styles.coloredText} onPress={() => ResendApi()}>
             Resend
           </Text>
         </Text>
       </View>
-
+      <Text
+        style={{
+          fontSize: 12,
+          fontFamilyL: fonts.regular,
+          color: "red",
+          textAlign: "center",
+          marginTop: hp(2),
+        }}
+      >
+        {err}
+      </Text>
       <TouchableOpacity
         style={styles.button}
         onPress={() => {
-          navigation.navigate("forgotthird");
+          validApi();
         }}
       >
         <Text style={styles.buttonText}>Verify</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -183,7 +200,7 @@ const styles = StyleSheet.create({
     fontSize: 16, // Responsive font size
     color: Colors.temp,
     textAlign: "center",
-    marginBottom: hp("6%"),
+    marginBottom: hp("2%"),
     paddingHorizontal: wp("7%"),
   },
   otpContainer: {
@@ -212,7 +229,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     height: hp(6),
     borderRadius: 25,
-    marginTop: hp(4.2),
+    marginTop: hp(2),
   },
   buttonText: {
     color: Colors.white,
@@ -220,5 +237,24 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fonts.medium,
     letterSpacing: 1,
+  },
+  codeFieldRoot: {},
+  cell: {
+    width: wp(15),
+    height: 60,
+    lineHeight: 38,
+    fontSize: 20,
+    fontFamily: fonts.semibold,
+    color: Colors.black,
+    borderWidth: 1,
+    borderColor: "rgba(1, 4, 45, 0.1)",
+    textAlign: "center",
+    borderRadius: wp(2),
+    marginRight: wp(4),
+    textAlignVertical: "center",
+  },
+  focusCell: {
+    borderWidth: 2,
+    borderColor: Colors.inputback,
   },
 });

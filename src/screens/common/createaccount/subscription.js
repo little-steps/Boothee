@@ -25,7 +25,7 @@ const Subscription = ({ navigation }) => {
 
   const [modalview, setmodalview] = useState(false);
   const [radio, setradio] = useState("mon");
-  console.log("userType", userType);
+  // console.log("userType", userType);
 
   return (
     <View style={styles.container}>
@@ -193,7 +193,9 @@ const Subscription = ({ navigation }) => {
                   styles.buttonFullWidth,
                   { backgroundColor: Colors.white },
                 ]}
-                onPress={() => setmodalview(false)}
+                onPress={() => {
+                  navigation.navigate("category"), setmodalview(false);
+                }}
                 activeOpacity={0.6}
               >
                 <Text
@@ -204,7 +206,9 @@ const Subscription = ({ navigation }) => {
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.buttonFullWidth, styles.buttonDividerTop]}
-                onPress={() => setmodalview(false)}
+                onPress={() => {
+                  navigation.navigate("category"), setmodalview(false);
+                }}
                 activeOpacity={0.6}
               >
                 <Text style={styles.textStyleFullWidth}>Buy Now</Text>

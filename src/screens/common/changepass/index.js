@@ -17,20 +17,42 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
-
+import { ChangePasswordApi } from "../../../apis";
+import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
 const Changepass = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
   const [password, setPassword] = useState("");
+  const [old, setold] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const token = useSelector((state) => state?.user?.auth);
+  const [err, seterr] = useState("");
+  const [loding, setloding] = useState(false);
 
-  const checkPasswords = () => {
-    navigation.navigate("createAccount");
-    if (password === confirmPassword) {
-      Alert.alert("Success", "Password is set.");
-      navigation.navigate("CreateAccount");
+  const validApi = () => {
+    setloding(true);
+    if (!password || !confirmPassword || !old) {
+      setloding(false);
+      seterr("All fields are required");
     } else {
-      Alert.alert("Error", "Passwords do not match.");
+      const data = {
+        oldPassword: old,
+        newPassword: password,
+      };
+      ChangePasswordApi({ token, data })
+        .then((res) => {
+          // console.log(res);
+          setloding(false);
+          if (res.status == 200) {
+            Toast.show(res.data.message);
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          // console.log(error);
+
+          seterr(error);
+        });
     }
   };
   return (
@@ -57,8 +79,8 @@ const Changepass = ({ navigation }) => {
           <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setPassword}
-            value={password}
+            onChangeText={(txt) => setold(txt)}
+            value={old}
             placeholder="Old Password"
             secureTextEntry={!passwordVisible}
             placeholderTextColor="#888"
@@ -85,7 +107,7 @@ const Changepass = ({ navigation }) => {
           <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setPassword}
+            onChangeText={(txt) => setPassword(txt)}
             value={password}
             placeholder="New Password"
             secureTextEntry={!passwordVisible}
@@ -114,7 +136,7 @@ const Changepass = ({ navigation }) => {
           <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
           <TextInput
             style={styles.input}
-            onChangeText={setConfirmPassword}
+            onChangeText={(txt) => setConfirmPassword(txt)}
             value={confirmPassword}
             placeholder="Confirm New Password"
             secureTextEntry={!passwordVisible}
@@ -135,17 +157,11 @@ const Changepass = ({ navigation }) => {
         </View>
       </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          navigation.navigate(
-            userType == "professional" ? "probottomtab" : "bottomtab"
-          )
-        }
-      >
+      <TouchableOpacity style={styles.button} onPress={() => validApi()}>
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={20} color="white" />
       </TouchableOpacity>
+      <Loader status={loding} />
     </View>
   );
 };

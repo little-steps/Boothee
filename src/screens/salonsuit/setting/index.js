@@ -16,17 +16,38 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import { useSelector } from "react-redux";
-
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
+import Loader from "../../../component/loader";
+import { DeleteAccountApi } from "../../../apis";
 const Setting = ({ navigation }) => {
+  const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
-
   const [deleteModalVisible, setDeleteModalVisible] = useState(false);
   const [logoutModalVisible, setLogoutModalVisible] = useState(false);
-
+  const token = useSelector((state) => state?.user?.auth);
+  const [loding, setloding] = useState(false);
   const handleLogout = () => {
     setLogoutModalVisible(false);
-    navigation.navigate("signin"); // Navigate to the sign-in screen or any other appropriate screen
+    dispatch(userAction.userauth(""));
+    dispatch(userAction.tempauth(""));
+    dispatch(userAction.userdata({}));
+  };
+  const deleteApi = (token) => {
+    setDeleteModalVisible(false);
+    setloding(true);
+    DeleteAccountApi({ token })
+      .then((res) => {
+        if (res.status == 200) {
+          dispatch(userAction.userauth(""));
+          dispatch(userAction.tempauth(""));
+          dispatch(userAction.userdata({}));
+        }
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
   };
 
   return (
@@ -74,6 +95,14 @@ const Setting = ({ navigation }) => {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.buttonMain}
+          onPress={() => navigation.navigate("aboutapp")}
+        >
+          <Text style={styles.buttonTextMain}>About Us</Text>
+
+          <Icon name="keyboard-arrow-right" size={20} color={"black"} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.buttonMain}
           onPress={() => navigation.navigate("privacy")}
         >
           <Text style={styles.buttonTextMain}>Privacy Policy</Text>
@@ -83,7 +112,7 @@ const Setting = ({ navigation }) => {
 
         <TouchableOpacity
           style={styles.buttonMain}
-          onPress={() => navigation.navigate("privacy")}
+          onPress={() => navigation.navigate("term")}
         >
           <Text style={styles.buttonTextMain}>Terms & Conditions</Text>
 
@@ -114,32 +143,34 @@ const Setting = ({ navigation }) => {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Delete Account Modal */}
       <Modal
         animationType="slide"
         transparent={true}
         visible={deleteModalVisible}
         onRequestClose={() => setDeleteModalVisible(false)}
       >
-        <View style={styles.modalOverlayCentered}>
-          <View style={styles.modalViewCentered}>
+        <View style={styles.modalOverlayBottom}>
+          <View style={styles.modalViewBottom}>
+            <Text style={styles.modalTitle}>Delete Account</Text>
             <Text style={styles.modalText}>
               Are you sure you want to delete your account?
             </Text>
-            <TouchableOpacity
-              style={styles.buttonFullWidth}
-              onPress={() => setDeleteModalVisible(false)}
-              activeOpacity={0.6}
-            >
-              <Text style={styles.textStyleFullWidth}>Confirm</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.buttonFullWidth, styles.buttonDividerTop]}
-              onPress={() => setDeleteModalVisible(false)}
-              activeOpacity={0.6}
-            >
-              <Text style={styles.textStyleFullWidth}>Cancel</Text>
-            </TouchableOpacity>
+            <View style={styles.modalButtonRow}>
+              <TouchableOpacity
+                style={[styles.buttonLarge, { backgroundColor: Colors.white }]}
+                onPress={() => setDeleteModalVisible(false)}
+              >
+                <Text style={[styles.textStyleLarge, { color: "black" }]}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.buttonLarge}
+                onPress={() => deleteApi(token)}
+              >
+                <Text style={styles.textStyleLarge}>Confirm</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -153,27 +184,30 @@ const Setting = ({ navigation }) => {
       >
         <View style={styles.modalOverlayBottom}>
           <View style={styles.modalViewBottom}>
-            <Text style={styles.modalTitle}>Logout Confirmation</Text>
+            <Text style={styles.modalTitle}>Logout</Text>
             <Text style={styles.modalText}>
               Are you sure you want to log out?
             </Text>
             <View style={styles.modalButtonRow}>
+              <TouchableOpacity
+                style={[styles.buttonLarge, { backgroundColor: Colors.white }]}
+                onPress={() => setLogoutModalVisible(false)}
+              >
+                <Text style={[styles.textStyleLarge, { color: "black" }]}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
               <TouchableOpacity
                 style={styles.buttonLarge}
                 onPress={handleLogout}
               >
                 <Text style={styles.textStyleLarge}>Confirm</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.buttonLarge}
-                onPress={() => setLogoutModalVisible(false)}
-              >
-                <Text style={styles.textStyleLarge}>Cancel</Text>
-              </TouchableOpacity>
             </View>
           </View>
         </View>
       </Modal>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -286,10 +320,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   modalTitle: {
-    // fontSize: rf(2.5),
-    fontWeight: "bold",
+    fontSize: 16,
+    fontWeight: fonts.semibold,
     color: "red",
     marginBottom: hp("2%"),
+    letterSpacing: 1,
   },
   modalButtonRow: {
     flexDirection: "row",
@@ -297,16 +332,20 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   buttonLarge: {
-    backgroundColor: "#4CAF50",
-    padding: wp("4%"),
+    backgroundColor: Colors.main,
     borderRadius: 20,
-    width: wp("40%"),
+    width: wp("40"),
+    height: hp(5),
     marginVertical: hp("1%"),
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: Colors.main,
   },
   textStyleLarge: {
+    fontSize: 14,
+    fontWeight: fonts.semibold,
     color: "#fff",
-    fontWeight: "bold",
-    textAlign: "center",
-    // fontSize: rf(2.2)
+    letterSpacing: 1,
   },
 });

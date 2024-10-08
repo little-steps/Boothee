@@ -8,8 +8,9 @@ import {
   TextInput,
   FlatList,
   Modal,
+  Linking,
 } from "react-native";
-import React, { useState, useRef, useContext } from "react";
+import React, { useState, useRef, useEffect, useContext } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon1 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon2 from "react-native-vector-icons/Feather";
@@ -22,10 +23,30 @@ import RBSheet from "react-native-raw-bottom-sheet";
 import Button from "../../../component/button";
 import DateTimePicker from "react-native-modal-datetime-picker";
 import { useSelector } from "react-redux";
+import io from "socket.io-client";
+import { GetAllChatsApi } from "../../../apis";
+import Loader from "../../../component/loader";
+import moment from "moment";
 
-const Mesg = ({ navigation }) => {
+const Mesg = ({ navigation, route }) => {
+  const userIdChat = route.params.userId;
+  const profileimg = route.params.profileimg;
+  const name = route.params.name;
+  const userData = useSelector((state) => state?.user?.userdata);
+  const [appoint, setappoint] = useState([]);
+  const [des, setdes] = useState("");
+  const [randomChatId, setrandomChatId] = useState(
+    route?.params?.chatID
+      ? route?.params?.chatID
+      : Math.floor(100000000 + Math.random() * 900000000)
+  );
+  const [message, setMessage] = useState("");
+  const [receivedMsg, setReceivedMsg] = useState([]);
+  const [socket, setSocket] = useState(null);
+  const [loding, setloding] = useState(false);
+  const [err, seterr] = useState("");
+
   const userType = useSelector((state) => state?.user?.cat);
-
   const [dateset, setdateset] = useState(false);
   const [dat, setdat] = useState("");
   const [timeset, settimeset] = useState(false);
@@ -34,60 +55,295 @@ const Mesg = ({ navigation }) => {
   const [password, setpassword] = useState("");
   const refRBSheet = useRef();
   const [modalVisible, setmodalVisible] = useState(false);
-  const renderItem = () => (
-    <>
-      <View style={styles.flatview}>
-        <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-          <Image
-            source={images.man}
-            resizeMode="cover"
-            style={{ width: wp(9), height: wp(9), marginRight: wp(2) }}
-          />
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              width: wp(78),
-              backgroundColor: "#c8baa573",
-              //   height: hp(9),
-              paddingVertical: hp(1.5),
-              paddingHorizontal: wp(3),
-              justifyContent: "space-between",
-              borderBottomLeftRadius: wp(5),
-              borderBottomRightRadius: wp(5),
-              borderTopRightRadius: wp(5),
-            }}
-          >
-            <Text style={styles.mesg}>Yes, I have experience.</Text>
-            <Text style={styles.mesg2}>18:16</Text>
-          </View>
-        </View>
-      </View>
-      <View style={styles.flatview}>
+
+  useEffect(() => {
+    getchats();
+  }, []);
+
+  const getchats = () => {
+    seterr("");
+    const id = randomChatId;
+    setloding(true);
+    GetAllChatsApi({ id })
+      .then((res) => {
+        // console.log(":L:L", JSON.stringify(res));
+        const datamesg = res?.data?.data;
+        setReceivedMsg(datamesg.reverse());
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        seterr(error?.message);
+      });
+  };
+
+  // useEffect(() => {
+  //   const newSocket = io("ws://3.144.92.56:4000");
+  //   setSocket(newSocket);
+
+  //   newSocket.on("connect", () => {
+  //     console.log("Connected to server");
+
+  //     const chatId = randomChatId;
+  //     newSocket.emit("joinChat", { chatId });
+
+  //     console.log(`User ${newSocket.id} joined chat ${chatId}`);
+  //   });
+
+  //   newSocket.on("receiveMessage", (obj) => {
+  //     console.log("Received message from server: ", obj);
+
+  //     setReceivedMsg((prevMessages) => {
+  //       const updatedMessages = [obj, ...prevMessages];
+  //       return updatedMessages;
+  //     });
+  //   });
+
+  //   newSocket.on("disconnect", () => {
+  //     console.log("Disconnected from server");
+  //   });
+
+  //   return () => {
+  //     newSocket.disconnect();
+  //   };
+  // }, []);
+
+  const sendMessagetoClient = () => {
+    if (message && socket) {
+      socket.emit("sendMessage", {
+        chatId: randomChatId,
+        senderId: userData?.userId,
+        receiverId: userIdChat,
+        message: message,
+      });
+
+      setMessage("");
+    }
+  };
+
+  const sendInvitation = () => {
+    if (des && socket) {
+      const invt = `3c8c9817-3b26-4af8-ac94-interview ${des} 3c8c9817-3b26-4af8-ac94-interview ${dat}${time} `;
+      socket.emit("sendMessage", {
+        chatId: randomChatId,
+        senderId: userData?.userId,
+        receiverId: userIdChat,
+        message: invt,
+      });
+
+      setMessage("");
+    }
+    refRBSheet.current.close();
+  };
+
+  const acceptInvitation = (id, bol) => {
+    if (socket) {
+      const invt = `37f9776c-57fd-4e8c-80e0-interviewstatus,${id},${bol}`;
+      socket.emit("sendMessage", {
+        chatId: randomChatId,
+        senderId: userData?.userId,
+        receiverId: userIdChat,
+        message: invt,
+      });
+
+      setMessage("");
+    }
+    refRBSheet.current.close();
+  };
+
+  const renderItem = ({ item }) => {
+    const checkstatus = item?.message
+      ?.trim()
+      .includes("37f9776c-57fd-4e8c-80e0-interviewstatus");
+    if (checkstatus) {
+      return null;
+    }
+    let cleanedMessageParts = [];
+    let formattedDate = "";
+    let formattedTime = "";
+    let idss = "";
+    let statuses = "";
+
+    const ifappointment = item?.message?.includes(
+      "3c8c9817-3b26-4af8-ac94-interview"
+    );
+    if (ifappointment) {
+      const messageParts = item?.message?.split(
+        "3c8c9817-3b26-4af8-ac94-interview"
+      );
+      cleanedMessageParts = messageParts
+        .map((part) => part.trim())
+        .filter((part) => part !== "");
+      const parsedDate = moment(
+        cleanedMessageParts[1],
+        "ddd MMM DD YYYY HH:mm:ss ZZ"
+      );
+      formattedDate = parsedDate.format("YYYY-MM-DD");
+      formattedTime = parsedDate.format("hh:mm A");
+
+      receivedMsg.map((dta) => {
+        const parts = dta.message.split(",");
+        if (
+          parts[0] == "37f9776c-57fd-4e8c-80e0-interviewstatus" &&
+          parts[1] == item.id
+        ) {
+          idss = parts[1];
+          statuses = parts[2];
+        }
+      });
+    }
+
+    return ifappointment ? (
+      <View style={styles.customoffer}>
+        <Text style={styles.texttitle}>Custom Offer</Text>
+        <Text style={styles.customDes}>Description</Text>
+        <Text style={styles.customDetail}>
+          {cleanedMessageParts && cleanedMessageParts[0]}
+        </Text>
         <View
           style={{
             flexDirection: "row",
             alignItems: "center",
-            width: wp(78),
-            backgroundColor: "#524532",
-            paddingVertical: hp(1.5),
-            paddingHorizontal: wp(3),
             justifyContent: "space-between",
-            borderBottomLeftRadius: wp(5),
-            borderTopRightRadius: wp(5),
-            borderTopLeftRadius: wp(5),
-            marginBottom: hp(2),
-            alignSelf: "flex-end",
+            marginVertical: hp(1),
+            borderBottomWidth: userType === "professional" ? 0.5 : 0,
+            borderBottomColor: Colors.placeholder,
+            paddingBottom: userType === "professional" ? hp(2) : hp(0),
           }}
         >
-          <Text style={[styles.mesg, { color: Colors.white }]}>
-            Have you done this type of work before?
-          </Text>
-          <Text style={styles.mesg2}>18:16</Text>
+          <View style={styles.box}>
+            <Icon name="date-range" size={17} color={Colors.main} />
+            <Text style={[styles.customDes, { marginLeft: wp(1.5) }]}>
+              {formattedDate}
+            </Text>
+          </View>
+          <View style={styles.box}>
+            <Icon1 name="clock-time-four" size={17} color={Colors.main} />
+            <Text style={[styles.customDes, { marginLeft: wp(1.5) }]}>
+              {formattedTime}
+            </Text>
+          </View>
         </View>
+        {userType === "professional" ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginVertical: hp(1),
+            }}
+          >
+            {item?.id == idss ? (
+              <TouchableOpacity
+                style={[
+                  styles.box,
+                  {
+                    backgroundColor:
+                      statuses == "true"
+                        ? "rgba(82, 182, 154, 0.15)"
+                        : "rgba(190, 25, 28, 0.1)",
+                    elevation: 0,
+                    width: wp(80),
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.customDes,
+                    {
+                      color:
+                        statuses == "true"
+                          ? "rgba(82, 182, 154, 1)"
+                          : "rgba(190, 25, 28, 1)",
+                    },
+                  ]}
+                >
+                  {statuses == "true" ? "Accepted" : "Declined"}
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={[
+                    styles.box,
+                    { backgroundColor: "rgba(190, 25, 28, 0.1)", elevation: 0 },
+                  ]}
+                  onPress={() => acceptInvitation(item.id, false)}
+                >
+                  <Text
+                    style={[
+                      styles.customDes,
+                      { color: "rgba(190, 25, 28, 1)" },
+                    ]}
+                  >
+                    Decline
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[
+                    styles.box,
+                    {
+                      backgroundColor: "rgba(82, 182, 154, 0.15)",
+                      elevation: 0,
+                    },
+                  ]}
+                  onPress={() => acceptInvitation(item.id, true)}
+                >
+                  <Text
+                    style={[
+                      styles.customDes,
+                      { color: "rgba(82, 182, 154, 1)" },
+                    ]}
+                  >
+                    Accept
+                  </Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
+        ) : null}
       </View>
-    </>
-  );
+    ) : (
+      <View style={styles.flatview}>
+        {userData?.userId === item?.receiverId ? (
+          <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
+            <Image
+              source={images.man}
+              resizeMode="cover"
+              style={{ width: wp(9), height: wp(9), marginRight: wp(2) }}
+            />
+            <View style={styles.mesgui2}>
+              <Text style={styles.mesg}>{item?.message}</Text>
+              <Text style={styles.mesg2}>{formatTime(item?.timestamp)}</Text>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.mesgui}>
+            <Text style={[styles.mesg, { color: Colors.white }]}>
+              {item?.message}
+            </Text>
+            <Text style={styles.mesg2}>{formatTime(item?.timestamp)}</Text>
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  const formatTime = (time) => {
+    const now = moment();
+    const inputTime = moment(time);
+
+    if (inputTime.isSame(now, "day")) {
+      // If it's today
+      return `Today: ${inputTime.format("h:mm A")}`;
+    } else if (inputTime.isSame(now.subtract(1, "day"), "day")) {
+      // If it's yesterday
+      return `Yesterday: ${inputTime.format("h:mm A")}`;
+    } else {
+      // Otherwise, just return the time in '8:20 AM/PM' format
+      return inputTime.format("h:mm A");
+    }
+  };
 
   const showDatePicker = () => {
     setdateset(true);
@@ -98,7 +354,6 @@ const Mesg = ({ navigation }) => {
   };
 
   const handleConfirm = (date) => {
-    console.log("A date has been picked: ", date);
     setdat(date);
     hideDatePicker();
   };
@@ -118,6 +373,7 @@ const Mesg = ({ navigation }) => {
     settime(date);
     hideDatePickersecond();
   };
+  console.log(randomChatId, userData?.userId, userIdChat, message);
 
   return (
     <View style={styles.root}>
@@ -138,7 +394,11 @@ const Mesg = ({ navigation }) => {
               marginLeft: wp(5),
             }}
           >
-            <Image source={images.man} resizeMode="cover" style={styles.img} />
+            <Image
+              source={profileimg != "" ? { uri: profileimg } : images.man}
+              resizeMode="cover"
+              style={styles.img}
+            />
             <View
               style={{
                 flexDirection: "column",
@@ -146,24 +406,33 @@ const Mesg = ({ navigation }) => {
                 marginLeft: wp(2),
               }}
             >
-              <Text style={styles.txt}>Aliay Lane</Text>
+              <Text style={styles.txt}>{name}</Text>
             </View>
           </View>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <Icon2
-            name="phone"
-            size={20}
-            color={Colors.black}
-            style={{ marginRight: wp(2) }}
-          />
+          <TouchableOpacity onPress={() => Linking.openURL(`tel:${"0001111"}`)}>
+            <Icon2
+              name="phone"
+              size={20}
+              color={Colors.black}
+              style={{ marginRight: wp(2) }}
+            />
+          </TouchableOpacity>
           <TouchableOpacity onPress={() => setmodalVisible(true)}>
             <Icon1 name="dots-vertical" size={25} color={Colors.black} />
           </TouchableOpacity>
         </View>
       </View>
       <View style={{ flex: 1, marginBottom: hp(1), paddingHorizontal: wp(5) }}>
-        <FlatList data={[1]} renderItem={renderItem} inverted />
+        <FlatList
+          data={receivedMsg}
+          renderItem={renderItem}
+          inverted
+          // keyExtractor={(item) => item.id.toString()}
+          maxToRenderPerBatch={5}
+          removeClippedSubviews={true}
+        />
       </View>
       <View
         style={{
@@ -191,8 +460,8 @@ const Mesg = ({ navigation }) => {
         >
           <TextInput
             style={styles.input}
-            onChangeText={settxt}
-            value={txt}
+            onChangeText={(txt) => setMessage(txt)}
+            value={message}
             placeholder="Type your message..."
             keyboardType="url"
             autoCapitalize="none"
@@ -204,11 +473,12 @@ const Mesg = ({ navigation }) => {
               alignItems: "center",
             }}
           >
-            {/* <Icon2 name="mic" size={20} color="#B6B6C2" /> */}
             <Icon name="attach-file" size={20} color="#B6B6C2" />
           </View>
         </View>
-        <Image source={images.go} resizeMode="cover" style={styles.img} />
+        <TouchableOpacity onPress={() => sendMessagetoClient()}>
+          <Image source={images.go} resizeMode="cover" style={styles.img} />
+        </TouchableOpacity>
       </View>
       <Modal
         animationType="fade"
@@ -228,7 +498,7 @@ const Mesg = ({ navigation }) => {
                       }, 500);
                   }}
                 >
-                  <Text style={styles.modaltxt}>Setup Interview</Text>
+                  <Text style={styles.modaltxt}>Setup Appointment</Text>
                 </TouchableOpacity>
               )}
               <TouchableOpacity>
@@ -273,7 +543,7 @@ const Mesg = ({ navigation }) => {
         }}
       >
         <View style={styles.mainbottom}>
-          <Text style={styles.sheettitle}>Interview Offer</Text>
+          <Text style={styles.sheettitle}>Appointment Offer</Text>
           <Text style={[styles.labelnet, { marginTop: hp(2) }]}>
             Description
           </Text>
@@ -292,10 +562,11 @@ const Mesg = ({ navigation }) => {
                   paddingVertical: hp(1),
                 },
               ]}
-              onChangeText={() => console.log("first")}
-              value={password}
-              placeholder="Enter interview description(50 words max)"
+              onChangeText={(txt) => setdes(txt)}
+              value={des}
+              placeholder="Enter Appointment description(50 words max)"
               placeholderTextColor="#B6B6C2"
+              multiline={true}
             />
           </View>
           <Text style={[styles.labelnet, { marginTop: hp(1) }]}>Date</Text>
@@ -327,11 +598,7 @@ const Mesg = ({ navigation }) => {
             />
           </TouchableOpacity>
 
-          <Button
-            text="Send Interview Invite"
-            top="2"
-            mov={() => refRBSheet.current.close()}
-          />
+          <Button text="Send Invitation" top="3" mov={() => sendInvitation()} />
         </View>
       </RBSheet>
       <DateTimePicker
@@ -346,6 +613,7 @@ const Mesg = ({ navigation }) => {
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
       />
+      <Loader status={loding} />
     </View>
   );
 };
@@ -353,6 +621,77 @@ const Mesg = ({ navigation }) => {
 export default Mesg;
 
 const styles = StyleSheet.create({
+  flatview: {
+    marginBottom: hp(1),
+  },
+  box: {
+    width: wp(38),
+    height: hp(5),
+    backgroundColor: Colors.white,
+    elevation: 1,
+    borderRadius: wp(2),
+    alignItems: "center",
+    justifyContent: "center",
+    flexDirection: "row",
+  },
+  customoffer: {
+    width: wp(90),
+    backgroundColor: Colors.white,
+    elevation: 1,
+    borderRadius: wp(3),
+    paddingVertical: hp(0.5),
+    paddingHorizontal: wp(4),
+    marginVertical: hp(2),
+  },
+  mesgui2: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: wp(78),
+    backgroundColor: "#c8baa573",
+    //   height: hp(9),
+    paddingVertical: hp(1.5),
+    paddingHorizontal: wp(3),
+    justifyContent: "space-between",
+    borderBottomLeftRadius: wp(5),
+    borderBottomRightRadius: wp(5),
+    borderTopRightRadius: wp(5),
+  },
+  texttitle: {
+    fontSize: 16,
+    color: "rgba(40, 40, 40, 1)",
+    fontFamily: fonts.medium,
+    textAlign: "center",
+    paddingBottom: hp(1),
+    borderBottomWidth: 0.5,
+    borderBottomColor: Colors.placeholder,
+  },
+  customDes: {
+    fontSize: 14,
+    color: "rgba(40, 40, 40, 1)",
+    fontFamily: fonts.medium,
+    marginBottom: hp(0.5),
+    marginTop: hp(1),
+  },
+  customDetail: {
+    fontSize: 12,
+    color: "rgba(40, 40, 40, 0.6)",
+    fontFamily: fonts.regular,
+    // marginTop: hp(1),
+  },
+  mesgui: {
+    flexDirection: "row",
+    alignItems: "center",
+    width: wp(78),
+    backgroundColor: "#524532",
+    paddingVertical: hp(1.5),
+    paddingHorizontal: wp(3),
+    justifyContent: "space-between",
+    borderBottomLeftRadius: wp(5),
+    borderTopRightRadius: wp(5),
+    borderTopLeftRadius: wp(5),
+    // marginBottom: hp(2),
+    alignSelf: "flex-end",
+  },
   input: {
     width: wp(60),
   },
@@ -360,6 +699,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#FAF8F7",
     paddingHorizontal: wp(5),
+    paddingTop: hp(1),
   },
   labelnet: {
     fontSize: 14,
@@ -377,13 +717,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   mesg: {
-    fontSize: 16,
+    fontSize: 13,
     fontFamily: fonts.regular,
     color: Colors.black,
-    width: wp(60),
+    width: wp(53),
   },
   mesg2: {
-    fontSize: 12,
+    fontSize: 8,
     fontFamily: fonts.regular,
     color: Colors.temp,
   },
@@ -417,6 +757,7 @@ const styles = StyleSheet.create({
   img: {
     width: wp(11),
     height: wp(11),
+    borderRadius: wp(6),
   },
   txt: {
     fontSize: 14,
