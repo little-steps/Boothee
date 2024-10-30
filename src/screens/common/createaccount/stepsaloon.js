@@ -22,7 +22,14 @@ import Loader from "../../../component/loader";
 const Stepsaloon = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const codeData = route.params?.routingData;
-  const [categoriesData, setcategoriesData] = useState([]);
+  const userData = useSelector((state) => state?.user?.userdata);
+
+  const reduxct = userData?.userInformation?.positionsOpen;
+  const arrayw = reduxct?.split(",").map(Number);
+
+  const [categoriesData, setcategoriesData] = useState(
+    reduxct ? [reduxct] : []
+  );
   const [loding, setloding] = useState(false);
   useEffect(() => {
     getcat();
@@ -42,7 +49,9 @@ const Stepsaloon = ({ navigation, route }) => {
       });
   };
   const [expandedCategory, setExpandedCategory] = useState(null);
-  const [selectedCategoriesState, setSelectedCategoriesState] = useState([]);
+  const [selectedCategoriesState, setSelectedCategoriesState] = useState(
+    arrayw?.length > 0 ? arrayw : []
+  );
   const toggleExpand = (category) => {
     setExpandedCategory(expandedCategory === category ? null : category);
   };
@@ -94,7 +103,7 @@ const Stepsaloon = ({ navigation, route }) => {
   };
 
   const renderCategory = ({ item }) => {
-    const hasMatchingSubcategory = item.subcategories.some((subcat) =>
+    const hasMatchingSubcategory = item.subcategories?.some((subcat) =>
       selectedCategoriesState.includes(subcat.id)
     );
     return (

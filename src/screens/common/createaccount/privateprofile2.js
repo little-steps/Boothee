@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   Text,
@@ -26,6 +26,7 @@ import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 const Privateprofile2 = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
+  const userData = useSelector((state) => state?.user?.userdata);
 
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
@@ -34,7 +35,6 @@ const Privateprofile2 = ({ navigation, route }) => {
   const [img, setimg] = useState([]);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
-  // console.log(codeData);
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true, // Allow multiple image selection
@@ -56,9 +56,17 @@ const Privateprofile2 = ({ navigation, route }) => {
 
     if (img.length == 0) {
       seterr("Please upload atleast one picture");
+      setloding(false);
     } else {
-      if (updates === true && userType === "private") {
-        dispatch(userAction.updating(false));
+      if (updates === true) {
+        setloding(false);
+
+        const routingData = {
+          ...codeData,
+        };
+        navigation.navigate(userType == "salon" ? "step3" : "privateprofile", {
+          routingData,
+        });
       } else {
         const data = {
           ...codeData,
@@ -68,6 +76,8 @@ const Privateprofile2 = ({ navigation, route }) => {
 
         SignupOnboardApi({ data })
           .then((res) => {
+            setloding(false);
+
             // console.log(res);
             if (res.status === 200) {
               const id = res.data.userInformationId;
@@ -118,6 +128,16 @@ const Privateprofile2 = ({ navigation, route }) => {
         seterr(error);
       });
   };
+
+  useEffect(() => {
+    if (Object.keys(userData).length !== 0) {
+      const arrayimf = userData?.userInformation?.portfolio;
+      if (arrayimf) {
+        const urlArray = arrayimf.split(",").map((url) => url.trim());
+        setimg(urlArray);
+      }
+    }
+  }, []);
   return (
     <View style={styles.container}>
       <StatusBar

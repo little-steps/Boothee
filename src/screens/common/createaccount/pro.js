@@ -7,7 +7,7 @@ import {
   View,
   Platform,
 } from "react-native";
-import React, { useState, useContext } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
@@ -25,13 +25,17 @@ import Toast from "react-native-simple-toast";
 
 const Pro = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
+  const updates = useSelector((state) => state?.user?.updates);
+
   const userData = useSelector((state) => state?.user?.userdata);
   const cv = userData?.userInformation?.cvUrl;
   const codeData = route.params?.routingData;
   const [img, setimg] = useState([]);
-  const [pdf, setpdf] = useState(cv);
+  const [pdf, setpdf] = useState(cv == undefined ? "" : cv);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
+  console.log(codeData.profile);
+
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true, // Allow multiple image selection
@@ -42,6 +46,13 @@ const Pro = ({ navigation, route }) => {
       setimg(imagePaths);
     });
   };
+  useEffect(() => {
+    const arrayimf = userData?.userInformation?.portfolio;
+    if (arrayimf) {
+      const urlArray = arrayimf.split(",").map((url) => url.trim());
+      setimg(urlArray);
+    }
+  }, []);
 
   const selectPDF = async () => {
     try {
@@ -67,6 +78,12 @@ const Pro = ({ navigation, route }) => {
   };
 
   const validApi = () => {
+    if (updates) {
+      const routingData = {
+        ...codeData,
+      };
+      navigation.navigate("step3", { routingData });
+    }
     setloding(true);
 
     if (pdf == "") {
@@ -89,7 +106,7 @@ const Pro = ({ navigation, route }) => {
         })
         .catch((error) => {
           setloding(false);
-          console.log("error in onboard", error);
+          console.log("----------SignupOnboardApi", error);
           seterr(error.message);
         });
     }
@@ -106,6 +123,7 @@ const Pro = ({ navigation, route }) => {
       type: "image/jpeg",
       name: "image.jpg",
     };
+
     const cvis = {
       uri: pdf,
       type: "application/pdf", // MIME type for PDF
@@ -113,12 +131,12 @@ const Pro = ({ navigation, route }) => {
     };
     const data = new FormData();
     data.append("userInformationId", id);
-    data.append("profile", profiles);
-    portfolioImages.forEach((image) => {
+    data.append("profile", codeData?.profile != undefined ? profiles : null);
+    portfolioImages?.forEach((image) => {
       data.append("portfolio", image);
     });
     data.append("cv", cvis);
-    console.log(JSON.stringify(img));
+    console.log(profiles);
     await SubmitDocumentApi({ data })
       .then((res) => {
         setloding(false);
@@ -127,10 +145,11 @@ const Pro = ({ navigation, route }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("error in onboard", error);
+        console.log("=======SubmitDocumentApi", error);
         seterr(error);
       });
   };
+
   return (
     <View style={styles.container}>
       <StatusBar

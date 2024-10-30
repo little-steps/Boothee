@@ -59,7 +59,7 @@ const Notification = () => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("_____error in Login Api______", error);
+        console.log("_____error in Notification______", error);
       });
   };
   const renderItem = ({ item }) => {

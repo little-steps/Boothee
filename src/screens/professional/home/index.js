@@ -22,18 +22,20 @@ import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
 import SplashScreen from "react-native-splash-screen";
-import Toast from "react-native-simple-toast";
 import {
   ProfessionalHomeApi,
   UpdateTokenApi,
   GetUserLatLongHomeAPI,
 } from "../../../apis";
 import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
+
 import messaging from "@react-native-firebase/messaging";
 
 const Prohome = ({ navigation }) => {
   const userData = useSelector((state) => state?.user?.userdata);
   const token = useSelector((state) => state?.user?.auth);
+  // console.log(",,,", token);
   const [locationList, setLocationList] = useState([]);
   useEffect(() => {
     SplashScreen.hide();
@@ -275,7 +277,7 @@ const Prohome = ({ navigation }) => {
     setloding(true);
     await ProfessionalHomeApi({ token })
       .then((res) => {
-        // console.log(JSON.stringify(res.data));
+        console.log("////", JSON.stringify(res.data));
         setsalon(res.data?.salon);
         setprivates(res.data?.privatesuite);
         LatLongDataAPI(token);
@@ -286,7 +288,6 @@ const Prohome = ({ navigation }) => {
         console.log("_____error In Home Api______", error);
       });
   };
-
   useEffect(() => {
     const fetchData = async () => {
       let fcmToken = await messaging().getToken();
@@ -306,6 +307,7 @@ const Prohome = ({ navigation }) => {
         console.log("_____error in Token API______", error);
       });
   };
+
   const LatLongDataAPI = async (token) => {
     const [latString, longString] =
       userData?.userInformation?.locCoordinates.split(",");
@@ -318,7 +320,7 @@ const Prohome = ({ navigation }) => {
     };
     await GetUserLatLongHomeAPI({ token, data })
       .then((res) => {
-        console.log(res);
+        console.log("reslatlong", res);
         const combinedData = [
           ...res?.data?.salons,
           ...res?.data?.privateSuites,
@@ -378,9 +380,11 @@ const Prohome = ({ navigation }) => {
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() =>
-            navigation.navigate("maplocation", {
-              cords: locationList,
-            })
+            locationList?.length > 0
+              ? navigation.navigate("maplocation", {
+                  cords: locationList,
+                })
+              : null
           }
         >
           <Image
@@ -455,7 +459,7 @@ const Prohome = ({ navigation }) => {
           { marginTop: Platform.OS == "ios" ? hp(1) : hp(1) },
         ]}
       >
-        {btn == "Salons" ? (
+        {btn == "Salons" && salon?.topmatches?.length > 0 ? (
           <FlatList
             data={salon?.topmatches}
             renderItem={toprender}
@@ -463,7 +467,7 @@ const Prohome = ({ navigation }) => {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item, index) => String(index)}
           />
-        ) : (
+        ) : btn == "Private Suites" && privates?.topmatches?.length > 0 ? (
           <FlatList
             data={privates?.topmatches}
             renderItem={toprender}
@@ -471,6 +475,16 @@ const Prohome = ({ navigation }) => {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item, index) => String(index)}
           />
+        ) : (
+          <View
+            style={{
+              justifyContent: "center",
+              alignItems: "center",
+              marginTop: hp(10),
+            }}
+          >
+            <Text>No Data To Show</Text>
+          </View>
         )}
       </View>
       <View
@@ -485,7 +499,7 @@ const Prohome = ({ navigation }) => {
         </Text>
       </View>
       <View style={styles.nextview}>
-        {btn == "Salons" ? (
+        {btn == "Salons" && salon?.nearme?.length > 0 ? (
           <FlatList
             data={salon?.nearme}
             renderItem={nearrender}
@@ -493,7 +507,7 @@ const Prohome = ({ navigation }) => {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item, index) => String(index)}
           />
-        ) : (
+        ) : btn == "Private Suites" && privates?.nearme?.length > 0 ? (
           <FlatList
             data={privates?.nearme}
             renderItem={nearrender}
@@ -501,6 +515,16 @@ const Prohome = ({ navigation }) => {
             showsHorizontalScrollIndicator={false}
             keyExtractor={(item, index) => String(index)}
           />
+        ) : (
+          <View
+            style={{
+              justifyContent: "center",
+              alignItems: "center",
+              marginTop: hp(10),
+            }}
+          >
+            <Text>No Data To Show</Text>
+          </View>
         )}
       </View>
       <RBSheet
@@ -614,6 +638,9 @@ const styles = StyleSheet.create({
   img1: {
     width: wp(12),
     height: wp(12),
+    borderWidth: 0.5,
+    borderColor: Colors.temp,
+    borderRadius: wp(6),
   },
   img2: {
     width: wp(6),

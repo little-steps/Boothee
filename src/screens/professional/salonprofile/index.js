@@ -182,7 +182,15 @@ const Salonprofile = ({ navigation, route }) => {
             marginTop: hp(3),
           }}
         >
-          <TouchableOpacity onPress={() => navigation.navigate("chat")}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("mesg", {
+                userId: userinfo?.id,
+                profileimg: userinfo?.UserInformation?.profile,
+                name: userinfo?.fullName,
+              })
+            }
+          >
             <Image
               source={images.message}
               style={styles.message}

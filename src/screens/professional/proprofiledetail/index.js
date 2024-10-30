@@ -200,7 +200,7 @@ const Proprofiledetail = ({ navigation }) => {
     const urls = portfoiliimgs.split(",");
     setUrlArray(urls);
   }, []);
-  console.log(urlArray);
+  console.log(userData);
 
   return (
     <View style={styles.root}>
@@ -744,9 +744,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   profileImage: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: wp(30),
+    height: wp(30),
+    borderRadius: wp(15),
+    borderWidth: 0.5,
+    borderColor: Colors.temp,
   },
   name: {
     fontSize: 18,

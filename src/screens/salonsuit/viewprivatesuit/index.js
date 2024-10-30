@@ -26,6 +26,7 @@ const Viewprivatesuit = ({ navigation }) => {
   const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
   console.log(":", userData);
+  const [urlArray, setUrlArray] = useState([]);
 
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
@@ -58,6 +59,11 @@ const Viewprivatesuit = ({ navigation }) => {
       })
       .filter(Boolean);
     setsub(matchedCategories);
+  }, []);
+  useEffect(() => {
+    const portfoiliimgs = userData?.userInformation?.portfolio;
+    const urls = portfoiliimgs.split(",");
+    setUrlArray(urls);
   }, []);
   const [expandedCategory, setExpandedCategory] = useState(null);
 
@@ -258,11 +264,28 @@ const Viewprivatesuit = ({ navigation }) => {
         </View>
 
         <View
-          style={[styles.header, { marginTop: hp(0), marginBottom: hp(5) }]}
+          style={[
+            styles.header,
+            {
+              marginTop: hp(0),
+              marginBottom: hp(5),
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
+            },
+          ]}
         >
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
+          {urlArray.length > 0
+            ? urlArray.map((obj, index) => {
+                return (
+                  <Image
+                    key={index}
+                    source={{ uri: obj }}
+                    style={styles.tt}
+                    resizeMode="cover"
+                  />
+                );
+              })
+            : null}
         </View>
       </ScrollView>
     </View>
@@ -272,7 +295,8 @@ export default Viewprivatesuit;
 const styles = StyleSheet.create({
   tt: {
     width: wp(28),
-    height: hp(15),
+    height: hp(20),
+    marginRight: wp(2),
   },
   box: {
     width: wp(90),

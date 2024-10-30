@@ -76,6 +76,7 @@ const Aboutus = ({ navigation, route }) => {
           onChangeText={(txt) => setval(txt)}
           style={styles.input}
           placeholder="Type Here:"
+          multiline={true}
         />
       </View>
       <Text

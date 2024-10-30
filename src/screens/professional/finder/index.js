@@ -57,9 +57,12 @@ const Profinder = ({ navigation }) => {
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        console.log(JSON.stringify(res));
-        setsalon([res.data?.salon]);
-        setprivates([res.data?.privatesuite]);
+        console.log("=====", JSON.stringify(res));
+        if (res.data?.salon?.length > 0) {
+          setsalon(res.data?.salon);
+        } else if (res.data?.privatesuite?.length > 0) {
+          setprivates(res.data?.privatesuite);
+        }
         setloding(false);
       })
       .catch((error) => {
@@ -100,7 +103,7 @@ const Profinder = ({ navigation }) => {
         </TouchableOpacity>
       </View>
       <View style={styles.setview}>
-        {btn == "Salons" ? (
+        {btn == "Salons" && salon?.length > 0 ? (
           <Swiper
             // key={currentCards === cards ? "public" : "private"}
             ref={swiperRef}
@@ -244,7 +247,7 @@ const Profinder = ({ navigation }) => {
             onSwipedAborted={() => setcardmove(0)}
             goBackToPreviousCardOnSwipeTop={true}
           />
-        ) : (
+        ) : btn != "Salons" && privates?.length > 0 ? (
           <Swiper
             // key={currentCards === cards ? "public" : "private"}
             ref={swiperRef}
@@ -388,6 +391,16 @@ const Profinder = ({ navigation }) => {
             onSwipedAborted={() => setcardmove(0)}
             goBackToPreviousCardOnSwipeTop={true}
           />
+        ) : (
+          <View
+            style={{
+              justifyContent: "center",
+              alignItems: "center",
+              marginTop: hp(30),
+            }}
+          >
+            <Text>Record Not found</Text>
+          </View>
         )}
       </View>
       <Loader status={loding} />
@@ -535,6 +548,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(1),
     elevation: 3,
     marginTop: hp(2),
+    marginBottom: hp(0.5),
   },
   btntxt: {
     fontSize: 12,

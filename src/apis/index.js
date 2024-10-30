@@ -328,6 +328,7 @@ const ProfinderDislikeApi = async (payload) => {
 };
 
 const SubmitDocumentApi = async (payload) => {
+  console.log(payload.data);
   const request = `auth/update-user-images`;
   try {
     const response = await API.post(request, payload.data, {
@@ -336,9 +337,12 @@ const SubmitDocumentApi = async (payload) => {
       },
     });
     const { data, status } = response;
-    return status === 200 || status === 201 ? data : null;
+    return {
+      data,
+      status,
+    };
   } catch (err) {
-    throw err?.response?.data;
+    throw err;
   }
 };
 const UpdateTokenApi = async (payload) => {
@@ -454,6 +458,108 @@ const GetAllChatsApi = async (payload) => {
   }
 };
 
+const BlockUserApi = async (payload) => {
+  const request = `/users/block-user`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const ReportUserApi = async (payload) => {
+  const request = `/users/report-user`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const UpdateUserDataSignup = async (payload) => {
+  const request = `/users/update-user`;
+  console.log(payload.token);
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+      body: payload.data,
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    console.log(err);
+    throw err?.response?.data;
+  }
+};
+
+const ChatImageAPI = async (payload) => {
+  const request = `chats/upload-chat-image`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    const { data, status } = response;
+    return status === 200 || status === 201 ? data : null;
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const UpdateProfilePorfolioAPI = async (payload) => {
+  const request = `users/update-portfolio`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return status === 200 || status === 201 ? data : null;
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const toggleNotification = async (payload) => {
+  const request = `users/toggle-notification`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return status === 200 || status === 201 ? data : null;
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
 export {
   LoginApi,
   SignupApi,
@@ -480,4 +586,10 @@ export {
   ProfinderApi,
   GetAllThreadsApi,
   GetAllChatsApi,
+  ReportUserApi,
+  BlockUserApi,
+  UpdateUserDataSignup,
+  ChatImageAPI,
+  UpdateProfilePorfolioAPI,
+  toggleNotification,
 };

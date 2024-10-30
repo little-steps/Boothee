@@ -77,15 +77,20 @@ const Finder = ({ navigation }) => {
   const clickLike = (obj) => {
     swiperRef.current.swipeTop();
   };
+
   useEffect(() => {
-    GetProData(token);
+    const unsubscribe = navigation.addListener("focus", () => {
+      GetProData(token);
+      console.log(token);
+    });
+    return unsubscribe;
   }, []);
 
   const GetProData = async (token) => {
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        // console.log("LOLO", JSON.stringify(res));
+        console.log("LOLO", JSON.stringify(res));
         setcards(res.data?.professionals);
         setloding(false);
       })

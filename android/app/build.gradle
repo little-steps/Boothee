@@ -120,6 +120,8 @@ dependencies {
     implementation project(':react-native-splash-screen')
     implementation("com.facebook.react:react-android")
     implementation project(':react-native-vector-icons')
+        implementation project(':react-native-fs')
+
     implementation 'com.google.firebase:firebase-analytics:17.3.0'
       implementation(platform("com.google.firebase:firebase-bom:33.2.0"))
     if (hermesEnabled.toBoolean()) {

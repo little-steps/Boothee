@@ -9,6 +9,7 @@ import {
   TextInput,
   StatusBar,
   Platform,
+  PermissionsAndroid,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon2 from "react-native-vector-icons/MaterialCommunityIcons";
@@ -20,15 +21,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import { GetUserProfileDetailsApi } from "../../../apis";
+import { GetUserProfileDetailsApi, GetAllThreadsApi } from "../../../apis";
 import Loader from "../../../component/loader";
-
+import Toast from "react-native-simple-toast";
+import RNFS from "react-native-fs";
 const Profiledetail = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
   const userID = route.params?.userid;
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
+  const userdata = useSelector((state) => state?.user?.userdata);
+  const [setchat, setsetchat] = useState("");
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -61,6 +65,35 @@ const Profiledetail = ({ navigation, route }) => {
         console.log("UserData error______", error);
       });
   };
+  console.log("--4--", userinfo?.UserInformation?.cvUrl);
+
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
+      getthread();
+    });
+    return unsubscribe;
+  }, []);
+
+  const getthread = () => {
+    const id = userdata?.userId;
+    GetAllThreadsApi({ id })
+      .then((res) => {
+        // setallthreads(res?.data?.data);
+        const dat = res?.data?.data;
+        const findMatchingChat = (data, id) => {
+          return data.find(
+            (item) => item.receiverId === id || item.senderId === id
+          );
+        };
+        const result = findMatchingChat(dat, userID);
+        if (result) {
+          setsetchat(result?.chatId);
+        }
+      })
+      .catch((error) => {
+        seterr(error?.message);
+      });
+  };
 
   const getcat = (getcat) => {
     const matchedCategories = allcat
@@ -86,6 +119,48 @@ const Profiledetail = ({ navigation, route }) => {
       setExpandedCategory(null);
     } else {
       setExpandedCategory(category);
+    }
+  };
+
+  const downloadPDF = async (url) => {
+    setloding(true);
+    try {
+      // Check for write permission on Android
+      if (Platform.OS === "android") {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+        );
+
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          setloding(false);
+          Alert.alert(
+            "Permission Denied",
+            "Storage permission is required to download the file"
+          );
+          return;
+        }
+      }
+
+      // Define file path
+      const downloadPath = `${RNFS.DownloadDirectoryPath}/cv_of_bothee_user.pdf`;
+
+      // Download file
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: downloadPath,
+      }).promise;
+
+      if (downloadResult.statusCode === 200) {
+        Toast.show("CV Download Successful");
+        setloding(false);
+      } else {
+        Toast.show("Download Failed");
+        setloding(false);
+      }
+    } catch (error) {
+      console.error(error);
+      Toast.show("An error occurred while downloading the file");
+      setloding(false);
     }
   };
 
@@ -130,17 +205,31 @@ const Profiledetail = ({ navigation, route }) => {
           <TouchableOpacity
             style={styles.messageButton}
             onPress={() =>
-              navigation.navigate("mesg", {
-                userId: userinfo?.id,
-                profileimg: userinfo?.UserInformation?.profile,
-                name: userinfo?.fullName,
-              })
+              setchat == ""
+                ? navigation.navigate("mesg", {
+                    userId: userinfo?.id,
+                    profileimg: userinfo?.UserInformation?.profile,
+                    name: userinfo?.fullName,
+                  })
+                : navigation.navigate("mesg", {
+                    userId: userinfo?.id,
+                    profileimg: userinfo?.UserInformation?.profile,
+                    name: userinfo?.fullName,
+                    chatID: setchat,
+                  })
             }
           >
             <Text style={styles.messageText}>Message</Text>
             <Icon1 name="send" size={15} color={Colors.white} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.messageButton}>
+          <TouchableOpacity
+            style={styles.messageButton}
+            onPress={() =>
+              userinfo?.UserInformation?.cvUrl == ""
+                ? Toast.show("This user have no cv")
+                : downloadPDF(userinfo?.UserInformation?.cvUrl)
+            }
+          >
             <Text style={styles.messageText}>Downldoad CV</Text>
           </TouchableOpacity>
         </View>

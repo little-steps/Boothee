@@ -24,13 +24,21 @@ import Button from "../../../component/button";
 import DateTimePicker from "react-native-modal-datetime-picker";
 import { useSelector } from "react-redux";
 import io from "socket.io-client";
-import { GetAllChatsApi } from "../../../apis";
+import {
+  BlockUserApi,
+  GetAllChatsApi,
+  ChatImageAPI,
+  ReportUserApi,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 import moment from "moment";
+import Toast from "react-native-simple-toast";
+import ImagePicker from "react-native-image-crop-picker";
 
 const Mesg = ({ navigation, route }) => {
   const userIdChat = route.params.userId;
   const profileimg = route.params.profileimg;
+  const phonenumb = route.params.phon;
   const name = route.params.name;
   const userData = useSelector((state) => state?.user?.userdata);
   const [appoint, setappoint] = useState([]);
@@ -45,7 +53,7 @@ const Mesg = ({ navigation, route }) => {
   const [socket, setSocket] = useState(null);
   const [loding, setloding] = useState(false);
   const [err, seterr] = useState("");
-
+  console.log(receivedMsg);
   const userType = useSelector((state) => state?.user?.cat);
   const [dateset, setdateset] = useState(false);
   const [dat, setdat] = useState("");
@@ -55,6 +63,9 @@ const Mesg = ({ navigation, route }) => {
   const [password, setpassword] = useState("");
   const refRBSheet = useRef();
   const [modalVisible, setmodalVisible] = useState(false);
+  const [report, setreport] = useState(false);
+  const [repmesg, setrepmesg] = useState("");
+  console.log(":LLL", JSON.stringify(receivedMsg));
 
   useEffect(() => {
     getchats();
@@ -66,7 +77,6 @@ const Mesg = ({ navigation, route }) => {
     setloding(true);
     GetAllChatsApi({ id })
       .then((res) => {
-        // console.log(":L:L", JSON.stringify(res));
         const datamesg = res?.data?.data;
         setReceivedMsg(datamesg.reverse());
         setloding(false);
@@ -76,37 +86,36 @@ const Mesg = ({ navigation, route }) => {
         seterr(error?.message);
       });
   };
+  useEffect(() => {
+    const newSocket = io("ws://3.144.92.56:4000");
+    setSocket(newSocket);
 
-  // useEffect(() => {
-  //   const newSocket = io("ws://3.144.92.56:4000");
-  //   setSocket(newSocket);
+    newSocket.on("connect", () => {
+      console.log("Connected to server");
 
-  //   newSocket.on("connect", () => {
-  //     console.log("Connected to server");
+      const chatId = randomChatId;
+      newSocket.emit("joinChat", { chatId });
 
-  //     const chatId = randomChatId;
-  //     newSocket.emit("joinChat", { chatId });
+      console.log(`User ${newSocket.id} joined chat ${chatId}`);
+    });
 
-  //     console.log(`User ${newSocket.id} joined chat ${chatId}`);
-  //   });
+    newSocket.on("receiveMessage", (obj) => {
+      console.log("Received message from server: ", obj);
 
-  //   newSocket.on("receiveMessage", (obj) => {
-  //     console.log("Received message from server: ", obj);
+      setReceivedMsg((prevMessages) => {
+        const updatedMessages = [obj, ...prevMessages];
+        return updatedMessages;
+      });
+    });
 
-  //     setReceivedMsg((prevMessages) => {
-  //       const updatedMessages = [obj, ...prevMessages];
-  //       return updatedMessages;
-  //     });
-  //   });
+    newSocket.on("disconnect", () => {
+      console.log("Disconnected from server");
+    });
 
-  //   newSocket.on("disconnect", () => {
-  //     console.log("Disconnected from server");
-  //   });
-
-  //   return () => {
-  //     newSocket.disconnect();
-  //   };
-  // }, []);
+    return () => {
+      newSocket.disconnect();
+    };
+  }, []);
 
   const sendMessagetoClient = () => {
     if (message && socket) {
@@ -115,6 +124,19 @@ const Mesg = ({ navigation, route }) => {
         senderId: userData?.userId,
         receiverId: userIdChat,
         message: message,
+      });
+
+      setMessage("");
+    }
+  };
+
+  const sendImageToClient = (img) => {
+    if (img && socket) {
+      socket.emit("sendMessage", {
+        chatId: randomChatId,
+        senderId: userData?.userId,
+        receiverId: userIdChat,
+        message: img,
       });
 
       setMessage("");
@@ -155,18 +177,19 @@ const Mesg = ({ navigation, route }) => {
     const checkstatus = item?.message
       ?.trim()
       .includes("37f9776c-57fd-4e8c-80e0-interviewstatus");
-    if (checkstatus) {
-      return null;
-    }
+
     let cleanedMessageParts = [];
     let formattedDate = "";
     let formattedTime = "";
     let idss = "";
     let statuses = "";
 
+    const checkImage = item?.message?.includes("https://boothee");
+
     const ifappointment = item?.message?.includes(
       "3c8c9817-3b26-4af8-ac94-interview"
     );
+
     if (ifappointment) {
       const messageParts = item?.message?.split(
         "3c8c9817-3b26-4af8-ac94-interview"
@@ -174,10 +197,9 @@ const Mesg = ({ navigation, route }) => {
       cleanedMessageParts = messageParts
         .map((part) => part.trim())
         .filter((part) => part !== "");
-      const parsedDate = moment(
-        cleanedMessageParts[1],
-        "ddd MMM DD YYYY HH:mm:ss ZZ"
-      );
+      const parsedDate = moment(cleanedMessageParts[1], "DD-MMM - YYYYhh:mm A");
+      console.log("h", cleanedMessageParts);
+
       formattedDate = parsedDate.format("YYYY-MM-DD");
       formattedTime = parsedDate.format("hh:mm A");
 
@@ -191,6 +213,9 @@ const Mesg = ({ navigation, route }) => {
           statuses = parts[2];
         }
       });
+    }
+    if (checkstatus) {
+      return null;
     }
 
     return ifappointment ? (
@@ -305,7 +330,26 @@ const Mesg = ({ navigation, route }) => {
       </View>
     ) : (
       <View style={styles.flatview}>
-        {userData?.userId === item?.receiverId ? (
+        {checkImage ? (
+          <View
+            style={{
+              marginBottom: hp(1),
+              marginLeft:
+                userData?.userId !== item?.receiverId ? wp(0) : wp(11),
+              alignSelf:
+                userData?.userId !== item?.receiverId
+                  ? "flex-end"
+                  : "flex-start",
+            }}
+          >
+            <Image
+              source={{ uri: item?.message }}
+              resizeMode="cover"
+              style={{ width: wp(50), height: wp(60) }}
+            />
+          </View>
+        ) : null}
+        {userData?.userId === item?.receiverId && !checkImage ? (
           <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
             <Image
               source={images.man}
@@ -317,14 +361,14 @@ const Mesg = ({ navigation, route }) => {
               <Text style={styles.mesg2}>{formatTime(item?.timestamp)}</Text>
             </View>
           </View>
-        ) : (
+        ) : userData?.userId !== item?.receiverId && !checkImage ? (
           <View style={styles.mesgui}>
             <Text style={[styles.mesg, { color: Colors.white }]}>
               {item?.message}
             </Text>
             <Text style={styles.mesg2}>{formatTime(item?.timestamp)}</Text>
           </View>
-        )}
+        ) : null}
       </View>
     );
   };
@@ -354,7 +398,8 @@ const Mesg = ({ navigation, route }) => {
   };
 
   const handleConfirm = (date) => {
-    setdat(date);
+    const time = moment(date).format("DD-MMM - YYYY");
+    setdat(time);
     hideDatePicker();
   };
 
@@ -369,12 +414,82 @@ const Mesg = ({ navigation, route }) => {
   };
 
   const handleConfirmsecond = (date) => {
-    console.log("A date has been picked: ", date);
-    settime(date);
+    const time = moment(date).format("hh:mm A");
+
+    settime(time);
     hideDatePickersecond();
   };
   console.log(randomChatId, userData?.userId, userIdChat, message);
+  const ReportUserApiHit = () => {
+    setloding(true);
+    const data = {
+      userId: userIdChat,
+      chatId: randomChatId,
+      reason: repmesg,
+    };
+    ReportUserApi({ data })
+      .then((res) => {
+        setreport(false);
+        setloding(false);
 
+        Toast.show("Report Send Successfully");
+      })
+      .catch((error) => {
+        setloding(false);
+        // console.log("_____error in Login Api______", error);
+        seterr(error?.message);
+      });
+  };
+
+  const BlockUserApiHit = () => {
+    setloding(true);
+
+    const data = {
+      userId: userIdChat,
+      chatId: randomChatId,
+    };
+    BlockUserApi({ data })
+      .then((res) => {
+        setloding(false);
+
+        Toast.show("User Block Successfully");
+      })
+      .catch((error) => {
+        setloding(false);
+        // console.log("_____error in Login Api______", error);
+        seterr(error?.message);
+      });
+  };
+  const selectImages = () => {
+    ImagePicker.openPicker({
+      width: 300,
+      height: 400,
+    }).then((images) => {
+      uploadDocument(images.path);
+    });
+  };
+
+  const uploadDocument = async (pth) => {
+    setloding(true);
+    const img = {
+      uri: pth,
+      type: "image/jpeg",
+      name: "image.jpg",
+    };
+    const data = new FormData();
+    data.append("file", img);
+    await ChatImageAPI({ data })
+      .then((res) => {
+        sendImageToClient(res?.imageUrl);
+        console.log("///////////", res);
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("error", error);
+        seterr(error);
+      });
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -411,7 +526,7 @@ const Mesg = ({ navigation, route }) => {
           </View>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity onPress={() => Linking.openURL(`tel:${"0001111"}`)}>
+          <TouchableOpacity onPress={() => Linking.openURL(`tel:${phonenumb}`)}>
             <Icon2
               name="phone"
               size={20}
@@ -467,14 +582,15 @@ const Mesg = ({ navigation, route }) => {
             autoCapitalize="none"
             placeholderTextColor="#888"
           />
-          <View
+          <TouchableOpacity
             style={{
               flexDirection: "row",
               alignItems: "center",
             }}
+            onPress={() => selectImages()}
           >
             <Icon name="attach-file" size={20} color="#B6B6C2" />
-          </View>
+          </TouchableOpacity>
         </View>
         <TouchableOpacity onPress={() => sendMessagetoClient()}>
           <Image source={images.go} resizeMode="cover" style={styles.img} />
@@ -501,10 +617,17 @@ const Mesg = ({ navigation, route }) => {
                   <Text style={styles.modaltxt}>Setup Appointment</Text>
                 </TouchableOpacity>
               )}
-              <TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setmodalVisible(false),
+                    setTimeout(() => {
+                      setreport(true);
+                    }, 400);
+                }}
+              >
                 <Text style={styles.modaltxt}>Report User</Text>
               </TouchableOpacity>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => BlockUserApiHit()}>
                 <Text style={styles.modaltxt}>Block User</Text>
               </TouchableOpacity>
             </View>
@@ -577,7 +700,7 @@ const Mesg = ({ navigation, route }) => {
             <TextInput
               style={styles.input2}
               onChangeText={() => console.log("first")}
-              value={password}
+              value={dat}
               placeholder="26 Jan, 2022"
               placeholderTextColor="#B6B6C2"
               editable={false}
@@ -590,8 +713,7 @@ const Mesg = ({ navigation, route }) => {
           >
             <TextInput
               style={styles.input2}
-              onChangeText={() => console.log("first")}
-              value={password}
+              value={time}
               placeholder="06:00 PM"
               placeholderTextColor="#B6B6C2"
               editable={false}
@@ -610,9 +732,44 @@ const Mesg = ({ navigation, route }) => {
       <DateTimePicker
         isVisible={timeset}
         mode="time"
-        onConfirm={handleConfirm}
-        onCancel={hideDatePicker}
+        onConfirm={handleConfirmsecond}
+        onCancel={hideDatePickersecond}
       />
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={report}
+        onRequestClose={() => setreport(false)}
+      >
+        <View style={styles.reportview}>
+          <View style={styles.modalreport}>
+            <TextInput
+              style={styles.repot}
+              onChangeText={(txt) => setrepmesg(txt)}
+              value={repmesg}
+              placeholder="Type here..."
+              keyboardType="url"
+              autoCapitalize="none"
+              placeholderTextColor="#888"
+            />
+            <View style={{ alignSelf: "center" }}>
+              <Button
+                text="Send Report"
+                wid="40"
+                hig="4"
+                top="2"
+                ft={14}
+                mov={() => ReportUserApiHit()}
+              />
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={{ flex: 1 }}
+            onPress={() => setreport(false)}
+          ></TouchableOpacity>
+        </View>
+      </Modal>
       <Loader status={loding} />
     </View>
   );
@@ -694,6 +851,15 @@ const styles = StyleSheet.create({
   },
   input: {
     width: wp(60),
+  },
+  repot: {
+    width: wp(80),
+    height: hp(18),
+    textAlignVertical: "top",
+    borderWidth: 1.5,
+    borderColor: Colors.inputback,
+    borderRadius: wp(3),
+    paddingHorizontal: wp(2),
   },
   mainbottom: {
     flex: 1,
@@ -792,5 +958,22 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     color: Colors.black,
     marginBottom: hp(1.5),
+  },
+  reportview: {
+    flex: 1,
+    alignSelf: "center",
+  },
+  modalreport: {
+    // height: hp("34"),
+    backgroundColor: Colors.white,
+    width: wp(85),
+    borderRadius: wp(3),
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
+    paddingLeft: wp(3),
+    marginTop: hp(6.5),
+    elevation: 4,
+    paddingTop: hp(1.5),
+    paddingBottom: hp(1),
   },
 });

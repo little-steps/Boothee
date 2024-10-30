@@ -16,12 +16,18 @@ import {
 import Colors, { images, fonts } from "../../../constant";
 import ImagePicker from "react-native-image-crop-picker";
 import { useSelector } from "react-redux";
+import { UpdateProfilePorfolioAPI } from "../../../apis";
+import Loader from "../../../component/loader";
+
 const Step2 = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
   const userType = useSelector((state) => state?.user?.cat);
+  const token = useSelector((state) => state?.user?.auth);
+  const updates = useSelector((state) => state?.user?.updates);
+  const [loding, setloding] = useState(false);
   const [err, seterr] = useState("");
-
-  const [img, setimg] = useState("");
+  const userData = useSelector((state) => state?.user?.userdata);
+  const [img, setimg] = useState(userData?.userInformation?.profile);
   const validApi = () => {
     if (userType == "professional" && img === "") {
       seterr("Please upload your profile picture");
@@ -38,11 +44,50 @@ const Step2 = ({ navigation, route }) => {
     ImagePicker.openPicker({
       width: 300,
       height: 400,
-      // cropping: true,
     }).then((image) => {
       setimg(image.path);
     });
   };
+
+  const updateImage = async (token) => {
+    const checkimgurl = img.includes("https://boothee");
+    if (checkimgurl == true) {
+      const routingData = {
+        ...codeData,
+      };
+      navigation.navigate("aboutus", { routingData });
+    } else {
+      setloding(true);
+      const profile = {
+        uri: img,
+        type: "image/jpeg",
+        name: "image.jpg",
+      };
+      const data = new FormData();
+      data.append("type", "profile");
+      data.append("action", "update");
+      data.append("file", profile);
+      await UpdateProfilePorfolioAPI({ token, data })
+        .then((res) => {
+          setloding(false);
+          if (userType == "professional" && img === "") {
+            seterr("Please upload your profile picture");
+          } else {
+            const routingData = {
+              ...codeData,
+              profile: img,
+            };
+            navigation.navigate("aboutus", { routingData });
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("error in onboard", error);
+        });
+    }
+  };
+
+  // console.log(img);
 
   return (
     <View style={styles.container}>
@@ -80,7 +125,7 @@ const Step2 = ({ navigation, route }) => {
       </Text>
       <View style={styles.inputContainer}>
         <TouchableOpacity onPress={() => selectImages()}>
-          {img == "" ? (
+          {img == undefined ? (
             <Image
               source={userType === "professional" ? images.propic : images.i}
               resizeMode="contain"
@@ -113,10 +158,16 @@ const Step2 = ({ navigation, route }) => {
       >
         {err}
       </Text>
-      <TouchableOpacity style={styles.button} onPress={validApi}>
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => {
+          updates ? updateImage(token) : validApi();
+        }}
+      >
         <Text style={styles.buttonText}>Continue</Text>
         <Icon name="navigate-next" size={25} color="white" />
       </TouchableOpacity>
+      <Loader status={loding} />
     </View>
   );
 };

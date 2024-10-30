@@ -12,25 +12,48 @@ import {
 import React, { useState, useEffect, useContext } from "react";
 import Colors, { images, fonts } from "../../../constant";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import { GetAllThreadsApi } from "../../../apis";
+import { GetAllThreadsApi, toggleNotification } from "../../../apis";
 import Loader from "../../../component/loader";
 import moment from "moment";
+import { userAction } from "../../../component/redux/userdata";
 
 const Chat = ({ navigation }) => {
+  const dispatch = useDispatch();
   const [modalVisible, setmodalVisible] = useState(false);
   const userType = useSelector((state) => state?.user?.cat);
+  const enableCheck = useSelector((state) => state?.user?.notisend);
   const userdata = useSelector((state) => state?.user?.userdata);
   const token = useSelector((state) => state?.user?.auth);
   const [loding, setloding] = useState(false);
   const [allthreads, setallthreads] = useState([]);
-  console.log("//", allthreads);
+  const togglenoti = async (sta) => {
+    const data = {
+      userId: userdata?.userId,
+      enableNotification: sta,
+    };
+    console.log(data);
+    await toggleNotification({ data })
+      .then((res) => {
+        // console.log("----", res);
+        setmodalVisible(false);
+        dispatch(userAction.enablenoti(sta));
+      })
+      .catch((error) => {
+        console.log("_____error in Token API______", error);
+        setmodalVisible(false);
+      });
+  };
+
   useEffect(() => {
-    getthread();
+    const unsubscribe = navigation.addListener("focus", () => {
+      getthread();
+    });
+    return unsubscribe;
   }, []);
 
   const getthread = () => {
@@ -61,46 +84,66 @@ const Chat = ({ navigation }) => {
       return inputTime.format("h:mm A");
     }
   };
-  const renderItem = ({ item }) => (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "flex-start",
-        justifyContent: "space-between",
-        paddingBottom: hp(1),
-        marginTop: hp(2),
-        borderBottomWidth: 2,
-        borderBlockColor: Colors.inputback,
-      }}
-    >
-      <TouchableOpacity
-        style={styles.main}
-        onPress={() =>
-          navigation.navigate("mesg", {
-            chatID: item?.chatId,
-            userId: item?.receiverId,
-            profileimg: item?.profile,
-            name: item?.fullName,
-          })
-        }
+  const renderItem = ({ item }) => {
+    const checkstatus = item?.message
+      ?.trim()
+      .includes("37f9776c-57fd-4e8c-80e0-interviewstatus");
+    const checkinter = item?.message
+      ?.trim()
+      .includes("3c8c9817-3b26-4af8-ac94-interview");
+
+    return (
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          paddingBottom: hp(1),
+          marginTop: hp(2),
+          borderBottomWidth: 2,
+          borderBlockColor: Colors.inputback,
+        }}
       >
-        <Image
-          source={item?.profile != "" ? { uri: item?.profile } : images.man}
-          resizeMode="cover"
-          style={styles.img}
-        />
-        <View style={styles.sub}>
-          <Text style={styles.txt}>{item?.fullName}</Text>
-          <Text style={styles.txt1} numberOfLines={1} ellipsizeMode="tail">
-            {item?.message}
+        <TouchableOpacity
+          style={styles.main}
+          onPress={() =>
+            navigation.navigate("mesg", {
+              chatID: item?.chatId,
+              userId:
+                item?.receiverId == userdata?.id
+                  ? item?.senderId
+                  : item?.receiverId,
+              profileimg: item?.profile,
+              name: item?.fullName,
+              phon: item?.phoneNumber,
+            })
+          }
+        >
+          <Image
+            source={item?.profile != "" ? { uri: item?.profile } : images.man}
+            resizeMode="cover"
+            style={styles.img}
+          />
+          <View style={styles.sub}>
+            <Text style={styles.txt}>{item?.fullName}</Text>
+            <Text style={styles.txt1} numberOfLines={1} ellipsizeMode="tail">
+              {checkstatus
+                ? "Interview Status"
+                : checkinter
+                ? "Appointment Send"
+                : item?.message}
+            </Text>
+          </View>
+        </TouchableOpacity>
+        <View style={styles.time}>
+          <Text style={styles.timetxt}>
+            {formatTime(item?.lastMessageTime)}
           </Text>
         </View>
-      </TouchableOpacity>
-      <View style={styles.time}>
-        <Text style={styles.timetxt}>{formatTime(item?.lastMessageTime)}</Text>
       </View>
-    </View>
-  );
+    );
+  };
+  console.log(enableCheck);
   return (
     <View style={styles.container}>
       <StatusBar
@@ -146,16 +189,26 @@ const Chat = ({ navigation }) => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => togglenoti(true)}
+            >
               <Text style={styles.txt3}>Receive messages from anyone</Text>
-              <Icon name="check" size={20} color={"green"} />
-            </View>
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              {enableCheck ? (
+                <Icon name="check" size={20} color={Colors.black} />
+              ) : null}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ flexDirection: "row", alignItems: "center" }}
+              onPress={() => togglenoti(false)}
+            >
               <Text style={styles.txt3}>
                 Receive Messages from Matches Only
               </Text>
-              {/* <Icon name="check" size={20} color={Colors.black} /> */}
-            </View>
+              {!enableCheck ? (
+                <Icon name="check" size={20} color={Colors.black} />
+              ) : null}
+            </TouchableOpacity>
           </View>
 
           <TouchableOpacity

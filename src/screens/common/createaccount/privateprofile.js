@@ -21,6 +21,7 @@ import { useSelector } from "react-redux";
 
 const Privateprofile = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
+  const userData = useSelector((state) => state?.user?.userdata);
   const userInformationId = route.params?.id;
   const [modalVisible, setmodalVisible] = useState(false);
   const [no, setno] = useState(1);
@@ -37,6 +38,17 @@ const Privateprofile = ({ navigation, route }) => {
     setInputValues(updatedValues);
   };
 
+  useEffect(() => {
+    if (Object.keys(userData).length !== 0) {
+      const totalnum = userData?.privateSuiteUnits?.length;
+      setno(totalnum);
+      const unitSizes = userData.privateSuiteUnits.map((unit) =>
+        String(unit.unitSize)
+      );
+      setInputValues(unitSizes);
+    }
+  }, []);
+
   const validApi = () => {
     const routingData = {
       unitSizes: inputValues,
@@ -45,6 +57,7 @@ const Privateprofile = ({ navigation, route }) => {
     navigation.navigate("step3", { routingData });
   };
 
+  console.log(inputValues);
   return (
     <View style={styles.container}>
       <StatusBar

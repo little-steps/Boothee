@@ -25,14 +25,18 @@ import {
   SignupOnboardfinancialApi,
   GetUserDetailsApi,
   SignonboardingsuitesApi,
+  UpdateUserDataSignup,
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 
 const Step3 = ({ navigation, route }) => {
+  const userData = useSelector((state) => state?.user?.userdata);
+  const salaryboothdata = userData?.userInformation?.SalaryExps[0];
   const userInformationId = route.params?.id;
   const codeData = route.params?.routingData;
   const dispatch = useDispatch();
+  const token = useSelector((state) => state?.user?.auth);
   const userType = useSelector((state) => state?.user?.cat);
   const updates = useSelector((state) => state?.user?.updates);
   const temptoken = useSelector((state) => state?.user?.tempauth);
@@ -42,12 +46,13 @@ const Step3 = ({ navigation, route }) => {
   const [endTime, setEndTimeState] = useState("");
   const [pLeaseFeee, setpLeaseFeee] = useState("");
   // -------------------------------for salon $ professional-------
+  console.log(codeData);
   const [err, seterr] = useState("");
-  const [spBooth, setspBooth] = useState("");
-  const [spCom, setspCom] = useState("");
-  const [spSalary, setspSalary] = useState("");
-  const [spHour, setspHour] = useState("");
-  const [spLease, setspLease] = useState("");
+  const [spBooth, setspBooth] = useState(salaryboothdata?.boothRent);
+  const [spCom, setspCom] = useState(salaryboothdata?.commission);
+  const [spSalary, setspSalary] = useState(salaryboothdata?.salary);
+  const [spHour, setspHour] = useState(salaryboothdata?.hourly);
+  const [spLease, setspLease] = useState(salaryboothdata?.leaseFee);
   const [totaldays, settotaldays] = useState([]);
   const [loding, setloding] = useState(false);
   const selectedDays = (newItem) => {
@@ -59,7 +64,20 @@ const Step3 = ({ navigation, route }) => {
       }
     });
   };
-  console.log(userType);
+
+  useEffect(() => {
+    if (Object.keys(userData).length !== 0) {
+      if (userData?.userInformation?.SalaryExps[0]?.workingDays) {
+        const weekdata = userData?.userInformation?.SalaryExps[0].workingDays;
+        const daysArray = weekdata.split(",");
+        settotaldays(daysArray);
+        const starttem = userData?.userInformation?.SalaryExps[0]?.startTime;
+        const endtem = userData?.userInformation?.SalaryExps[0]?.endTime;
+        setEndTimeState(endtem);
+        setStartTimeState(starttem);
+      }
+    }
+  }, []);
 
   // -------------------------------for salon $ professional End-------
 
@@ -76,7 +94,7 @@ const Step3 = ({ navigation, route }) => {
     setstart(false);
   };
   const handlestart = (date) => {
-    const time = moment(date).utc().format("HH:mm");
+    const time = moment(date).format("hh:mm A");
 
     setStartTimeState(time);
     hidestartPicker();
@@ -86,15 +104,15 @@ const Step3 = ({ navigation, route }) => {
     setend(false);
   };
   const handleend = (date) => {
-    const time = moment(date).utc().format("HH:mm");
+    const time = moment(date).format("hh:mm A");
     setEndTimeState(time);
     hideendPicker();
   };
 
   const getuser = async (token) => {
-    setloding(true);
     GetUserDetailsApi({ token })
       .then((res) => {
+        console.log(":::", res);
         setloding(false);
         dispatch(userAction.userauth(token));
         dispatch(userAction.userdata(res.data));
@@ -113,6 +131,17 @@ const Step3 = ({ navigation, route }) => {
       return Array.from({ length: no }, (_, i) => prevValues[i] || "");
     });
   }, [no]);
+
+  useEffect(() => {
+    if (Object.keys(userData).length !== 0) {
+      const totalnum = userData?.privateSuiteUnits?.length;
+      setno(totalnum);
+      const unitRents = userData?.privateSuiteUnits?.map((unit) =>
+        String(unit?.unitRent)
+      );
+      setInputValues(unitRents);
+    }
+  }, []);
 
   const handleInputChange = (text, index) => {
     const updatedValues = [...inputValues];
@@ -182,6 +211,120 @@ const Step3 = ({ navigation, route }) => {
           .catch((error) => {
             setloding(false);
             //  navigation.navigate("step3", { routingData });
+            console.log("error in onboard", error);
+            seterr(error.message);
+          });
+        // navigation.navigate(
+        //   userType === "professional"
+        //     ? "category"
+        //     : userType === "private"
+        //     ? "privateprofile2"
+        //     : "subscription"
+        // );
+      }
+    }
+  };
+
+  const updateValiApi = (token) => {
+    setloding(true);
+    if (updates === true) {
+      if (
+        !spBooth ||
+        !spCom ||
+        !spSalary ||
+        !spHour ||
+        !spLease ||
+        totaldays.length == 0 ||
+        !startTime ||
+        !endTime
+      ) {
+        setloding(false);
+        seterr("All fields  are required");
+      } else {
+        const data = JSON.stringify({
+          ...codeData,
+          boothRent: spBooth,
+          commission: spCom,
+          salary: spSalary,
+          hourly: spHour,
+          leaseFee: spLease,
+          workingDays: totaldays.join(","),
+          startTime: startTime,
+          endTime: endTime,
+          // privateSuiteUnits: null,
+          // cvUrl: null,
+          // portfolio: null,
+        });
+
+        UpdateUserDataSignup({ token, data })
+          .then((res) => {
+            console.log(":---0000000000----::", res);
+            getuser(token);
+            dispatch(userAction.updating(false));
+          })
+          .catch((error) => {
+            setloding(false);
+            console.log("error  update api", error);
+            seterr(error.message);
+          });
+      }
+    } else if (updates === false && userType === "private") {
+      const data = {
+        ...codeData,
+        unitRents: inputValues,
+      };
+
+      SignonboardingsuitesApi({ data })
+        .then((res) => {
+          console.log(":::", res);
+          setloding(false);
+          if (res.status === 201) {
+            getuser(temptoken);
+            Toast.show("User Created successfully");
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("error in onboard", error);
+          seterr(error.message);
+        });
+    } else {
+      if (
+        !spBooth ||
+        !spCom ||
+        !spSalary ||
+        !spHour ||
+        !spLease ||
+        totaldays.length == 0 ||
+        !startTime ||
+        !endTime
+      ) {
+        setloding(false);
+
+        seterr("All fields  are required");
+      } else {
+        const data = {
+          userInformationId,
+          boothRent: spBooth,
+          commission: spCom,
+          salary: spSalary,
+          hourly: spHour,
+          leaseFee: spLease,
+          workingDays: totaldays.join(","),
+          startTime: startTime,
+          endTime: endTime,
+        };
+
+        SignupOnboardfinancialApi({ data })
+          .then((res) => {
+            setloding(false);
+            if (res.status === 200) {
+              getuser(temptoken);
+              Toast.show("User Created successfully");
+            }
+          })
+          .catch((error) => {
+            setloding(false);
             console.log("error in onboard", error);
             seterr(error.message);
           });
@@ -406,7 +549,7 @@ const Step3 = ({ navigation, route }) => {
                   : hp(18),
             },
           ]}
-          onPress={() => validApi()}
+          onPress={() => (updates ? updateValiApi(token) : validApi())}
         >
           <Text style={styles.buttonText}>Continue</Text>
           <Icon name="navigate-next" size={25} color="white" />

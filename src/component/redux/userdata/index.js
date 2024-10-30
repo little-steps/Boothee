@@ -10,6 +10,7 @@ const MyUserCArt = createSlice({
     auth: "",
     userdata: {},
     categories: [],
+    notisend: true,
   },
   reducers: {
     updating: (state, action) => {
@@ -32,6 +33,9 @@ const MyUserCArt = createSlice({
     },
     allcatagories: (state, action) => {
       state.categories = action.payload;
+    },
+    enablenoti: (state, action) => {
+      state.notisend = action.payload;
     },
   },
 });

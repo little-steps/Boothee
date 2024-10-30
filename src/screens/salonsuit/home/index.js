@@ -34,6 +34,29 @@ const Home = ({ navigation }) => {
   const [password, setpassword] = useState("");
   const refRBSheet = useRef();
   const [homedata, sethomedata] = useState({});
+  const allcat = useSelector((state) => state?.user?.categories);
+
+  const checkcat = (cats) => {
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category?.subcategories.filter(
+          (subcategory) => cats?.includes(subcategory?.id)
+        );
+
+        if (matchedSubcategories?.length > 0) {
+          return {
+            category: category.name,
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    // setsub(matchedCategories);
+    return matchedCategories[0]?.category.split(" ")[0];
+    // console.log(matchedCategories[0]?.category);
+  };
+
   useEffect(() => {
     SplashScreen.hide();
   }, []);
@@ -163,13 +186,12 @@ const Home = ({ navigation }) => {
       ],
     },
   ];
-  useEffect(() => {
-    GetHomeData(token);
-  }, []);
+
   const GetHomeData = (token) => {
     setloding(true);
     ProfessionalHomeApi({ token })
       .then((res) => {
+        console.log("--", JSON.stringify(res));
         setloding(false);
         sethomedata(res?.data?.professional);
       })
@@ -207,8 +229,8 @@ const Home = ({ navigation }) => {
       >
         {item?.matchpercentage} % Match
       </Text>
-      <Text style={styles.name}>{item?.name}</Text>
-      <Text style={styles.desg}>Cosmetologist</Text>
+      <Text style={styles.name}>{item?.name.split(" ")[0]}</Text>
+      <Text style={styles.desg}>{checkcat(item.categoriesId)}</Text>
       <View
         style={[
           styles.header,
@@ -223,7 +245,7 @@ const Home = ({ navigation }) => {
   const nearrender = ({ item }) => (
     <TouchableOpacity
       style={styles.main2}
-      onPress={() => navigation.navigate("profiledetail")}
+      onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
     >
       <View style={styles.sub2}>
         <ImageBackground
@@ -251,8 +273,8 @@ const Home = ({ navigation }) => {
           {item?.matchpercentage} % Match
         </Text>
       </View>
-      <Text style={styles.name}>{item?.name}</Text>
-      <Text style={styles.desg}>Cosmetologist</Text>
+      <Text style={styles.name}>{item?.name.split(" ")[0]}</Text>
+      <Text style={styles.desg}>{checkcat(item.categoriesId)}</Text>
       <View
         style={[
           styles.header,
@@ -264,6 +286,12 @@ const Home = ({ navigation }) => {
       </View>
     </TouchableOpacity>
   );
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
+      GetHomeData(token);
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     const fetchFCMToken = async () => {
@@ -284,14 +312,13 @@ const Home = ({ navigation }) => {
     };
     UpdateTokenApi({ token, data })
       .then((res) => {
-        console.log("Toeknsss", res);
         setloding(false);
       })
       .catch((error) => {
         setloding(false);
-        // console.log("_____error in token______", error);
       });
   };
+
   return (
     <View style={styles.root}>
       <StatusBar
@@ -307,7 +334,15 @@ const Home = ({ navigation }) => {
           )
         }
       >
-        <Image source={images.man} style={styles.imgo} resizeMode="contain" />
+        <Image
+          source={
+            userData?.userInformation?.profile != ""
+              ? { uri: userData?.userInformation?.profile }
+              : images.man
+          }
+          style={styles.imgo}
+          resizeMode="cover"
+        />
         <View
           style={{
             flexDirection: "column",
@@ -518,6 +553,7 @@ const styles = StyleSheet.create({
   imgo: {
     width: wp(12),
     height: wp(12),
+    borderRadius: wp(6),
   },
   input: {
     flex: 1,

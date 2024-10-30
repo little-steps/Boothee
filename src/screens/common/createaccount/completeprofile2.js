@@ -31,15 +31,18 @@ const Completeprofile2 = ({ navigation, route }) => {
   const [address, setaddress] = useState();
   const [city, setcity] = useState();
   const [country, setcountry] = useState();
-
+  const userData = useSelector((state) => state?.user?.userdata);
   const getLocation = async () => {
     setloding(true);
-    getCityAndCountry(origin.latitude, origin.longitude).then((data) => {
+    await getCityAndCountry(origin.latitude, origin.longitude).then((dt) => {
+      const cudata = {
+        locCoordinates: `${origin.latitude},${origin.longitude}`,
+        state: dt?.country,
+        city: dt?.city,
+      };
       const routingData = {
         ...codeData,
-        locCoordinates: `${origin.latitude},${origin.longitude}`,
-        state: data.country,
-        city: data.city,
+        ...cudata,
       };
       setloding(false);
       navigation.navigate("step1", { routingData });
@@ -51,12 +54,12 @@ const Completeprofile2 = ({ navigation, route }) => {
     try {
       const response = await Geocoder.from(latitude, longitude);
       if (response.results.length > 0) {
-        const addressComponents = response.results[0].address_components;
+        const addressComponents = response?.results[0]?.address_components;
 
         let city = "";
         let country = "";
 
-        addressComponents.forEach((component) => {
+        await addressComponents.forEach((component) => {
           if (component.types.includes("locality")) {
             city = component.long_name; // This gives the city name
           }
@@ -64,8 +67,9 @@ const Completeprofile2 = ({ navigation, route }) => {
             country = component.long_name; // This gives the country name
           }
         });
+        console.log(city, country);
 
-        return { city, country };
+        // return { city, country };
       }
     } catch (error) {
       console.error(error);
@@ -76,8 +80,6 @@ const Completeprofile2 = ({ navigation, route }) => {
     latitude: 0,
     longitude: 0,
   });
-
-  // console.log(origin);
 
   useFocusEffect(
     useCallback(() => {
@@ -112,6 +114,20 @@ const Completeprofile2 = ({ navigation, route }) => {
       getLocation();
     }, [])
   );
+
+  useEffect(() => {
+    setTimeout(() => {
+      const getups = userData?.userInformation?.locCoordinates;
+      if (getups) {
+        const [latitude, longitude] = getups.split(",").map(Number);
+
+        setOrigin({
+          latitude: latitude,
+          longitude: longitude,
+        });
+      }
+    }, 2000);
+  }, []);
 
   return (
     <>

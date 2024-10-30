@@ -17,8 +17,12 @@ import Colors, { images, fonts } from "../../../constant";
 import { useSelector, useDispatch } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
 import Toast from "react-native-simple-toast";
+import SplashScreen from "react-native-splash-screen";
 
 const Completeprofile = ({ navigation, route }) => {
+  useEffect(() => {
+    SplashScreen.hide();
+  }, []);
   const userId = route.params?.userId;
   const userData = useSelector((state) => state?.user?.userdata);
   const phoneInputRef = useRef(null);
@@ -45,11 +49,17 @@ const Completeprofile = ({ navigation, route }) => {
     } else if (phoneNumber == "") {
       seterr("Please enter you phone number");
     } else {
-      const routingData = {
-        userId: userId,
-        phoneCountryCode: code,
-        phoneNumber: phoneNumber,
-      };
+      const routingData = updates
+        ? {
+            phoneCountryCode: code,
+            phoneNumber: phoneNumber,
+          }
+        : {
+            userId: userId,
+            phoneCountryCode: code,
+            phoneNumber: phoneNumber,
+          };
+
       navigation.navigate("step2", { routingData });
     }
   };

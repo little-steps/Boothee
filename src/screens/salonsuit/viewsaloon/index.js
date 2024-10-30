@@ -25,8 +25,7 @@ import {
 import Loader from "../../../component/loader";
 const ViewSaloon = ({ navigation }) => {
   const userData = useSelector((state) => state?.user?.userdata);
-  console.log(":", userData);
-
+  const [urlArray, setUrlArray] = useState([]);
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
   const [loding, setloding] = useState(false);
@@ -40,6 +39,7 @@ const ViewSaloon = ({ navigation }) => {
     about:
       "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
   };
+  const [pos, setpos] = useState([]);
 
   useEffect(() => {
     const subcategoryIds = userData.userInformation.categoriesId;
@@ -60,7 +60,12 @@ const ViewSaloon = ({ navigation }) => {
       .filter(Boolean);
     setsub(matchedCategories);
   }, []);
-
+  useEffect(() => {
+    const portfoiliimgs = userData?.userInformation?.portfolio;
+    const urls = portfoiliimgs.split(",");
+    setUrlArray(urls);
+  }, []);
+  console.log(userData);
   const [expandedCategory, setExpandedCategory] = useState(null); // To track expanded category
 
   const toggleExpand = (category) => {
@@ -70,6 +75,36 @@ const ViewSaloon = ({ navigation }) => {
       setExpandedCategory(category); // Expand if collapsed
     }
   };
+
+  const [expandedPosCategory, setExpandedPosCategory] = useState(null);
+  const togglePosExpand = (category) => {
+    console.log(category);
+    if (expandedPosCategory === category) {
+      setExpandedPosCategory(null);
+    } else {
+      setExpandedPosCategory(category);
+    }
+  };
+  useEffect(() => {
+    const positionsOpendata = userData.userInformation.positionsOpen;
+
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category.subcategories.filter(
+          (subcategory) => positionsOpendata.includes(subcategory.id)
+        );
+
+        if (matchedSubcategories.length > 0) {
+          return {
+            category: category.name,
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    setpos(matchedCategories);
+  }, []);
 
   return (
     <View style={styles.root}>
@@ -97,7 +132,14 @@ const ViewSaloon = ({ navigation }) => {
         contentContainerStyle={styles.contentContainer}
         showsVerticalScrollIndicator={false}
       >
-        <Image source={profileData.image} style={styles.profileImage} />
+        <Image
+          source={
+            userData?.userInformation?.profile != ""
+              ? { uri: userData?.userInformation?.profile }
+              : images.man
+          }
+          style={styles.profileImage}
+        />
         <Text style={styles.name}>{userData?.fullName}</Text>
         <View style={styles.locationContainer}>
           <Icon name="location-pin" size={15} color={Colors.main} />
@@ -178,6 +220,74 @@ const ViewSaloon = ({ navigation }) => {
         </View>
 
         <Text style={styles.salaryTitle}>All services we offer</Text>
+        <View>
+          {pos.length !== 0
+            ? pos.map((obj) => {
+                return (
+                  <View key={obj.category}>
+                    {/* Main Category */}
+                    <TouchableOpacity
+                      onPress={() => togglePosExpand(obj.category)} // Toggle on icon press
+                      style={[
+                        styles.ctt,
+                        {
+                          borderBottomWidth:
+                            expandedPosCategory === obj.category ? 0 : 1,
+                          borderBottomLeftRadius:
+                            expandedPosCategory === obj.category ? 0 : wp(2),
+                          borderBottomRightRadius:
+                            expandedPosCategory === obj.category ? 0 : wp(2),
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 14,
+                          fontFamily: fonts.regular,
+                          color: Colors.black,
+                        }}
+                      >
+                        {obj?.category}
+                      </Text>
+                      <Icon
+                        name={
+                          expandedPosCategory === obj.category
+                            ? "keyboard-arrow-up"
+                            : "keyboard-arrow-down"
+                        }
+                        size={24}
+                        color="black"
+                      />
+                    </TouchableOpacity>
+                    {expandedPosCategory === obj.category ? (
+                      <View style={styles.ki}>
+                        {expandedPosCategory === obj.category &&
+                          obj.subcategories.map((sub) => (
+                            <View key={pos.id} style={styles.subCategory}>
+                              <Icon
+                                name="check"
+                                size={20}
+                                color={Colors.main}
+                              />
+                              <Text
+                                style={{
+                                  fontSize: 12,
+                                  fontFamily: fonts.regular,
+                                  color: Colors.black,
+                                  marginLeft: wp(1),
+                                }}
+                              >
+                                {sub.name}
+                              </Text>
+                            </View>
+                          ))}
+                      </View>
+                    ) : null}
+                  </View>
+                );
+              })
+            : null}
+        </View>
         <Text style={styles.salaryTitle}>Pakages</Text>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
@@ -479,11 +589,28 @@ const ViewSaloon = ({ navigation }) => {
         </View>
 
         <View
-          style={[styles.header, { marginTop: hp(0), marginBottom: hp(5) }]}
+          style={[
+            styles.header,
+            {
+              marginTop: hp(0),
+              marginBottom: hp(5),
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
+            },
+          ]}
         >
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
+          {urlArray.length > 0
+            ? urlArray.map((obj, index) => {
+                return (
+                  <Image
+                    key={index}
+                    source={{ uri: obj }}
+                    style={styles.tt}
+                    resizeMode="cover"
+                  />
+                );
+              })
+            : null}
         </View>
       </ScrollView>
       <Loader status={loding} />
@@ -495,6 +622,7 @@ const styles = StyleSheet.create({
   tt: {
     width: wp(28),
     height: hp(15),
+    marginRight: wp(2),
   },
   label: {
     fontSize: 16,
