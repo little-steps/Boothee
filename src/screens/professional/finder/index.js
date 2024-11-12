@@ -536,6 +536,7 @@ const styles = StyleSheet.create({
     borderRadius: wp(10),
     alignItems: "center",
     justifyContent: "center",
+    height: hp(3),
   },
   button: {
     flexDirection: "row",

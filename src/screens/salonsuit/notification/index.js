@@ -18,6 +18,8 @@ import { useSelector } from "react-redux";
 import React, { useEffect, useState } from "react";
 import Loader from "../../../component/loader";
 import { NotificationApi } from "../../../apis";
+import moment from "moment";
+
 const notifications = [
   {
     id: "1",
@@ -43,40 +45,49 @@ const notifications = [
   // Add more notifications as needed
 ];
 
-const Notification = () => {
+const Notification = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const [loding, setloding] = useState(false);
   const token = useSelector((state) => state?.user?.auth);
+  const [err, seterr] = useState("");
+  const [notidata, setnotidata] = useState([]);
   useEffect(() => {
-    NotificationData(token);
+    const unsubscribe = navigation.addListener("focus", () => {
+      NotificationData(token);
+    });
+    return unsubscribe;
   }, []);
   const NotificationData = async (token) => {
     setloding(true);
     NotificationApi({ token })
       .then((res) => {
         setloding(false);
-        console.log("{}{}{}{}{}", JSON.stringify(res));
+        console.log("{}{}{}{}-{}", JSON.stringify(res));
+        setnotidata(res?.data?.notifications);
       })
       .catch((error) => {
+        console.log(error);
         setloding(false);
-        console.log("_____error in Notification______", error);
+        if (error?.status == 404) {
+          seterr(error?.data?.message);
+        }
       });
   };
   const renderItem = ({ item }) => {
+    const formattedDate = moment(item?.createdAt).format("YYYY-MM-DD h:mm:ss");
     return (
       <TouchableOpacity style={styles.notificationContainer}>
-        <Image source={item.userImage} style={styles.userImage} />
+        <Image
+          source={{ uri: item?.profilePicture }}
+          style={styles.userImage}
+        />
         <View style={styles.notificationTextContainer}>
-          <Text style={styles.notificationMessage}>
-            <Text style={styles.userName}>{item.userName} </Text>
-            {item.action}
-          </Text>
-          <Text style={styles.notificationTime}>{item.time}</Text>
+          <Text style={styles.notificationMessage}>{item.message}</Text>
+          <Text style={styles.notificationTime}>{formattedDate}</Text>
         </View>
       </TouchableOpacity>
     );
   };
-
   return (
     <View style={styles.container}>
       <StatusBar
@@ -86,11 +97,24 @@ const Notification = () => {
       />
       <Text style={styles.header}>Notifications</Text>
       <View style={{ flex: 1, width: wp(90) }}>
-        <FlatList
-          data={notifications}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id}
-        />
+        {notidata?.length > 0 ? (
+          <FlatList
+            data={notidata}
+            renderItem={renderItem}
+            keyExtractor={(item) => item.id}
+          />
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              justifyContent: "center",
+              alignItems: "center",
+              // marginTop: hp(10),
+            }}
+          >
+            <Text>No Notification Yet</Text>
+          </View>
+        )}
       </View>
       <Loader status={loding} />
     </View>
@@ -119,13 +143,16 @@ const styles = StyleSheet.create({
     paddingVertical: hp(2),
     borderBottomWidth: 1,
     borderBottomColor: "#ccc",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "space-between",
+    width: wp(90),
   },
   userImage: {
     width: wp("12%"),
     height: wp("12%"),
     borderRadius: wp("6%"),
+    borderWidth: 0.4,
+    borderColor: Colors.main,
   },
   notificationTextContainer: {
     flex: 1,
@@ -138,13 +165,13 @@ const styles = StyleSheet.create({
   },
   notificationMessage: {
     fontSize: 14,
-    color: Colors.temp,
+    color: Colors.black,
     fontFamily: fonts.regular,
   },
   notificationTime: {
     fontSize: 10,
-    color: Colors.black,
+    color: Colors.temp,
     fontFamily: fonts.medium,
-    marginTop: hp("0.5%"),
+    marginTop: hp("1%"),
   },
 });

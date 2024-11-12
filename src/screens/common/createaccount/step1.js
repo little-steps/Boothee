@@ -28,6 +28,7 @@ const Step1 = ({ navigation, route }) => {
   const arrayw = reduxct?.split(",").map(Number);
 
   const codeData = route.params?.routingData;
+
   const [categoriesData, setcategoriesData] = useState(
     reduxct ? [reduxct] : []
   );

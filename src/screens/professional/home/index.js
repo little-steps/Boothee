@@ -26,153 +26,35 @@ import {
   ProfessionalHomeApi,
   UpdateTokenApi,
   GetUserLatLongHomeAPI,
+  GetCategoriesApi,
+  FilterApi,
+  SearchAPi,
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
-
 import messaging from "@react-native-firebase/messaging";
+import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 
 const Prohome = ({ navigation }) => {
   const userData = useSelector((state) => state?.user?.userdata);
   const token = useSelector((state) => state?.user?.auth);
-  // console.log(",,,", token);
   const [locationList, setLocationList] = useState([]);
+  const userType = useSelector((state) => state?.user?.cat);
+
   useEffect(() => {
     SplashScreen.hide();
+    getcat();
   }, []);
   const refRBSheet = useRef();
   const [btn, setbtn] = useState("Salons");
-  const [password, setpassword] = useState("");
-  const [loc, setloc] = useState("");
+  const [val, setval] = useState("");
+  const [loc, setloc] = useState({});
   const [loding, setloding] = useState(false);
   const [salon, setsalon] = useState([]);
   const [privates, setprivates] = useState([]);
-  const categoriesData = [
-    {
-      category: "Hairstylist",
-      subcategories: [
-        "Colorist",
-        "Stylist",
-        "Updo Specialist",
-        "Texture Specialist",
-        "Extensions Specialist",
-        "Chemical Specialist",
-        "Bridal Hairstylist",
-        "Men’s Stylist",
-        "Natural Hair Stylist",
-      ],
-    },
-    {
-      category: "Barber",
-      subcategories: [
-        "Traditional Barber",
-        "Fade Specialist",
-        "Beard Specialist",
-        "Clipper Cut Specialist",
-        "Hair Tattoo Artist",
-        "Hot Towel Shave Specialist",
-        "Modern Barber",
-      ],
-    },
-    {
-      category: "Tattoo Artist",
-      subcategories: [
-        "Black and Grey Specialist",
-        "Color Tattoo Artist",
-        "Realism Artist",
-        "Traditional Tattoo Artist",
-        "Neo-Traditional Artist",
-        "Japanese Tattoo Artist",
-        "Portrait Artist",
-        "Biomechanical Artist",
-        "Watercolor Tattoo Artist",
-        "Dotwork Artist",
-        "Geometric Tattoo Artist",
-        "Minimalist Tattoo Artist",
-      ],
-    },
-    {
-      category: "Esthetician",
-      subcategories: [
-        "Facialist",
-        "Acne Specialist",
-        "Waxing Specialist",
-        "Microdermabrasion Specialist",
-        "Chemical Peel Specialist",
-        "Laser Technician",
-        "Anti-Aging Specialist",
-        "Body Treatment Specialist",
-        "Brow and Lash Specialist ",
-        "Holistic Esthetician",
-      ],
-    },
-    {
-      category: "Nail Technician",
-      subcategories: [
-        "Manicurist",
-        "Pedicure",
-        "Gel Nail Specialist",
-        "Acrylic Nail Specialist",
-        "Nail Art Specialist",
-        "Natural Nail Care Specialist",
-        "Spa Manicurist/Pedicurist",
-        "Nail Extension Specialist",
-      ],
-    },
-    {
-      category: "Make up Artist",
-      subcategories: [
-        "Bridal Makeup Artist",
-        "Editorial Makeup Artist",
-        "Special Effects (SFX) Makeup Artist",
-        "Airbrush Makeup Artist",
-        "Celebrity Makeup Artist",
-        "Theatrical Makeup Artist",
-        "Film and TV Makeup Artist",
-        "Everyday Makeup Artist",
-        "Glam Makeup Artist",
-        "Cosmetic Tattoo Artist",
-      ],
-    },
-    {
-      category: "Massage therapist",
-      subcategories: [
-        "Swedish Massage Therapist",
-        "Deep Tissue Massage Therapist",
-        "Sports Massage Therapist",
-        "Prenatal Massage Therapist",
-        "Reflexologist",
-        "Trigger Point Therapist",
-        "Hot Stone Massage Therapist",
-        "Aromatherapy Massage Therapist",
-        "Thai Massage Therapist",
-        "Myofascial Release Therapist",
-        "Lymphatic Drainage Therapist",
-      ],
-    },
-    {
-      category: "Eyelash technician",
-      subcategories: [
-        "Classic Lash Technician",
-        "Volume Lash Technician",
-        "Hybrid Lash Technician",
-        "Lash Lift and Tint Specialist",
-        "Mega Volume Lash Technician",
-        "Lash Removal Specialist",
-        "Lash Health Specialist",
-      ],
-    },
-    {
-      category: "Loctician",
-      subcategories: [
-        "Starter Loc Specialist",
-        "Maintenance Loctician",
-        "Interlocking Specialist",
-        "Loc Extensions Specialist",
-        "Micro Loc Specialist",
-      ],
-    },
-  ];
+  const [categoriesData, setcategoriesData] = useState([]);
+  const [filtercat, setfiltercat] = useState([]);
+  console.log(locationList);
   const toprender = ({ item }) => (
     <TouchableOpacity
       key={item?.id}
@@ -270,14 +152,25 @@ const Prohome = ({ navigation }) => {
     </TouchableOpacity>
   );
   useEffect(() => {
-    GetHomeData(token);
+    const unsubscribe = navigation.addListener("focus", () => {
+      GetHomeData(token);
+    });
+    return unsubscribe;
   }, []);
-
+  const getcat = () => {
+    GetCategoriesApi({})
+      .then((res) => {
+        const datres = res?.data;
+        setcategoriesData(datres?.categories);
+      })
+      .catch((error) => {
+        seterr(error?.message);
+      });
+  };
   const GetHomeData = async (token) => {
     setloding(true);
     await ProfessionalHomeApi({ token })
       .then((res) => {
-        console.log("////", JSON.stringify(res.data));
         setsalon(res.data?.salon);
         setprivates(res.data?.privatesuite);
         LatLongDataAPI(token);
@@ -291,6 +184,7 @@ const Prohome = ({ navigation }) => {
   useEffect(() => {
     const fetchData = async () => {
       let fcmToken = await messaging().getToken();
+      console.log("/", fcmToken);
       await updateToken(token, fcmToken);
     };
     fetchData();
@@ -311,6 +205,7 @@ const Prohome = ({ navigation }) => {
   const LatLongDataAPI = async (token) => {
     const [latString, longString] =
       userData?.userInformation?.locCoordinates.split(",");
+
     const lat = parseFloat(latString);
     const long = parseFloat(longString);
 
@@ -320,7 +215,7 @@ const Prohome = ({ navigation }) => {
     };
     await GetUserLatLongHomeAPI({ token, data })
       .then((res) => {
-        console.log("reslatlong", res);
+        console.log("reslatl0*******ong", res);
         const combinedData = [
           ...res?.data?.salons,
           ...res?.data?.privateSuites,
@@ -339,6 +234,81 @@ const Prohome = ({ navigation }) => {
       .catch((error) => {
         console.log("_____error in Token API______", error);
       });
+  };
+  const entercat = (ido) => {
+    setfiltercat((prevFilterCat) => {
+      if (prevFilterCat.includes(ido)) {
+        return prevFilterCat.filter((item) => item !== ido);
+      } else {
+        return [...prevFilterCat, ido];
+      }
+    });
+  };
+  const FiterDatawithApi = (token) => {
+    refRBSheet.current.close();
+    if (filtercat.length == 0) {
+      Toast.show("Please select atleat one expertise");
+      return;
+    } else if (Object.keys(loc).length == 0) {
+      Toast.show("Please select Location");
+      return;
+    } else {
+      const idofrole =
+        userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+      const results = filtercat
+        ?.map((item) => String(item).replace(",", ""))
+        .join(",");
+      const currentlat = `${loc?.lat},${loc?.lng}`;
+      const data = {
+        roleId: idofrole,
+        categoryIds: results,
+        location: currentlat,
+      };
+      setloding(true);
+      FilterApi({ data, token })
+        .then((res) => {
+          setloding(false);
+          // console.log("___2222______", JSON.stringify(res));
+          const results = res?.data?.role_1;
+          if (btn == "Salons") {
+            setsalon(results);
+          } else {
+            setprivates(results);
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("_____home date error______", error);
+        });
+    }
+  };
+  const searchApi = (token) => {
+    if (val == "") {
+      Toast.show("Please enter value in textbox");
+      return;
+    } else {
+      const idofrole =
+        userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+
+      const data = {
+        roleId: idofrole,
+        keyword: val,
+      };
+      setloding(true);
+      SearchAPi({ data, token })
+        .then((res) => {
+          setloding(false);
+          console.log("___2222______", JSON.stringify(res));
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log(error);
+          setloding(false);
+          if (error?.status == 404) {
+            Toast.show(error?.data?.message);
+          }
+        });
+    }
   };
   return (
     <View style={styles.root}>
@@ -402,19 +372,24 @@ const Prohome = ({ navigation }) => {
         ]}
       >
         <View style={styles.inputContainer}>
-          <Icon
-            name="search"
-            size={20}
-            color={"grey"}
-            style={styles.iconStyle}
-          />
           <TextInput
             style={styles.input}
-            onChangeText={() => console.log("first")}
-            value={password}
+            onChangeText={(txt) => setval(txt)}
+            value={val}
             placeholder={`Search ${btn}`}
             placeholderTextColor="#888"
           />
+          <TouchableOpacity
+            style={{ padding: 4 }}
+            onPress={() => searchApi(token)}
+          >
+            <Icon
+              name="search"
+              size={20}
+              color={"grey"}
+              style={styles.iconStyle}
+            />
+          </TouchableOpacity>
         </View>
         <TouchableOpacity onPress={() => refRBSheet.current.open()}>
           <Image
@@ -494,7 +469,18 @@ const Prohome = ({ navigation }) => {
         ]}
       >
         <Text style={styles.top}>Near Me</Text>
-        <Text style={styles.see} onPress={() => navigation.navigate("seepro")}>
+        <Text
+          style={styles.see}
+          onPress={() =>
+            btn == "Salons"
+              ? salon?.nearme.length > 0
+                ? navigation.navigate("seepro", { data: salon?.nearme })
+                : null
+              : privates?.nearme.length > 0
+              ? navigation.navigate("seepro", { data: privates?.nearme })
+              : null
+          }
+        >
           See All
         </Text>
       </View>
@@ -527,12 +513,15 @@ const Prohome = ({ navigation }) => {
           </View>
         )}
       </View>
+
       <RBSheet
         ref={refRBSheet}
         useNativeDriver={false}
         closeOnDragDown={true}
         closeOnPressMask={true}
-        height={hp(57)}
+        animationDuration={250}
+        height={hp(54)}
+        keyboardBehavior="extend"
         customStyles={{
           container: {
             backgroundColor: "#FAF8F7",
@@ -556,15 +545,53 @@ const Prohome = ({ navigation }) => {
         <View style={styles.mainbottom}>
           <Text style={styles.sheettitle}>Filters</Text>
           <Text style={styles.labelnet}>Location</Text>
-          <View
-            style={[styles.inputContainer, { width: wp(90), marginTop: hp(1) }]}
-          >
-            <TextInput
-              style={styles.input}
-              onChangeText={(txt) => setloc(txt)}
-              value={loc}
-              placeholder="Enter Location Here"
-              placeholderTextColor="#B6B6C2"
+          <View style={styles.inputContainerd}>
+            <Icon
+              name="search"
+              size={20}
+              color={"grey"}
+              style={styles.iconStyle}
+            />
+            <GooglePlacesAutocomplete
+              placeholder="Search Location"
+              minLength={2}
+              listViewDisplayed="auto"
+              returnKeyType={"default"}
+              fetchDetails={true}
+              keyboardShouldPersistTaps={"handled"}
+              enablePoweredByContainer={false}
+              styles={{
+                textInputContainer: {
+                  backgroundColor: "transparent",
+                },
+                textInput: {
+                  marginLeft: 0,
+                  marginRight: 0,
+                  marginTop: 0,
+                  marginBottom: 0,
+                  color: "#5d5d5d",
+                  fontSize: 14,
+                  paddingLeft: wp(1),
+                },
+                predefinedPlacesDescription: {
+                  color: "#1faadb",
+                },
+                listView: {
+                  position: "absolute",
+                  top: 50, // adjust this value to move the list down if necessary
+                  width: "90%", // or wp(90) if using widthPercentage
+                  borderRadius: 10,
+                  backgroundColor: "white",
+                  elevation: 5,
+                },
+              }}
+              query={{
+                key: "AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4",
+                language: "en",
+              }}
+              onPress={(data, details = null) => {
+                setloc(details?.geometry?.location);
+              }}
             />
           </View>
           <Text style={[styles.labelnet, { marginTop: hp(2) }]}>Expertise</Text>
@@ -579,21 +606,23 @@ const Prohome = ({ navigation }) => {
               },
             ]}
           >
-            {categoriesData.map((txt) => (
-              <View
+            {categoriesData?.map((txt) => (
+              <TouchableOpacity
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
                   width: wp(40),
                 }}
+                onPress={() => entercat(txt?.id)}
               >
                 <CheckBox
-                  disabled={false}
-                  value={true}
+                  disabled={true}
+                  value={filtercat?.includes(txt?.id) ? true : false}
                   onValueChange={() => console.log("first")}
                   style={{ transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }] }}
                   onCheckColor="#000000"
                   onFillColor="#000000"
+                  boxType="square"
                   tintColors={{ true: Colors.main, false: Colors.black }}
                 />
                 <Text
@@ -603,13 +632,13 @@ const Prohome = ({ navigation }) => {
                     color: "black",
                   }}
                 >
-                  {txt.category}
+                  {txt?.name}
                 </Text>
-              </View>
+              </TouchableOpacity>
             ))}
           </View>
 
-          <Button text="Search" top="4" />
+          <Button text="Search" top="3" mov={() => FiterDatawithApi(token)} />
         </View>
       </RBSheet>
       <Loader status={loding} />
@@ -625,6 +654,18 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: wp(5),
     paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
+  },
+  inputContainerd: {
+    backgroundColor: "white",
+    flexDirection: "row",
+    alignItems: "center",
+    width: wp("90%"),
+    borderWidth: 1,
+    borderColor: "#ccc",
+    paddingHorizontal: wp(2),
+    borderRadius: wp(3),
+    height: hp(6),
+    zIndex: 1,
   },
   header: {
     flexDirection: "row",
@@ -828,6 +869,7 @@ const styles = StyleSheet.create({
     borderRadius: wp(10),
     alignItems: "center",
     justifyContent: "center",
+    height: hp(3),
   },
   button: {
     flexDirection: "row",

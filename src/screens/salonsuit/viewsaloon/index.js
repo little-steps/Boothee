@@ -23,9 +23,12 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Loader from "../../../component/loader";
+import ImageView from "react-native-image-viewing";
 const ViewSaloon = ({ navigation }) => {
   const userData = useSelector((state) => state?.user?.userdata);
   const [urlArray, setUrlArray] = useState([]);
+  const [visible, setIsVisible] = useState(false);
+  const [visimg, setvisimg] = useState([]);
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
   const [loding, setloding] = useState(false);
@@ -61,11 +64,21 @@ const ViewSaloon = ({ navigation }) => {
     setsub(matchedCategories);
   }, []);
   useEffect(() => {
+    // const portfoiliimgs = userData?.userInformation?.portfolio;
+    // const urls = portfoiliimgs.split(",");
+    // setUrlArray(urls);
+
     const portfoiliimgs = userData?.userInformation?.portfolio;
     const urls = portfoiliimgs.split(",");
     setUrlArray(urls);
+
+    const images = portfoiliimgs.split(",").map((url) => ({
+      uri: url.trim(),
+    }));
+
+    setvisimg(images);
   }, []);
-  console.log(userData);
+  // console.log(userData);
   const [expandedCategory, setExpandedCategory] = useState(null); // To track expanded category
 
   const toggleExpand = (category) => {
@@ -78,7 +91,7 @@ const ViewSaloon = ({ navigation }) => {
 
   const [expandedPosCategory, setExpandedPosCategory] = useState(null);
   const togglePosExpand = (category) => {
-    console.log(category);
+    // console.log(category);
     if (expandedPosCategory === category) {
       setExpandedPosCategory(null);
     } else {
@@ -580,15 +593,15 @@ const ViewSaloon = ({ navigation }) => {
 
         <View style={styles.header}>
           <Text style={styles.top}>Salon Picture</Text>
-          <Text
+          {/* <Text
             style={styles.see}
             onPress={() => navigation.navigate("seeallpic")}
           >
             See All
-          </Text>
+          </Text> */}
         </View>
 
-        <View
+        {/* <View
           style={[
             styles.header,
             {
@@ -611,7 +624,38 @@ const ViewSaloon = ({ navigation }) => {
                 );
               })
             : null}
-        </View>
+        </View> */}
+        {urlArray.length > 0 ? (
+          <>
+            <TouchableOpacity
+              style={[
+                styles.header,
+                { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
+              ]}
+              onPress={() => setIsVisible(true)}
+            >
+              {urlArray.length > 0
+                ? urlArray.map((obj, index) => {
+                    return (
+                      <Image
+                        key={index}
+                        source={{ uri: obj }}
+                        style={styles.tt}
+                        resizeMode="contain"
+                      />
+                    );
+                  })
+                : null}
+            </TouchableOpacity>
+            {}
+            <ImageView
+              images={visimg}
+              imageIndex={0}
+              visible={visible}
+              onRequestClose={() => setIsVisible(false)}
+            />
+          </>
+        ) : null}
       </ScrollView>
       <Loader status={loding} />
     </View>

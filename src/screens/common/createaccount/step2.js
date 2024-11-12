@@ -206,6 +206,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: wp("2%"),
     marginTop: hp("2%"),
+    // height: hp(6),
   },
   button: {
     flexDirection: "row",

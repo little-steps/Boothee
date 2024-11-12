@@ -281,12 +281,13 @@ const NotificationApi = async (payload) => {
       },
     });
     const { data, status } = response;
+    console.log("0---00000", response);
     return {
       data,
       status,
     };
   } catch (err) {
-    throw err;
+    throw err?.response;
   }
 };
 
@@ -328,8 +329,8 @@ const ProfinderDislikeApi = async (payload) => {
 };
 
 const SubmitDocumentApi = async (payload) => {
-  console.log(payload.data);
-  const request = `auth/update-user-images`;
+  // console.log(payload.data);
+  const request = `/auth/update-user-images`;
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -493,16 +494,14 @@ const ReportUserApi = async (payload) => {
   }
 };
 
-const UpdateUserDataSignup = async (payload) => {
+const UpdateUserData = async (payload) => {
   const request = `/users/update-user`;
-  console.log(payload.token);
   try {
-    const response = await API.get(request, {
+    const response = await API.post(request, payload.data, {
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${payload.token}`,
       },
-      body: payload.data,
     });
     const { data, status } = response;
     return {
@@ -516,7 +515,7 @@ const UpdateUserDataSignup = async (payload) => {
 };
 
 const ChatImageAPI = async (payload) => {
-  const request = `chats/upload-chat-image`;
+  const request = `/chats/upload-chat-image`;
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -530,7 +529,8 @@ const ChatImageAPI = async (payload) => {
   }
 };
 const UpdateProfilePorfolioAPI = async (payload) => {
-  const request = `users/update-portfolio`;
+  const request = `/users/update-portfolio`;
+  console.log(payload);
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -539,14 +539,17 @@ const UpdateProfilePorfolioAPI = async (payload) => {
       },
     });
     const { data, status } = response;
-    return status === 200 || status === 201 ? data : null;
+    return {
+      data,
+      status,
+    };
   } catch (err) {
     throw err?.response?.data;
   }
 };
 
 const toggleNotification = async (payload) => {
-  const request = `users/toggle-notification`;
+  const request = `/users/toggle-notification`;
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -557,6 +560,44 @@ const toggleNotification = async (payload) => {
     return status === 200 || status === 201 ? data : null;
   } catch (err) {
     throw err?.response?.data;
+  }
+};
+
+const FilterApi = async (payload) => {
+  const request = `/users/filter?roleId=${payload?.data?.roleId}&categoryIds=${payload?.data?.categoryIds}&location=${payload?.data?.location}`;
+
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const SearchAPi = async (payload) => {
+  const request = `/home/search?roleId=${payload?.data?.roleId}&keyword=${payload?.data?.keyword}`;
+  try {
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response;
   }
 };
 
@@ -588,8 +629,10 @@ export {
   GetAllChatsApi,
   ReportUserApi,
   BlockUserApi,
-  UpdateUserDataSignup,
+  UpdateUserData,
   ChatImageAPI,
   UpdateProfilePorfolioAPI,
   toggleNotification,
+  SearchAPi,
+  FilterApi,
 };

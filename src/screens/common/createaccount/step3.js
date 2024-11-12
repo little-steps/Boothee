@@ -21,11 +21,13 @@ import Colors, { fonts } from "../../../constant";
 import moment from "moment";
 import { useSelector, useDispatch } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
+import axios from "axios";
+
 import {
   SignupOnboardfinancialApi,
   GetUserDetailsApi,
   SignonboardingsuitesApi,
-  UpdateUserDataSignup,
+  UpdateUserData,
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
@@ -35,6 +37,7 @@ const Step3 = ({ navigation, route }) => {
   const salaryboothdata = userData?.userInformation?.SalaryExps[0];
   const userInformationId = route.params?.id;
   const codeData = route.params?.routingData;
+
   const dispatch = useDispatch();
   const token = useSelector((state) => state?.user?.auth);
   const userType = useSelector((state) => state?.user?.cat);
@@ -46,7 +49,6 @@ const Step3 = ({ navigation, route }) => {
   const [endTime, setEndTimeState] = useState("");
   const [pLeaseFeee, setpLeaseFeee] = useState("");
   // -------------------------------for salon $ professional-------
-  console.log(codeData);
   const [err, seterr] = useState("");
   const [spBooth, setspBooth] = useState(salaryboothdata?.boothRent);
   const [spCom, setspCom] = useState(salaryboothdata?.commission);
@@ -116,6 +118,7 @@ const Step3 = ({ navigation, route }) => {
         setloding(false);
         dispatch(userAction.userauth(token));
         dispatch(userAction.userdata(res.data));
+        dispatch(userAction.updating(false));
       })
       .catch((error) => {
         setloding(false);
@@ -148,6 +151,7 @@ const Step3 = ({ navigation, route }) => {
     updatedValues[index] = text;
     setInputValues(updatedValues);
   };
+  // console.log("OPOP", inputValues);
 
   const validApi = () => {
     setloding(true);
@@ -170,7 +174,7 @@ const Step3 = ({ navigation, route }) => {
         })
         .catch((error) => {
           setloding(false);
-          console.log("error in onboard", error);
+          console.log("error sssin onboard", error);
           seterr(error.message);
         });
     } else {
@@ -225,9 +229,10 @@ const Step3 = ({ navigation, route }) => {
     }
   };
 
-  const updateValiApi = (token) => {
+  const updateValiApi = (tk) => {
+    const token = tk;
     setloding(true);
-    if (updates === true) {
+    if (updates === true && userType != "private") {
       if (
         !spBooth ||
         !spCom ||
@@ -251,41 +256,56 @@ const Step3 = ({ navigation, route }) => {
           workingDays: totaldays.join(","),
           startTime: startTime,
           endTime: endTime,
-          // privateSuiteUnits: null,
-          // cvUrl: null,
-          // portfolio: null,
+          privateSuiteUnits: null,
         });
-
-        UpdateUserDataSignup({ token, data })
+        UpdateUserData({ data, token })
           .then((res) => {
-            console.log(":---0000000000----::", res);
+            console.log(":---0000000000----::", res.data);
+            setloding(false);
             getuser(token);
             dispatch(userAction.updating(false));
           })
           .catch((error) => {
             setloding(false);
-            console.log("error  update api", error);
+            console.log("erjror  update api", error);
             seterr(error.message);
           });
       }
-    } else if (updates === false && userType === "private") {
-      const data = {
+    } else if (updates === true && userType == "private") {
+      const data_work = {
         ...codeData,
+        boothRent: null,
+        commission: null,
+        salary: null,
+        hourly: null,
+        leaseFee: null,
+        workingDays: null,
+        startTime: null,
+        endTime: null,
         unitRents: inputValues,
       };
+      const mergedUnits = [
+        data_work.unitRents.join(","),
+        data_work.unitSizes.join(","),
+      ];
+      data_work.mergedUnits = mergedUnits;
+      delete data_work.unitRents;
+      delete data_work.unitSizes;
 
-      SignonboardingsuitesApi({ data })
+      const data = JSON.stringify(data_work);
+
+      UpdateUserData({ data, token })
         .then((res) => {
-          console.log(":::", res);
+          console.log("::0000:", res);
           setloding(false);
-          if (res.status === 201) {
-            getuser(temptoken);
+          if (res.status === 200) {
+            getuser(token);
             Toast.show("User Created successfully");
           }
         })
         .catch((error) => {
           setloding(false);
-          console.log("error in onboard", error);
+          console.log("error in update", error);
           seterr(error.message);
         });
     } else {
@@ -315,17 +335,17 @@ const Step3 = ({ navigation, route }) => {
           endTime: endTime,
         };
 
-        SignupOnboardfinancialApi({ data })
+        UpdateUserData({ data, token })
           .then((res) => {
             setloding(false);
             if (res.status === 200) {
-              getuser(temptoken);
+              getuser(token);
               Toast.show("User Created successfully");
             }
           })
           .catch((error) => {
             setloding(false);
-            console.log("error in onboard", error);
+            console.log("ereeror in onboard", error);
             seterr(error.message);
           });
         // navigation.navigate(

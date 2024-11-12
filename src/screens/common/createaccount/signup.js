@@ -74,7 +74,7 @@ const Signup = ({ navigation }) => {
         .catch((error) => {
           console.log(error);
           setloding(false);
-          seterr(error.message);
+          seterr(error);
         });
     }
   };
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
     borderColor: "#ccc",
     borderRadius: wp(3),
     paddingHorizontal: wp(2),
-    // height:hp(6)
+    height: hp(6),
   },
   iconStyle: {
     marginRight: wp("3%"),

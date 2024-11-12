@@ -33,7 +33,7 @@ const Finder = ({ navigation }) => {
   const [cardmove, setcardmove] = useState(0);
   const [err, seterr] = useState("");
   const [cards, setcards] = useState([]);
-
+  console.log(cards);
   const swiperRef = useRef(null);
 
   const rightMove = (card) => {
@@ -81,17 +81,23 @@ const Finder = ({ navigation }) => {
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       GetProData(token);
-      console.log(token);
     });
     return unsubscribe;
   }, []);
 
   const GetProData = async (token) => {
+    setcards([]);
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        console.log("LOLO", JSON.stringify(res));
-        setcards(res.data?.professionals);
+        console.log("*&*&*&", res);
+        if (
+          res?.data?.message !=
+          "No professionals data found for the given salon or private suite."
+        ) {
+          console.log("first");
+          setcards(res.data?.professionals);
+        }
         setloding(false);
       })
       .catch((error) => {
@@ -109,7 +115,7 @@ const Finder = ({ navigation }) => {
       />
       <Text style={styles.header}>Pro Finder</Text>
       <Text style={styles.subHeader}>Swipe for Talent</Text>
-      {cards.length > 0 ? (
+      {cards?.length > 0 ? (
         <View style={styles.setview}>
           <Swiper
             ref={swiperRef}
@@ -231,7 +237,17 @@ const Finder = ({ navigation }) => {
             goBackToPreviousCardOnSwipeTop={true}
           />
         </View>
-      ) : null}
+      ) : (
+        <View
+          style={{
+            justifyContent: "center",
+            alignItems: "center",
+            flex: 1,
+          }}
+        >
+          <Text>Record Not found</Text>
+        </View>
+      )}
       <Loader status={loding} />
     </View>
   );

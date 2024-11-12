@@ -19,22 +19,27 @@ import ImagePicker from "react-native-image-crop-picker";
 import Icon2 from "react-native-vector-icons/Entypo";
 import DocumentPicker from "react-native-document-picker";
 import { useSelector } from "react-redux";
-import { SignupOnboardApi, SubmitDocumentApi } from "../../../apis";
+import {
+  SignupOnboardApi,
+  SubmitDocumentApi,
+  UpdateProfilePorfolioAPI,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 
 const Pro = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const updates = useSelector((state) => state?.user?.updates);
-
+  const token = useSelector((state) => state?.user?.auth);
   const userData = useSelector((state) => state?.user?.userdata);
   const cv = userData?.userInformation?.cvUrl;
   const codeData = route.params?.routingData;
   const [img, setimg] = useState([]);
+  const [updateimg, setupdateimg] = useState([]);
   const [pdf, setpdf] = useState(cv == undefined ? "" : cv);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
-  console.log(codeData.profile);
+  console.log(userData?.userInformation?.id);
 
   const selectImages = () => {
     ImagePicker.openPicker({
@@ -42,8 +47,13 @@ const Pro = ({ navigation, route }) => {
       width: 300,
       height: 400,
     }).then((images) => {
-      const imagePaths = images.map((image) => image.path);
-      setimg(imagePaths);
+      if (updates == true) {
+        const imagePaths = images.map((image) => image.path);
+        setupdateimg(imagePaths);
+      } else {
+        const imagePaths = images.map((image) => image.path);
+        setimg(imagePaths);
+      }
     });
   };
   useEffect(() => {
@@ -60,7 +70,11 @@ const Pro = ({ navigation, route }) => {
         type: [DocumentPicker.types.pdf],
       });
 
-      setpdf(res[0]?.uri); // or res[0].uri if you're picking multiple
+      if (updates == true) {
+        updatePdf(res[0]?.uri);
+      } else {
+        setpdf(res[0]?.uri);
+      }
     } catch (err) {
       if (DocumentPicker.isCancel(err)) {
         console.log("User cancelled the picker");
@@ -70,19 +84,26 @@ const Pro = ({ navigation, route }) => {
     }
   };
   const removeimg = (ob) => {
-    const filteredArray = img.filter((url) => url !== ob);
+    const filteredArray = img?.filter((url) => url !== ob);
     setimg(filteredArray);
+  };
+  const updateremoveimg = (ob) => {
+    const filteredArray = updateimg?.filter((url) => url !== ob);
+    setupdateimg(filteredArray);
   };
   const removepdf = (ob) => {
     setpdf("");
   };
-
   const validApi = () => {
-    if (updates) {
-      const routingData = {
-        ...codeData,
-      };
-      navigation.navigate("step3", { routingData });
+    if (updates == true) {
+      if (updateimg.length > 0) {
+        updateportfolio();
+      } else {
+        const routingData = {
+          ...codeData,
+        };
+        navigation.navigate("step3", { routingData });
+      }
     }
     setloding(true);
 
@@ -150,6 +171,60 @@ const Pro = ({ navigation, route }) => {
       });
   };
 
+  const updatePdf = async (ur) => {
+    setloding(true);
+    const cvis = {
+      uri: ur,
+      type: "application/pdf", // MIME type for PDF
+      name: "documenthh.pdf", // Name of the PDF file
+    };
+    const data = new FormData();
+    data.append("file", cvis);
+    data.append("type", "cvUrl");
+    data.append("action", "update");
+    console.log("first", JSON.stringify(data));
+    await UpdateProfilePorfolioAPI({ token, data })
+      .then((res) => {
+        setloding(false);
+        console.log("Uploding updateted pdf", res);
+        Toast.show("CV Updated successfully");
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("error in onboard", error);
+      });
+  };
+  const updateportfolio = async (ur) => {
+    const portfolioImages = updateimg?.map((img, index) => ({
+      uri: img,
+      type: "image/jpeg",
+      name: `image_${index}.jpg`,
+    }));
+
+    const data = new FormData();
+    data.append("userInformationId", userData?.userInformation?.id);
+    data.append("profile", null);
+    portfolioImages?.forEach((image) => {
+      data.append("portfolio", image);
+    });
+    data.append("cv", null);
+
+    await SubmitDocumentApi({ data })
+      .then((res) => {
+        setloding(false);
+        console.log("///////////---", res);
+        const routingData = {
+          ...codeData,
+        };
+        navigation.navigate("step3", { routingData });
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("=======update", error);
+        seterr(error);
+      });
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -178,7 +253,11 @@ const Pro = ({ navigation, route }) => {
       <Text style={styles.description}>
         You can upload your CV as a PDF file.{" "}
       </Text>
-      <Button text="Upload CV" bor="2" mov={() => selectPDF()} />
+      <Button
+        text={updates ? "Update CV" : "Upload CV"}
+        bor="2"
+        mov={() => selectPDF()}
+      />
       {pdf == "" ? null : (
         <View
           style={{
@@ -201,7 +280,11 @@ const Pro = ({ navigation, route }) => {
           >
             Pdf{"\n"}Uploaded
           </Text>
-          <TouchableOpacity style={styles.cross} onPress={() => removepdf()}>
+          <TouchableOpacity
+            style={styles.cross}
+            onPress={() => (updates ? null : removepdf())}
+            activeOpacity={1}
+          >
             <Icon2 name="cross" size={17} color="white" />
           </TouchableOpacity>
         </View>
@@ -224,7 +307,7 @@ const Pro = ({ navigation, route }) => {
           justifyContent: img.length == 0 ? "center" : "flex-start",
         }}
       >
-        {img.length == 0 ? (
+        {img.length == 0 && updateimg.length == 0 ? (
           <Text style={styles.emp}>
             Portfolio is Empty. {"\n"}
             <Text style={[styles.emp, { color: Colors.main }]}>
@@ -233,21 +316,39 @@ const Pro = ({ navigation, route }) => {
             your past work.
           </Text>
         ) : (
-          img.map((obj) => (
-            <View style={styles.mainimg}>
-              <Image
-                source={{ uri: obj }}
-                resizeMode="covers"
-                style={styles.smallimg}
-              />
-              <TouchableOpacity
-                style={styles.cross}
-                onPress={() => removeimg(obj)}
-              >
-                <Icon2 name="cross" size={17} color="white" />
-              </TouchableOpacity>
-            </View>
-          ))
+          <>
+            {img?.map((obj) => (
+              <View style={styles.mainimg}>
+                <Image
+                  source={{ uri: obj }}
+                  resizeMode="contain"
+                  style={styles.smallimg}
+                />
+                <TouchableOpacity
+                  style={styles.cross}
+                  onPress={() => removeimg(obj)}
+                >
+                  <Icon2 name="cross" size={17} color="white" />
+                </TouchableOpacity>
+              </View>
+            ))}
+            {updateimg?.length > 0 &&
+              updateimg?.map((obj) => (
+                <View style={styles.mainimg}>
+                  <Image
+                    source={{ uri: obj }}
+                    resizeMode="contain"
+                    style={styles.smallimg}
+                  />
+                  <TouchableOpacity
+                    style={styles.cross}
+                    onPress={() => updateremoveimg(obj)}
+                  >
+                    <Icon2 name="cross" size={17} color="white" />
+                  </TouchableOpacity>
+                </View>
+              ))}
+          </>
         )}
       </View>
 

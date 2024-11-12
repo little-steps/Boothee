@@ -57,7 +57,7 @@ const Signin = ({ navigation }) => {
         })
         .catch((error) => {
           setloding(false);
-          console.log("_____error in Login Api______", error);
+          // console.log("_____error in Login Api______", error);
           seterr(error?.message);
         });
     }
@@ -264,6 +264,7 @@ const styles = StyleSheet.create({
     borderColor: "#ccc",
     paddingHorizontal: wp(2),
     borderRadius: wp(3),
+    height: hp(6),
   },
   focusedContainer: {
     borderColor: "#AF9C80",

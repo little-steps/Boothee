@@ -31,6 +31,8 @@ const Chat = ({ navigation }) => {
   const token = useSelector((state) => state?.user?.auth);
   const [loding, setloding] = useState(false);
   const [allthreads, setallthreads] = useState([]);
+  const [request, setrequest] = useState([]);
+  const [btncheck, setbtncheck] = useState(1);
   const togglenoti = async (sta) => {
     const data = {
       userId: userdata?.userId,
@@ -39,30 +41,79 @@ const Chat = ({ navigation }) => {
     console.log(data);
     await toggleNotification({ data })
       .then((res) => {
-        // console.log("----", res);
         setmodalVisible(false);
         dispatch(userAction.enablenoti(sta));
+        getthreadsame(sta);
       })
       .catch((error) => {
         console.log("_____error in Token API______", error);
         setmodalVisible(false);
       });
   };
-
+  // console.log(":::9d99", enableCheck);
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       getthread();
     });
     return unsubscribe;
   }, []);
-
+  // console.log(enableCheck);
   const getthread = () => {
+    setallthreads([]);
+    setrequest([]);
     const id = userdata?.userId;
     setloding(true);
     GetAllThreadsApi({ id })
       .then((res) => {
-        setallthreads(res?.data?.data);
+        const dataall = res?.data?.data;
+        if (enableCheck == false) {
+          setallthreads(dataall);
+          setloding(false);
+        } else {
+          const requestMessages = [];
+          const threadMessages = [];
+          dataall?.forEach((message) => {
+            if (message?.ProFinderLike == true) {
+              threadMessages?.push(message);
+            } else {
+              requestMessages?.push(message);
+            }
+          });
+          setloding(false);
+          setallthreads(threadMessages);
+          setrequest(requestMessages);
+        }
+      })
+      .catch((error) => {
         setloding(false);
+        seterr(error?.message);
+      });
+  };
+  const getthreadsame = (fil) => {
+    setallthreads([]);
+    setrequest([]);
+    const id = userdata?.userId;
+    setloding(true);
+    GetAllThreadsApi({ id })
+      .then((res) => {
+        const dataall = res?.data?.data;
+        if (fil == false) {
+          setallthreads(dataall);
+          setloding(false);
+        } else {
+          const requestMessages = [];
+          const threadMessages = [];
+          dataall?.forEach((message) => {
+            if (message?.ProFinderLike == true) {
+              threadMessages?.push(message);
+            } else {
+              requestMessages?.push(message);
+            }
+          });
+          setloding(false);
+          setallthreads(threadMessages);
+          setrequest(requestMessages);
+        }
       })
       .catch((error) => {
         setloding(false);
@@ -143,7 +194,7 @@ const Chat = ({ navigation }) => {
       </View>
     );
   };
-  console.log(enableCheck);
+  // console.log(enableCheck);
   return (
     <View style={styles.container}>
       <StatusBar
@@ -166,17 +217,16 @@ const Chat = ({ navigation }) => {
           width: wp(85),
         }}
       >
-        <Text style={styles.txt}>Messages</Text>
-        <Text
-          style={styles.txt1}
-          onPress={() => navigation.navigate("request")}
-        >
-          Requests
-        </Text>
+        <TouchableOpacity onPress={() => setbtncheck(1)}>
+          <Text style={btncheck == 1 ? styles.txt : styles.txt1}>Messages</Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => setbtncheck(2)}>
+          <Text style={btncheck == 2 ? styles.txt : styles.txt1}>Requests</Text>
+        </TouchableOpacity>
       </View>
       <View style={styles.flatview}>
         <FlatList
-          data={allthreads}
+          data={btncheck == 1 ? allthreads : request}
           renderItem={renderItem}
           showsVerticalScrollIndicator={false}
         />
@@ -203,7 +253,7 @@ const Chat = ({ navigation }) => {
               onPress={() => togglenoti(false)}
             >
               <Text style={styles.txt3}>
-                Receive Messages from Matches Only
+                Receive Messages from Liked Profile
               </Text>
               {!enableCheck ? (
                 <Icon name="check" size={20} color={Colors.black} />

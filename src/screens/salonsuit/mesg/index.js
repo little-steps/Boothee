@@ -53,7 +53,7 @@ const Mesg = ({ navigation, route }) => {
   const [socket, setSocket] = useState(null);
   const [loding, setloding] = useState(false);
   const [err, seterr] = useState("");
-  console.log(receivedMsg);
+  // console.log(receivedMsg);
   const userType = useSelector((state) => state?.user?.cat);
   const [dateset, setdateset] = useState(false);
   const [dat, setdat] = useState("");
@@ -65,7 +65,7 @@ const Mesg = ({ navigation, route }) => {
   const [modalVisible, setmodalVisible] = useState(false);
   const [report, setreport] = useState(false);
   const [repmesg, setrepmesg] = useState("");
-  console.log(":LLL", JSON.stringify(receivedMsg));
+  // console.log(":LLL", JSON.stringify(receivedMsg));
 
   useEffect(() => {
     getchats();
@@ -91,16 +91,16 @@ const Mesg = ({ navigation, route }) => {
     setSocket(newSocket);
 
     newSocket.on("connect", () => {
-      console.log("Connected to server");
+      // console.log("Connected to server");
 
       const chatId = randomChatId;
       newSocket.emit("joinChat", { chatId });
 
-      console.log(`User ${newSocket.id} joined chat ${chatId}`);
+      // console.log(`User ${newSocket.id} joined chat ${chatId}`);
     });
 
     newSocket.on("receiveMessage", (obj) => {
-      console.log("Received message from server: ", obj);
+      // console.log("Received message from server: ", obj);
 
       setReceivedMsg((prevMessages) => {
         const updatedMessages = [obj, ...prevMessages];
@@ -198,7 +198,7 @@ const Mesg = ({ navigation, route }) => {
         .map((part) => part.trim())
         .filter((part) => part !== "");
       const parsedDate = moment(cleanedMessageParts[1], "DD-MMM - YYYYhh:mm A");
-      console.log("h", cleanedMessageParts);
+      // console.log("h", cleanedMessageParts);
 
       formattedDate = parsedDate.format("YYYY-MM-DD");
       formattedTime = parsedDate.format("hh:mm A");
@@ -345,7 +345,7 @@ const Mesg = ({ navigation, route }) => {
             <Image
               source={{ uri: item?.message }}
               resizeMode="cover"
-              style={{ width: wp(50), height: wp(60) }}
+              style={{ width: wp(50), height: wp(60), backgroundColor: "red" }}
             />
           </View>
         ) : null}
@@ -481,7 +481,7 @@ const Mesg = ({ navigation, route }) => {
     await ChatImageAPI({ data })
       .then((res) => {
         sendImageToClient(res?.imageUrl);
-        console.log("///////////", res);
+        // console.log("///////////", res);
         setloding(false);
       })
       .catch((error) => {

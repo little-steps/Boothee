@@ -46,7 +46,7 @@ const Setting = ({ navigation }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("_____error in Login Api______", error);
+        // console.log("_____error in Login Api______", error);
       });
   };
 

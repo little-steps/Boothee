@@ -21,13 +21,17 @@ import Colors, { images, fonts } from "../../../constant";
 import ImagePicker from "react-native-image-crop-picker";
 import { useSelector, useDispatch } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
-import { SignupOnboardApi, SubmitDocumentApi } from "../../../apis";
+import {
+  SignupOnboardApi,
+  SubmitDocumentApi,
+  UpdateProfilePorfolioAPI,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 const Privateprofile2 = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
   const userData = useSelector((state) => state?.user?.userdata);
-
+  const token = useSelector((state) => state?.user?.auth);
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
   const updates = useSelector((state) => state?.user?.updates);
@@ -35,6 +39,7 @@ const Privateprofile2 = ({ navigation, route }) => {
   const [img, setimg] = useState([]);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
+
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true, // Allow multiple image selection
@@ -70,8 +75,6 @@ const Privateprofile2 = ({ navigation, route }) => {
       } else {
         const data = {
           ...codeData,
-          portfolio: "http://example.com",
-          cvUrl: "",
         };
 
         SignupOnboardApi({ data })
@@ -112,7 +115,7 @@ const Privateprofile2 = ({ navigation, route }) => {
     portfolioImages.forEach((image) => {
       data.append("portfolio", image);
     });
-    console.log(JSON.stringify(img));
+    // console.log(JSON.stringify(img));
     await SubmitDocumentApi({ data })
       .then((res) => {
         setloding(false);
@@ -138,6 +141,44 @@ const Privateprofile2 = ({ navigation, route }) => {
       }
     }
   }, []);
+
+  const updateImage = async (token) => {
+    const checkimgurl = img.includes("https://boothee");
+    if (checkimgurl == true) {
+      const routingData = {
+        ...codeData,
+      };
+      navigation.navigate("aboutus", { routingData });
+    } else {
+      setloding(true);
+      const profile = {
+        uri: img,
+        type: "image/jpeg",
+        name: "image.jpg",
+      };
+      const data = new FormData();
+      data.append("type", "profile");
+      data.append("action", "update");
+      data.append("file", profile);
+      await UpdateProfilePorfolioAPI({ token, data })
+        .then((res) => {
+          setloding(false);
+          if (userType == "professional" && img === "") {
+            seterr("Please upload your profile picture");
+          } else {
+            const routingData = {
+              ...codeData,
+              profile: img,
+            };
+            navigation.navigate("aboutus", { routingData });
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          console.log("error in onboard", error);
+        });
+    }
+  };
   return (
     <View style={styles.container}>
       <StatusBar
@@ -200,12 +241,14 @@ const Privateprofile2 = ({ navigation, route }) => {
               <View style={styles.mainimg}>
                 <Image
                   source={{ uri: obj }}
-                  resizeMode="covers"
+                  resizeMode="contain"
                   style={styles.smallimg}
                 />
                 <TouchableOpacity
                   style={styles.cross}
-                  onPress={() => removeimg(obj)}
+                  onPress={() =>
+                    updates == true ? updateImage() : removeimg(obj)
+                  }
                 >
                   <Icon2 name="cross" size={17} color="white" />
                 </TouchableOpacity>

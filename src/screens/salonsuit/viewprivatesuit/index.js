@@ -21,16 +21,19 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import RNFS from "react-native-fs";
+import ImageView from "react-native-image-viewing";
 const Viewprivatesuit = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
-  console.log(":", userData);
+  // console.log(":", userData);
   const [urlArray, setUrlArray] = useState([]);
-
+  const [visimg, setvisimg] = useState([]);
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
   const [loding, setloding] = useState(false);
+  const [visible, setIsVisible] = useState(false);
 
   const profileData = {
     image: require("../../../assets/images/man.png"),
@@ -64,6 +67,11 @@ const Viewprivatesuit = ({ navigation }) => {
     const portfoiliimgs = userData?.userInformation?.portfolio;
     const urls = portfoiliimgs.split(",");
     setUrlArray(urls);
+    const images = portfoiliimgs.split(",").map((url) => ({
+      uri: url.trim(),
+    }));
+
+    setvisimg(images);
   }, []);
   const [expandedCategory, setExpandedCategory] = useState(null);
 
@@ -253,14 +261,16 @@ const Viewprivatesuit = ({ navigation }) => {
           </Text>
         </View>
 
-        <View style={[styles.header, { marginTop: hp(2) }]}>
+        <View
+          style={[styles.header, { marginTop: hp(2), marginBottom: hp(0) }]}
+        >
           <Text style={styles.top}>Private Suite Pictures</Text>
-          <Text
+          {/* <Text
             style={styles.see}
             onPress={() => navigation.navigate("seeallpic")}
           >
             See All
-          </Text>
+          </Text> */}
         </View>
 
         <View
@@ -268,24 +278,47 @@ const Viewprivatesuit = ({ navigation }) => {
             styles.header,
             {
               marginTop: hp(0),
-              marginBottom: hp(5),
               justifyContent: "flex-start",
               flexWrap: "wrap",
             },
           ]}
         >
-          {urlArray.length > 0
-            ? urlArray.map((obj, index) => {
-                return (
-                  <Image
-                    key={index}
-                    source={{ uri: obj }}
-                    style={styles.tt}
-                    resizeMode="cover"
-                  />
-                );
-              })
-            : null}
+          {urlArray.length > 0 ? (
+            <>
+              <TouchableOpacity
+                style={[
+                  styles.header,
+                  {
+                    marginTop: hp(0),
+                    justifyContent: "flex-start",
+                    marginBottom: hp(3),
+                    flexWrap: "wrap",
+                  },
+                ]}
+                onPress={() => setIsVisible(true)}
+              >
+                {urlArray.length > 0
+                  ? urlArray.map((obj, index) => {
+                      return (
+                        <Image
+                          key={index}
+                          source={{ uri: obj }}
+                          style={styles.tt}
+                          resizeMode="contain"
+                        />
+                      );
+                    })
+                  : null}
+              </TouchableOpacity>
+              {}
+              <ImageView
+                images={visimg}
+                imageIndex={0}
+                visible={visible}
+                onRequestClose={() => setIsVisible(false)}
+              />
+            </>
+          ) : null}
         </View>
       </ScrollView>
     </View>
@@ -295,7 +328,7 @@ export default Viewprivatesuit;
 const styles = StyleSheet.create({
   tt: {
     width: wp(28),
-    height: hp(20),
+    height: hp(16),
     marginRight: wp(2),
   },
   box: {

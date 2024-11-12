@@ -18,12 +18,15 @@ import Button from "../../../component/button";
 import { useSelector } from "react-redux";
 import { GetUserProfileDetailsApi } from "../../../apis";
 import Loader from "../../../component/loader";
-
+import ImageView from "react-native-image-viewing";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 const Salonprofile = ({ navigation, route }) => {
+  const [urlArray, setUrlArray] = useState([]);
+  const [visible, setIsVisible] = useState(false);
+  const [visimg, setvisimg] = useState([]);
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
   const userID = route.params?.userId;
@@ -59,6 +62,15 @@ const Salonprofile = ({ navigation, route }) => {
         getpos(res?.user?.UserInformation?.positionsOpen);
         getlocationresult(res?.user?.UserInformation?.locCoordinates);
         setweekdays(res?.additionalData[0].workingDays);
+        const portfoiliimgs = res?.user?.UserInformation?.portfolio;
+        const urls = portfoiliimgs.split(",");
+        setUrlArray(urls);
+
+        const images = portfoiliimgs.split(",").map((url) => ({
+          uri: url.trim(),
+        }));
+
+        setvisimg(images);
       })
       .catch((error) => {
         setloding(false);
@@ -651,9 +663,41 @@ const Salonprofile = ({ navigation, route }) => {
         <View
           style={[styles.header, { marginTop: hp(0), marginBottom: hp(5) }]}
         >
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
-          <Image source={images.tt} style={styles.tt} resizeMode="contain" />
+          {urlArray.length > 0 ? (
+            <>
+              <TouchableOpacity
+                style={[
+                  styles.header,
+                  {
+                    marginTop: hp(0),
+                    marginBottom: hp(5),
+                    flexWrap: "wrap",
+                  },
+                ]}
+                onPress={() => setIsVisible(true)}
+              >
+                {urlArray.length > 0
+                  ? urlArray.map((obj, index) => {
+                      return (
+                        <Image
+                          key={index}
+                          source={{ uri: obj }}
+                          style={styles.tt}
+                          resizeMode="contain"
+                        />
+                      );
+                    })
+                  : null}
+              </TouchableOpacity>
+              {}
+              <ImageView
+                images={visimg}
+                imageIndex={0}
+                visible={visible}
+                onRequestClose={() => setIsVisible(false)}
+              />
+            </>
+          ) : null}
         </View>
       </ScrollView>
       <Loader status={loding} />

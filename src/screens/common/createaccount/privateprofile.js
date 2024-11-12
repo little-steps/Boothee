@@ -20,6 +20,8 @@ import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
 
 const Privateprofile = ({ navigation, route }) => {
+  const codeData = route.params?.routingData;
+  const updates = useSelector((state) => state?.user?.updates);
   const userType = useSelector((state) => state?.user?.cat);
   const userData = useSelector((state) => state?.user?.userdata);
   const userInformationId = route.params?.id;
@@ -48,13 +50,22 @@ const Privateprofile = ({ navigation, route }) => {
       setInputValues(unitSizes);
     }
   }, []);
+  console.log("00000009%%%9**099999", codeData);
 
   const validApi = () => {
-    const routingData = {
-      unitSizes: inputValues,
-      userInformationId,
-    };
-    navigation.navigate("step3", { routingData });
+    if (updates == true) {
+      const routingData = {
+        ...codeData,
+        unitSizes: inputValues,
+      };
+      navigation.navigate("step3", { routingData });
+    } else {
+      const routingData = {
+        unitSizes: inputValues,
+        userInformationId,
+      };
+      navigation.navigate("step3", { routingData });
+    }
   };
 
   console.log(inputValues);

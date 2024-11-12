@@ -44,6 +44,8 @@ const Completeprofile2 = ({ navigation, route }) => {
         ...codeData,
         ...cudata,
       };
+
+      // console.log("[[[[[[[", routingData);
       setloding(false);
       navigation.navigate("step1", { routingData });
     });
@@ -55,21 +57,19 @@ const Completeprofile2 = ({ navigation, route }) => {
       const response = await Geocoder.from(latitude, longitude);
       if (response.results.length > 0) {
         const addressComponents = response?.results[0]?.address_components;
-
+        console.log("LLL", addressComponents);
         let city = "";
         let country = "";
 
-        await addressComponents.forEach((component) => {
+        for (const component of addressComponents) {
           if (component.types.includes("locality")) {
             city = component.long_name; // This gives the city name
           }
           if (component.types.includes("country")) {
             country = component.long_name; // This gives the country name
           }
-        });
-        console.log(city, country);
-
-        // return { city, country };
+        }
+        return { city, country };
       }
     } catch (error) {
       console.error(error);

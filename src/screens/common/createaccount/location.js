@@ -85,7 +85,7 @@ const Location = ({ navigation }) => {
             language: "en",
           }}
           onPress={(data, details = null) => {
-            console.log(details);
+            // console.log(details);
             setaddress(data.description);
             setloc(details?.geometry?.location);
             setcity(details?.name);

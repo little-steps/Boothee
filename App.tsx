@@ -4,8 +4,17 @@ import Root from "./src/navigation";
 import { PersistGate } from "redux-persist/integration/react";
 import { Provider } from "react-redux";
 import { store, persistor } from "./src/component/redux/store";
+import PushNotification from "react-native-push-notification";
+import messaging from "@react-native-firebase/messaging";
 const Wrapper = Platform.OS === "ios" ? SafeAreaView : View;
-import { check, request, PERMISSIONS, RESULTS } from "react-native-permissions";
+import PushNotificationIOS from "@react-native-community/push-notification-ios";
+
+import {
+  request,
+  requestNotifications,
+  PERMISSIONS,
+  RESULTS,
+} from "react-native-permissions";
 
 const App = () => {
   const requestLocationPermission = async () => {
@@ -32,7 +41,46 @@ const App = () => {
   };
   useEffect(() => {
     requestLocationPermission();
+    requestNotifications(["alert", "sound"]).then(({ status, settings }) => {});
   }, []);
+
+  useEffect(() => {
+    getNotifications();
+    Platform.OS == "android" && _createChannel();
+    const unsubscribe = messaging().onMessage((remoteMessage) => {
+      Platform.OS === "ios" &&
+        PushNotificationIOS.addNotificationRequest({
+          id: new Date().toString(),
+          title: remoteMessage.notification?.title,
+          body: remoteMessage.notification?.body,
+          category: "userAction",
+          userInfo: remoteMessage.data,
+        });
+    });
+    return unsubscribe;
+  }, []);
+  const getNotifications = async () => {
+    await messaging().onNotificationOpenedApp((remoteMessage) => {});
+    await messaging()
+      .getInitialNotification()
+      .then((remoteMessage) => {
+        console.log("00000000000000000000000000>>>>>>>>>>>", remoteMessage);
+      });
+  };
+
+  const _createChannel = () => {
+    PushNotification.createChannel(
+      {
+        channelId: "fcm_fallback_notification_channel",
+        channelName: "fcm_fallback_notification_channel",
+        channelDescription: "A channel to categorise your notifications",
+        soundName: "default",
+        importance: 4,
+        vibrate: true,
+      },
+      () => {}
+    );
+  };
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
