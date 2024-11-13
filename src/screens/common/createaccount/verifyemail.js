@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   cell: {
     width: wp(15),
     height: 60,
-    lineHeight: 38,
+    lineHeight: Platform.OS == "ios" ? 55 : 30,
     fontSize: 20,
     fontFamily: fonts.semibold,
     color: Colors.black,
@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
     marginRight: wp(2),
     textAlignVertical: "center",
     marginTop: hp(6),
+    alignItems: "center",
   },
   focusCell: {
     borderWidth: 2,

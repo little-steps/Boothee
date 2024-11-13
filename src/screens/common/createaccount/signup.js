@@ -236,6 +236,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: wp("5%"),
     paddingTop: hp(10),
+    justifyContent: "center",
   },
 
   titleText: {

@@ -37,7 +37,6 @@ const Step3 = ({ navigation, route }) => {
   const salaryboothdata = userData?.userInformation?.SalaryExps[0];
   const userInformationId = route.params?.id;
   const codeData = route.params?.routingData;
-
   const dispatch = useDispatch();
   const token = useSelector((state) => state?.user?.auth);
   const userType = useSelector((state) => state?.user?.cat);
@@ -114,7 +113,6 @@ const Step3 = ({ navigation, route }) => {
   const getuser = async (token) => {
     GetUserDetailsApi({ token })
       .then((res) => {
-        console.log(":::", res);
         setloding(false);
         dispatch(userAction.userauth(token));
         dispatch(userAction.userdata(res.data));
@@ -288,12 +286,28 @@ const Step3 = ({ navigation, route }) => {
         data_work.unitRents.join(","),
         data_work.unitSizes.join(","),
       ];
-      data_work.mergedUnits = mergedUnits;
       delete data_work.unitRents;
       delete data_work.unitSizes;
-
+      const predata = userData?.privateSuiteUnits;
+      const nowdta = mergedUnits;
+      const result = predata.map((unit, index) => {
+        if (typeof nowdta[index] === "string") {
+          const [unitSize, unitRent] = nowdta[index].split(",").map(Number);
+          return {
+            id: unit.id,
+            unitSize,
+            unitRent,
+          };
+        } else {
+          return {
+            id: unit.id,
+            unitSize: unit.unitSize,
+            unitRent: unit.unitRent,
+          };
+        }
+      });
+      data_work.privateSuiteUnits = result;
       const data = JSON.stringify(data_work);
-
       UpdateUserData({ data, token })
         .then((res) => {
           console.log("::0000:", res);

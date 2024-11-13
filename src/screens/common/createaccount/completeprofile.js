@@ -299,8 +299,8 @@ const Completeprofile = ({ navigation, route }) => {
             height: hp(6),
             width: wp(90),
             elevation: 2,
-            borderWidth: 1,
-            borderColor: Colors.inputback,
+            // borderWidth: 1,
+            // borderColor: Colors.inputback,
             borderRadius: wp(2),
             marginTop: hp(2),
           }}

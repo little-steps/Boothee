@@ -241,7 +241,7 @@ const Privateprofile2 = ({ navigation, route }) => {
               <View style={styles.mainimg}>
                 <Image
                   source={{ uri: obj }}
-                  resizeMode="contain"
+                  resizeMode="cover"
                   style={styles.smallimg}
                 />
                 <TouchableOpacity
@@ -262,7 +262,7 @@ const Privateprofile2 = ({ navigation, route }) => {
           fontFamilyL: fonts.regular,
           color: "red",
           textAlign: "center",
-          marginTop: hp(1),
+          marginTop: Platform.OS == "ios" ? hp(0.5) : hp(1),
         }}
       >
         {err}
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   imgview: {
-    height: hp(40),
+    height: Platform.OS == "ios" ? hp(36) : hp(40),
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",
@@ -344,7 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
 
-    marginTop: hp("2"),
+    marginTop: Platform.OS == "ios" ? hp(1) : hp("2"),
   },
   buttonText: {
     color: Colors.white,

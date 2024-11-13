@@ -264,9 +264,17 @@ const Completeprofile2 = ({ navigation, route }) => {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity style={styles.button} onPress={getLocation}>
-          <Text style={styles.buttonText}>Pick this Location</Text>
-        </TouchableOpacity>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: "flex-end",
+            marginBottom: hp(20),
+          }}
+        >
+          <TouchableOpacity style={styles.button} onPress={getLocation}>
+            <Text style={styles.buttonText}>Pick this Location</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <Loader status={loding} />
@@ -327,7 +335,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
-    marginTop: hp("63"),
   },
   buttonText: {
     color: Colors.white,

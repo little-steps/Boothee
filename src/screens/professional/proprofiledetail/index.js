@@ -23,8 +23,12 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Loader from "../../../component/loader";
+import ImageView from "react-native-image-viewing";
+
 const Proprofiledetail = ({ navigation }) => {
   const [urlArray, setUrlArray] = useState([]);
+  const [visible, setIsVisible] = useState(false);
+  const [visimg, setvisimg] = useState([]);
   const userData = useSelector((state) => state?.user?.userdata);
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
@@ -199,6 +203,10 @@ const Proprofiledetail = ({ navigation }) => {
     const portfoiliimgs = userData?.userInformation?.portfolio;
     const urls = portfoiliimgs.split(",");
     setUrlArray(urls);
+    const images = portfoiliimgs.split(",").map((url) => ({
+      uri: url.trim(),
+    }));
+    setvisimg(images);
   }, []);
   console.log(userData);
 
@@ -622,18 +630,37 @@ const Proprofiledetail = ({ navigation }) => {
             { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
           ]}
         >
-          {urlArray.length > 0
-            ? urlArray.map((obj, index) => {
-                return (
-                  <Image
-                    key={index}
-                    source={{ uri: obj }}
-                    style={styles.tt}
-                    resizeMode="contain"
-                  />
-                );
-              })
-            : null}
+          {urlArray.length > 0 ? (
+            <>
+              <TouchableOpacity
+                style={[
+                  styles.header,
+                  { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
+                ]}
+                onPress={() => setIsVisible(true)}
+              >
+                {urlArray.length > 0
+                  ? urlArray.map((obj, index) => {
+                      return (
+                        <Image
+                          key={index}
+                          source={{ uri: obj }}
+                          style={styles.tt}
+                          resizeMode="contain"
+                        />
+                      );
+                    })
+                  : null}
+              </TouchableOpacity>
+              {}
+              <ImageView
+                images={visimg}
+                imageIndex={0}
+                visible={visible}
+                onRequestClose={() => setIsVisible(false)}
+              />
+            </>
+          ) : null}
         </View>
       </ScrollView>
       <Loader status={loding} />
@@ -645,6 +672,7 @@ const styles = StyleSheet.create({
   tt: {
     width: wp(28),
     height: hp(15),
+    marginRight: wp(2),
   },
   label: {
     fontSize: 16,
