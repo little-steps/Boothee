@@ -108,9 +108,13 @@ const Pro = ({ navigation, route }) => {
     setloding(true);
 
     if (pdf == "") {
-      seterr("Please upload your cv");
+      Toast.show("Please upload your cv");
+      setloding(false);
+      return;
     } else if (img.length == 0) {
-      seterr("Please upload your portfolio");
+      Toast.show("Please upload your portfolio");
+      setloding(false);
+      return;
     } else {
       const data = {
         ...codeData,

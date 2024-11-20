@@ -64,17 +64,17 @@ const Signup = ({ navigation }) => {
           setloding(false);
 
           console.log("res ofsignupapi", res);
+          const cd = res?.data?.verificationCode;
           if (res.status === 201) {
             dispatch(userAction.tempauth(res.data.token));
             const id = res.data.userId;
             Toast.show("User Created successfully");
-            navigation.navigate("verifyemail", { mail, id });
+            navigation.navigate("verifyemail", { mail, id, cd });
           }
         })
         .catch((error) => {
           console.log(error);
           setloding(false);
-          seterr(error);
         });
     }
   };
@@ -129,12 +129,12 @@ const Signup = ({ navigation }) => {
             onChangeText={setpass}
             value={pass}
             placeholder="Password"
-            secureTextEntry={showpass}
+            secureTextEntry={!showpass}
             placeholderTextColor="#888"
           />
           <TouchableOpacity onPress={() => setshowpass(!showpass)}>
             <Icon
-              name={showpass ? "visibility-off" : "visibility"}
+              name={!showpass ? "visibility-off" : "visibility"}
               size={20}
               color="gray"
             />
@@ -148,12 +148,12 @@ const Signup = ({ navigation }) => {
             onChangeText={(txt) => setconfirmpass(txt)}
             value={confirmpass}
             placeholder="Confirm Password"
-            secureTextEntry={showcon}
+            secureTextEntry={!showcon}
             placeholderTextColor="#888"
           />
           <TouchableOpacity onPress={() => setshowcon(!showcon)}>
             <Icon
-              name={showcon ? "visibility-off" : "visibility"}
+              name={!showcon ? "visibility-off" : "visibility"}
               size={20}
               color="gray"
             />
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     paddingHorizontal: wp("5%"),
-    paddingTop: hp(10),
+    paddingTop: hp(5),
     justifyContent: "center",
   },
 

@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   StatusBar,
   Platform,
+  ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import PhoneNumberInput from "react-native-phone-number-input"; // Uncomment if needed
@@ -265,83 +266,86 @@ const Completeprofile = ({ navigation, route }) => {
         <Text style={styles.headerTitle}>Complete Profile</Text>
         <View style={{ width: 24 }} />
       </View>
-
-      <View style={styles.barview}>
-        <View
-          style={[
-            styles.subbar,
-            {
-              width:
-                userType == "professional"
-                  ? wp((1 / 7) * 70)
-                  : wp((1 / 8) * 70),
-            },
-          ]}
-        />
-      </View>
-      <Text style={styles.description}>Please provide your phone number.</Text>
-      <View style={styles.inputContainer}>
-        <PhoneNumberInput
-          ref={phoneInputRef}
-          value={phoneNumber}
-          onChangeText={(text) => {
-            setPhoneNumberState(text);
-          }}
-          onChangeFormattedText={() => {
-            const code = phoneInputRef.current?.getCallingCode();
-            setcode(`+${code}`);
-          }}
-          defaultCode={"ZA"}
-          layout="first"
-          withShadow
-          containerStyle={{
-            backgroundColor: Colors.white,
-            height: hp(6),
-            width: wp(90),
-            elevation: 2,
-            // borderWidth: 1,
-            // borderColor: Colors.inputback,
-            borderRadius: wp(2),
-            marginTop: hp(2),
-          }}
-          textContainerStyle={{
-            backgroundColor: Colors.white,
-            height: hp(6),
-            justifyContent: "center",
-            elevation: 0,
-            width: wp(90),
-            borderRadius: wp(2),
-          }}
-          textInputStyle={{
-            color: "black",
-            fontSize: 14,
-            fontFamily: fonts.regular,
-            height: hp(6),
-            width: wp(50),
-            top: 2,
-            letterSpacing: 1,
-          }}
-          codeTextStyle={{
-            color: "black",
+      <ScrollView>
+        <View style={styles.barview}>
+          <View
+            style={[
+              styles.subbar,
+              {
+                width:
+                  userType == "professional"
+                    ? wp((1 / 7) * 70)
+                    : wp((1 / 8) * 70),
+              },
+            ]}
+          />
+        </View>
+        <Text style={styles.description}>
+          Please provide your phone number.
+        </Text>
+        <View style={styles.inputContainer}>
+          <PhoneNumberInput
+            ref={phoneInputRef}
+            value={phoneNumber}
+            onChangeText={(text) => {
+              setPhoneNumberState(text);
+            }}
+            onChangeFormattedText={() => {
+              const code = phoneInputRef.current?.getCallingCode();
+              setcode(`+${code}`);
+            }}
+            defaultCode={"ZA"}
+            layout="first"
+            withShadow
+            containerStyle={{
+              backgroundColor: Colors.white,
+              height: hp(6),
+              width: wp(90),
+              elevation: 2,
+              // borderWidth: 1,
+              // borderColor: Colors.inputback,
+              borderRadius: wp(2),
+              marginTop: hp(2),
+            }}
+            textContainerStyle={{
+              backgroundColor: Colors.white,
+              height: hp(6),
+              justifyContent: "center",
+              elevation: 0,
+              width: wp(90),
+              borderRadius: wp(2),
+            }}
+            textInputStyle={{
+              color: "black",
+              fontSize: 14,
+              fontFamily: fonts.regular,
+              height: hp(6),
+              width: wp(50),
+              top: 2,
+              letterSpacing: 1,
+            }}
+            codeTextStyle={{
+              color: "black",
+              fontSize: 12,
+            }}
+          />
+        </View>
+        <Text
+          style={{
             fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "red",
+            textAlign: "center",
+            marginTop: hp("48"),
           }}
-        />
-      </View>
-      <Text
-        style={{
-          fontSize: 12,
-          fontFamilyL: fonts.regular,
-          color: "red",
-          textAlign: "center",
-          marginTop: hp("48"),
-        }}
-      >
-        {err}
-      </Text>
-      <TouchableOpacity style={styles.button} onPress={validApi}>
-        <Text style={styles.buttonText}>Continue</Text>
-        <Icon name="navigate-next" size={20} color="white" />
-      </TouchableOpacity>
+        >
+          {err}
+        </Text>
+        <TouchableOpacity style={styles.button} onPress={validApi}>
+          <Text style={styles.buttonText}>Continue</Text>
+          <Icon name="navigate-next" size={20} color="white" />
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 };

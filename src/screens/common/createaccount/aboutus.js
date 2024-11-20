@@ -8,6 +8,7 @@ import {
   Image,
   Platform,
   TextInput,
+  ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -50,50 +51,52 @@ const Aboutus = ({ navigation, route }) => {
         <Text style={styles.headerTitle}>Complete Profile</Text>
         <View style={{ width: 24 }} />
       </View>
-      <View style={styles.barview}>
-        <View
-          style={[
-            styles.subbar,
-            {
-              width:
-                userType == "professional"
-                  ? wp((3 / 7) * 70)
-                  : wp((4 / 8) * 70),
-            },
-          ]}
-        />
-      </View>
-      <Text style={styles.description}>
-        {userType == "salon"
-          ? "Tell others about your Salon"
-          : userType == "private"
-          ? "Tell others about your Private Suite"
-          : "Tell others about You"}
-      </Text>
-      <View style={styles.inputContainer}>
-        <TextInput
-          value={val}
-          onChangeText={(txt) => setval(txt)}
-          style={styles.input}
-          placeholder="Type Here:"
-          multiline={true}
-        />
-      </View>
-      <Text
-        style={{
-          fontSize: 12,
-          fontFamilyL: fonts.regular,
-          color: "red",
-          textAlign: "center",
-          marginTop: hp("19"),
-        }}
-      >
-        {err}
-      </Text>
-      <TouchableOpacity style={styles.button} onPress={() => validApi()}>
-        <Text style={styles.buttonText}>Continue</Text>
-        <Icon name="navigate-next" size={20} color="white" />
-      </TouchableOpacity>
+      <ScrollView>
+        <View style={styles.barview}>
+          <View
+            style={[
+              styles.subbar,
+              {
+                width:
+                  userType == "professional"
+                    ? wp((3 / 7) * 70)
+                    : wp((4 / 8) * 70),
+              },
+            ]}
+          />
+        </View>
+        <Text style={styles.description}>
+          {userType == "salon"
+            ? "Tell others about your Salon"
+            : userType == "private"
+            ? "Tell others about your Private Suite"
+            : "Tell others about You"}
+        </Text>
+        <View style={styles.inputContainer}>
+          <TextInput
+            value={val}
+            onChangeText={(txt) => setval(txt)}
+            style={styles.input}
+            placeholder="Type Here:"
+            multiline={true}
+          />
+        </View>
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "red",
+            textAlign: "center",
+            marginTop: hp("19"),
+          }}
+        >
+          {err}
+        </Text>
+        <TouchableOpacity style={styles.button} onPress={() => validApi()}>
+          <Text style={styles.buttonText}>Continue</Text>
+          <Icon name="navigate-next" size={20} color="white" />
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 };

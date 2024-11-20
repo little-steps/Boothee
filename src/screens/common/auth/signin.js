@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   StatusBar,
   Platform,
+  ScrollView,
 } from "react-native";
 import {
   widthPercentageToDP as wp,
@@ -78,7 +79,8 @@ const Signin = ({ navigation }) => {
   };
 
   return (
-    <View style={[styles.container, { flex: 1 }]}>
+    <ScrollView contentContainerStyle={[styles.container, { flex: 1 }]}>
+      {/* <ScrollView> */}
       <StatusBar
         backgroundColor="#FAF8F7"
         translucent
@@ -141,16 +143,16 @@ const Signin = ({ navigation }) => {
             placeholder="Password"
             secureTextEntry={!passwordFocused}
             placeholderTextColor="#888"
-            onFocus={() => setPasswordFocused(true)}
-            onBlur={() => setPasswordFocused(false)}
+            // onFocus={() => setPasswordFocused(true)}
+            // onBlur={() => setPasswordFocused(false)}
           />
           <TouchableOpacity
             onPress={() => setPasswordFocused(!passwordFocused)}
           >
             <Icon
-              name={passwordFocused ? "visibility-off" : "visibility"}
+              name={!passwordFocused ? "visibility-off" : "visibility"}
               size={20}
-              color={passwordFocused ? "#AF9C80" : "gray"}
+              color={!passwordFocused ? "#AF9C80" : "gray"}
             />
           </TouchableOpacity>
         </View>
@@ -213,8 +215,10 @@ const Signin = ({ navigation }) => {
           </Text>
         </Text>
       </View>
+      {/* </ScrollView>  */}
+
       <Loader status={loding} />
-    </View>
+    </ScrollView>
   );
 };
 

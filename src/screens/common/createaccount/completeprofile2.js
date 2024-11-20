@@ -7,6 +7,7 @@ import {
   StatusBar,
   Image,
   Platform,
+  ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -22,6 +23,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import Loader from "../../../component/loader";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 import Icon1 from "react-native-vector-icons/Entypo";
+import { SafeAreaView } from "react-native-safe-area-context";
 const Completeprofile2 = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const codeData = route.params?.routingData;
@@ -130,45 +132,47 @@ const Completeprofile2 = ({ navigation, route }) => {
   }, []);
 
   return (
-    <>
-      <View style={styles.container}>
-        <StatusBar
-          backgroundColor="transparent"
-          translucent
-          barStyle="dark-content"
-        />
-
-        <MapView
-          provider={PROVIDER_GOOGLE}
-          style={{ flex: 1 }}
-          region={{
-            latitude: origin.latitude,
-            longitude: origin.longitude,
-            latitudeDelta: 2,
-            longitudeDelta: 2,
-          }}
-        >
-          <Marker
-            draggable
-            coordinate={origin}
-            onDragEnd={(e) =>
-              setOrigin({
-                latitude: e.nativeEvent.coordinate?.latitude,
-                longitude: e.nativeEvent.coordinate?.longitude,
-              })
-            }
-            title="Hold and Drag the pin"
-            pinColor={"skyblue"}
-          />
-        </MapView>
-      </View>
-
+    <SafeAreaView style={styles.container}>
+      <StatusBar
+        backgroundColor="transparent"
+        translucent
+        barStyle="dark-content"
+      />
+      {origin?.latitude ? (
+        <ScrollView contentContainerStyle={{ flex: 1 }}>
+          <MapView
+            provider={PROVIDER_GOOGLE}
+            style={{ flex: 1 }}
+            region={{
+              latitude: origin?.latitude,
+              longitude: origin?.longitude,
+              latitudeDelta: 2,
+              longitudeDelta: 2,
+            }}
+            zoomEnabled={true}
+          >
+            <Marker
+              draggable
+              coordinate={origin}
+              onDragEnd={(e) =>
+                setOrigin({
+                  latitude: e.nativeEvent?.coordinate?.latitude,
+                  longitude: e.nativeEvent?.coordinate?.longitude,
+                })
+              }
+              title="Hold and Drag the pin"
+              pinColor={"skyblue"}
+            />
+          </MapView>
+        </ScrollView>
+      ) : null}
       <View
         style={{
           position: "absolute",
           paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
-          height: hp(105),
+          height: hp(25),
           alignItems: "center",
+          zIndex: 1000,
           paddingHorizontal: wp(5),
         }}
       >
@@ -263,12 +267,23 @@ const Completeprofile2 = ({ navigation, route }) => {
             <Icon1 name="cross" size={20} color={"#AF9C80"} />
           </TouchableOpacity>
         </View>
-
+      </View>
+      <View
+        style={{
+          position: "absolute",
+          height: hp(10),
+          // alignItems: "center",
+          // zIndex: 1000,
+          paddingHorizontal: wp(5),
+          bottom: 0,
+          backgroundColor: "transparent",
+        }}
+      >
         <View
           style={{
             flex: 1,
             justifyContent: "flex-end",
-            marginBottom: hp(20),
+            marginBottom: hp(2),
           }}
         >
           <TouchableOpacity style={styles.button} onPress={getLocation}>
@@ -278,7 +293,7 @@ const Completeprofile2 = ({ navigation, route }) => {
       </View>
 
       <Loader status={loding} />
-    </>
+    </SafeAreaView>
   );
 };
 

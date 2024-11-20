@@ -31,6 +31,7 @@ const CELL_COUNT = 4;
 const Verifyemail = ({ navigation, route }) => {
   const email = route.params?.mail;
   const userId = route.params?.id;
+  const cod = route.params?.cd;
   const [value, setValue] = useState("");
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -78,7 +79,7 @@ const Verifyemail = ({ navigation, route }) => {
       </View>
       <ScrollView>
         <Text style={styles.txt}>
-          A 4-digit code has been sent to{"\n"}your email.
+          A 4-digit code has been sent to{"\n"}your email.{cod && cod}
         </Text>
         <SafeAreaView style={{ marginVertical: hp(2) }}>
           <CodeField
