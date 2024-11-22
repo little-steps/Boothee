@@ -2,7 +2,7 @@
   "project_info": {
     "project_number": "866887222390",
     "project_id": "boothee-d8126",
-    "storage_bucket": "boothee-d8126.appspot.com"
+    "storage_bucket": "boothee-d8126.firebasestorage.app"
   },
   "client": [
     {
@@ -12,7 +12,20 @@
           "package_name": "com.boothee"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "866887222390-ohhh0ssguhk4vftfm8q29h0h3fccsj39.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.boothee",
+            "certificate_hash": "767b76a0cd6820bd9bbaacf7683dc6516552028f"
+          }
+        },
+        {
+          "client_id": "866887222390-esdq9mcs595ntdhocgrsd5s3dj923s9v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBMtxUXpxz8n9VZN0Mv2FmDldQ9QE0jxn8"
@@ -20,7 +33,20 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "866887222390-esdq9mcs595ntdhocgrsd5s3dj923s9v.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "866887222390-v5p3mqrl6jaq4bbpb0uqhl0rr623theo.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "org.reactjs.native.sevensystem.boothee",
+                "app_store_id": "12345678"
+              }
+            }
+          ]
         }
       }
     }

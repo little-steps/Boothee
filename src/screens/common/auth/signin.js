@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   TextInput,
@@ -23,6 +23,10 @@ import { userAction } from "../../../component/redux/userdata";
 import Toast from "react-native-simple-toast";
 import { GetUserDetailsApi, LoginApi } from "../../../apis";
 import Loader from "../../../component/loader";
+import {
+  statusCodes,
+  GoogleSignin,
+} from "@react-native-google-signin/google-signin";
 const Signin = ({ navigation }) => {
   const dispatch = useDispatch();
   // const userType = useSelector((state) => state?.user?.categories);
@@ -32,7 +36,16 @@ const Signin = ({ navigation }) => {
   const [loding, setloding] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
-
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
+      GoogleSignin.configure({
+        webClientId:
+          "866887222390-esdq9mcs595ntdhocgrsd5s3dj923s9v.apps.googleusercontent.com",
+        offlineAccess: true,
+      });
+    });
+    return unsubscribe;
+  }, []);
   const validApi = () => {
     let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
       mail.replace(/\s/g, "")
@@ -58,7 +71,6 @@ const Signin = ({ navigation }) => {
         })
         .catch((error) => {
           setloding(false);
-          // console.log("_____error in Login Api______", error);
           seterr(error?.message);
         });
     }
@@ -74,8 +86,39 @@ const Signin = ({ navigation }) => {
       })
       .catch((error) => {
         setloding(false);
-        // console.log("_____ds______", error);
+        console.log("_____ds______", error);
       });
+  };
+
+  const googleSignIn = async () => {
+    // await GoogleSignin.signOut(); // Sign out from Google
+    // await auth().signOut();
+    // return;
+    setloding(true);
+
+    try {
+      await GoogleSignin.hasPlayServices();
+      const datarec = await GoogleSignin.signIn();
+      const idToken = datarec.data.idToken;
+      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+      const user = await auth().signInWithCredential(googleCredential);
+      const data = {
+        email: user?.user?.email,
+        password: user?.user?.uid,
+      };
+      LoginApi({ data })
+        .then((res) => {
+          if (res.status === 200) {
+            getuser(res.data.token);
+          }
+        })
+        .catch((error) => {
+          setloding(false);
+          seterr(error?.message);
+        });
+    } catch (error) {
+      console.error("Error during Google Sign-In:", error);
+    }
   };
 
   return (
@@ -180,7 +223,7 @@ const Signin = ({ navigation }) => {
           <View style={styles.divider} />
         </View>
 
-        <View style={styles.otherlogin}>
+        <View style={styles.otherlogin} onPress={() => googleSignIn()}>
           <TouchableOpacity>
             <Image
               source={images.google}

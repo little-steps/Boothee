@@ -20,6 +20,17 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.866887222390-v5p3mqrl6jaq4bbpb0uqhl0rr623theo</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key>
@@ -39,6 +50,8 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Play using while you are hiking</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Allow To access Camera</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
@@ -47,8 +60,6 @@
 	<string>Allow location for accesss</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Need your location</string>
-<key>NSAppleMusicUsageDescription</key>
-<string>Play using while you are hiking</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Your message to user when the microsphone is accessed for the first time</string>
 	<key>NSPhotoLibraryUsageDescription</key>

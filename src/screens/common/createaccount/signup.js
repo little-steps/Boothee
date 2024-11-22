@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   Text,
@@ -20,11 +20,14 @@ import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { userAction } from "../../../component/redux/userdata";
 import { useDispatch, useSelector } from "react-redux";
-
+import {
+  statusCodes,
+  GoogleSignin,
+} from "@react-native-google-signin/google-signin";
 import Toast from "react-native-simple-toast";
 import { SignupApi } from "../../../apis";
 import Loader from "../../../component/loader";
-
+import auth from "@react-native-firebase/auth";
 const Signup = ({ navigation }) => {
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
@@ -36,6 +39,7 @@ const Signup = ({ navigation }) => {
   const [loding, setloding] = useState(false);
   const [showpass, setshowpass] = useState(false);
   const [showcon, setshowcon] = useState(false);
+  const [soc, setsoc] = useState(false);
   const validApi = () => {
     const roleId = userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
     let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
@@ -43,7 +47,7 @@ const Signup = ({ navigation }) => {
     );
     seterr("");
     setloding(true);
-    if (!mail || !pass || !confirmpass) {
+    if (!name || !mail || !pass || !confirmpass) {
       setloding(false);
       seterr("All fields are required");
     } else if (!valid) {
@@ -73,11 +77,49 @@ const Signup = ({ navigation }) => {
           }
         })
         .catch((error) => {
-          console.log(error);
+          Toast.show(error?.message);
           setloding(false);
         });
     }
   };
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
+      GoogleSignin.configure({
+        webClientId:
+          "866887222390-esdq9mcs595ntdhocgrsd5s3dj923s9v.apps.googleusercontent.com",
+        offlineAccess: true,
+      });
+    });
+    return unsubscribe;
+  }, []);
+
+  const googleSignIn = async () => {
+    // await GoogleSignin.signOut(); // Sign out from Google
+    // await auth().signOut();
+    // return;
+    try {
+      await GoogleSignin.hasPlayServices();
+      const datarec = await GoogleSignin.signIn();
+      const idToken = datarec.data.idToken;
+      const googleCredential = auth.GoogleAuthProvider.credential(idToken);
+      const user = await auth().signInWithCredential(googleCredential);
+      setsoc(true);
+      setmail(user?.user?.email);
+      setpass(user?.user?.uid);
+      setconfirmpass(user?.user?.uid);
+      Toast.show(
+        "Please Enter ",
+        userType === "professional"
+          ? "Full Name"
+          : userType === "private"
+          ? "Private Suite Name"
+          : " Salon Name"
+      );
+    } catch (error) {
+      console.error("Error during Google Sign-In:", error);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -119,6 +161,7 @@ const Signup = ({ navigation }) => {
             keyboardType="email-address"
             autoCapitalize="none"
             placeholderTextColor="#888"
+            editable={soc ? false : true}
           />
         </View>
 
@@ -131,8 +174,12 @@ const Signup = ({ navigation }) => {
             placeholder="Password"
             secureTextEntry={!showpass}
             placeholderTextColor="#888"
+            editable={soc ? false : true}
           />
-          <TouchableOpacity onPress={() => setshowpass(!showpass)}>
+          <TouchableOpacity
+            onPress={() => setshowpass(!showpass)}
+            disabled={soc ? false : true}
+          >
             <Icon
               name={!showpass ? "visibility-off" : "visibility"}
               size={20}
@@ -150,8 +197,12 @@ const Signup = ({ navigation }) => {
             placeholder="Confirm Password"
             secureTextEntry={!showcon}
             placeholderTextColor="#888"
+            editable={soc ? false : true}
           />
-          <TouchableOpacity onPress={() => setshowcon(!showcon)}>
+          <TouchableOpacity
+            onPress={() => setshowcon(!showcon)}
+            disabled={soc ? false : true}
+          >
             <Icon
               name={!showcon ? "visibility-off" : "visibility"}
               size={20}
@@ -187,7 +238,7 @@ const Signup = ({ navigation }) => {
           <View style={styles.divider} />
         </View>
         <View style={styles.otherlogin}>
-          <TouchableOpacity>
+          <TouchableOpacity onPress={() => googleSignIn()}>
             <Image
               source={images.google}
               resizeMode="contain"
