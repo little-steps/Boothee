@@ -28,6 +28,11 @@ import Toast from "react-native-simple-toast";
 import { SignupApi } from "../../../apis";
 import Loader from "../../../component/loader";
 import auth from "@react-native-firebase/auth";
+import {
+  appleAuth,
+  AppleAuthRequestScope,
+  AppleAuthRequestOperation,
+} from "@invertase/react-native-apple-authentication";
 const Signup = ({ navigation }) => {
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
@@ -117,6 +122,40 @@ const Signup = ({ navigation }) => {
       );
     } catch (error) {
       console.error("Error during Google Sign-In:", error);
+    }
+  };
+
+  const handleAppleSignIn = async () => {
+    try {
+      const appleAuthRequestResponse = await appleAuth.performRequest({
+        requestedOperation: appleAuth.Operation.LOGIN,
+        requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
+      });
+      const credentialState = await appleAuth.getCredentialStateForUser(
+        appleAuthRequestResponse.user
+      );
+      if (credentialState === appleAuth.State.AUTHORIZED) {
+        const tokens = appleAuthRequestResponse;
+        if (tokens.email == null) {
+          Alert.alert("Sign in Failed");
+          return;
+        } else {
+          setsoc(true);
+          setmail(tokens?.email);
+          setpass(tokens?.user);
+          setconfirmpass(tokens?.user);
+          Toast.show(
+            "Please Enter ",
+            userType === "professional"
+              ? "Full Name"
+              : userType === "private"
+              ? "Private Suite Name"
+              : " Salon Name"
+          );
+        }
+      }
+    } catch (error) {
+      console.error("Apple Sign-In Error:", error);
     }
   };
 
@@ -245,15 +284,15 @@ const Signup = ({ navigation }) => {
               style={styles.icn}
             />
           </TouchableOpacity>
-          <TouchableOpacity>
+          {/* <TouchableOpacity>
             <Image
               source={images.facebook}
               resizeMode="contain"
               style={styles.icn}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           {Platform.OS == "ios" ? (
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => handleAppleSignIn()}>
               <Image
                 source={images.apple}
                 resizeMode="contain"

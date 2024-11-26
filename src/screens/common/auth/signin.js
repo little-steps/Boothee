@@ -10,6 +10,7 @@ import {
   StatusBar,
   Platform,
   ScrollView,
+  Alert,
 } from "react-native";
 import {
   widthPercentageToDP as wp,
@@ -27,6 +28,13 @@ import {
   statusCodes,
   GoogleSignin,
 } from "@react-native-google-signin/google-signin";
+
+import {
+  appleAuth,
+  AppleAuthRequestScope,
+  AppleAuthRequestOperation,
+} from "@invertase/react-native-apple-authentication";
+
 const Signin = ({ navigation }) => {
   const dispatch = useDispatch();
   // const userType = useSelector((state) => state?.user?.categories);
@@ -118,6 +126,43 @@ const Signin = ({ navigation }) => {
         });
     } catch (error) {
       console.error("Error during Google Sign-In:", error);
+    }
+  };
+  const handleAppleSignIn = async () => {
+    try {
+      const appleAuthRequestResponse = await appleAuth.performRequest({
+        requestedOperation: appleAuth.Operation.LOGIN,
+        requestedScopes: [appleAuth.Scope.FULL_NAME, appleAuth.Scope.EMAIL],
+      });
+      const credentialState = await appleAuth.getCredentialStateForUser(
+        appleAuthRequestResponse.user
+      );
+      if (credentialState === appleAuth.State.AUTHORIZED) {
+        const tokens = appleAuthRequestResponse;
+        if (tokens.email == null) {
+          Alert.alert("Sign in Failed");
+          return;
+        } else {
+          setloding(true);
+
+          const data = {
+            email: tokens?.email,
+            password: tokens?.user,
+          };
+          LoginApi({ data })
+            .then((res) => {
+              if (res.status === 200) {
+                getuser(res.data.token);
+              }
+            })
+            .catch((error) => {
+              setloding(false);
+              seterr(error?.message);
+            });
+        }
+      }
+    } catch (error) {
+      console.error("Apple Sign-In Error:", error);
     }
   };
 
@@ -231,15 +276,15 @@ const Signin = ({ navigation }) => {
               style={styles.icn}
             />
           </TouchableOpacity>
-          <TouchableOpacity>
+          {/* <TouchableOpacity>
             <Image
               source={images.facebook}
               resizeMode="contain"
               style={styles.icn}
             />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
           {Platform.OS == "ios" ? (
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => handleAppleSignIn()}>
               <Image
                 source={images.apple}
                 resizeMode="contain"
