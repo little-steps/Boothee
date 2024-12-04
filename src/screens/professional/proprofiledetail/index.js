@@ -9,6 +9,7 @@ import {
   TextInput,
   StatusBar,
   Platform,
+  PermissionsAndroid,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon2 from "react-native-vector-icons/Ionicons";
@@ -24,6 +25,8 @@ import {
 } from "react-native-responsive-screen";
 import Loader from "../../../component/loader";
 import ImageView from "react-native-image-viewing";
+import Toast from "react-native-simple-toast";
+import RNFS from "react-native-fs";
 
 const Proprofiledetail = ({ navigation }) => {
   const [urlArray, setUrlArray] = useState([]);
@@ -208,8 +211,60 @@ const Proprofiledetail = ({ navigation }) => {
     }));
     setvisimg(images);
   }, []);
-  console.log(userData);
+  console.log(userData?.userInformation?.cvUrl);
+  const downloadPDF = async (url) => {
+    setloding(true);
+    try {
+      let downloadPath;
 
+      if (Platform.OS === "android") {
+        // Request write permission on Android
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+        );
+
+        if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+          setloding(false);
+          Alert.alert(
+            "Permission Denied",
+            "Storage permission is required to download the file"
+          );
+          return;
+        }
+
+        downloadPath = `${RNFS.DownloadDirectoryPath}/cv_of_bothee_user.pdf`;
+      } else if (Platform.OS === "ios") {
+        // Use Document Directory Path for iOS
+        downloadPath = `${RNFS.DocumentDirectoryPath}/cv_of_bothee_user.pdf`;
+      }
+
+      // Download the file
+      const downloadResult = await RNFS.downloadFile({
+        fromUrl: url,
+        toFile: downloadPath,
+      }).promise;
+
+      console.log(downloadResult);
+
+      if (downloadResult.statusCode === 200) {
+        Toast.show("CV Download Successful");
+
+        if (Platform.OS === "ios") {
+          // Optional: Preview the downloaded file on iOS
+          RNFS.stat(downloadPath).then(() => {
+            console.log(downloadPath);
+          });
+        }
+      } else {
+        Toast.show("Download Failed");
+      }
+      setloding(false);
+    } catch (error) {
+      console.error(error);
+      Toast.show("An error occurred while downloading the file");
+      setloding(false);
+    }
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -250,8 +305,17 @@ const Proprofiledetail = ({ navigation }) => {
           <Icon name="location-pin" size={15} color={Colors.main} />
           <Text style={styles.location}>{userData?.userInformation.city}</Text>
         </View>
-
-        <Button text="Download Cv" top="2" wid="90" bor="2" btom="2" />
+        <TouchableOpacity
+          style={styles.messageButton}
+          onPress={() =>
+            userData?.userInformation?.cvUrl == ""
+              ? Toast.show("This user have no cv")
+              : downloadPDF(userData?.userInformation?.cvUrl)
+          }
+        >
+          <Text style={styles.messageText}>Download CV</Text>
+        </TouchableOpacity>
+        {/* <Button text="Download Cv" top="2" wid="90" bor="2" btom="2" /> */}
         <Text style={styles.aboutTitle}>About</Text>
         <Text style={styles.aboutText}>{userData?.userInformation.about}</Text>
         <Text style={styles.salaryTitle}>Profession & Expertise</Text>
@@ -616,12 +680,12 @@ const Proprofiledetail = ({ navigation }) => {
 
         <View style={styles.header}>
           <Text style={styles.top}>Portfolio</Text>
-          <Text
+          {/* <Text
             style={styles.see}
             onPress={() => navigation.navigate("seeallpic")}
           >
             See All
-          </Text>
+          </Text> */}
         </View>
 
         <View
@@ -652,7 +716,6 @@ const Proprofiledetail = ({ navigation }) => {
                     })
                   : null}
               </TouchableOpacity>
-              {}
               <ImageView
                 images={visimg}
                 imageIndex={0}
@@ -679,6 +742,23 @@ const styles = StyleSheet.create({
     fontFamily: fonts.medium,
     color: Colors.black,
     marginBottom: hp(1),
+  },
+  messageButton: {
+    flexDirection: "row",
+    backgroundColor: "#AF9C80",
+    padding: 10,
+    borderRadius: wp(2),
+    width: wp(90),
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: hp(3),
+    height: hp(5.5),
+  },
+  messageText: {
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    color: Colors.white,
+    marginRight: wp(2),
   },
   week: {
     flexDirection: "row",
@@ -803,22 +883,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.regular,
     color: Colors.black,
   },
-  messageButton: {
-    flexDirection: "row",
-    backgroundColor: "#AF9C80",
-    padding: 10,
-    borderRadius: wp(2),
-    width: wp(36),
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: hp(3),
-  },
-  messageText: {
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    color: Colors.white,
-    marginRight: wp(2),
-  },
+
   aboutTitle: {
     fontSize: 16,
     fontFamily: fonts.medium,

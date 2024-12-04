@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import Icon1 from "react-native-vector-icons/Feather";
 import RBSheet from "react-native-raw-bottom-sheet";
 import Button from "../../../component/button";
 import CheckBox from "@react-native-community/checkbox";
@@ -652,10 +653,20 @@ const Home = ({ navigation }) => {
                   flexDirection: "row",
                   alignItems: "center",
                   width: wp(40),
+                  marginBottom: hp(1.5),
                 }}
                 onPress={() => entercat(txt?.id)}
               >
-                <CheckBox
+                <Icon1
+                  name={
+                    filtercat?.includes(txt?.id) ? "check-square" : "square"
+                  }
+                  size={20}
+                  color={"grey"}
+                  // style={styles.iconStyle}
+                  style={{ marginRight: wp(2) }}
+                />
+                {/* <CheckBox
                   disabled={true}
                   value={filtercat?.includes(txt?.id) ? true : false}
                   onValueChange={() => console.log("first")}
@@ -664,7 +675,8 @@ const Home = ({ navigation }) => {
                   onFillColor="#000000"
                   tintColors={{ true: Colors.main, false: Colors.black }}
                   boxType="square"
-                />
+                  onAnimationType="one-stroke"
+                /> */}
                 <Text
                   style={{
                     fontSize: 12,

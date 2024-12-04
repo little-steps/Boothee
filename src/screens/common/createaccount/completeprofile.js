@@ -21,6 +21,8 @@ import Toast from "react-native-simple-toast";
 import SplashScreen from "react-native-splash-screen";
 
 const Completeprofile = ({ navigation, route }) => {
+  const tempid = useSelector((state) => state?.user?.userid);
+
   useEffect(() => {
     SplashScreen.hide();
   }, []);
@@ -56,7 +58,7 @@ const Completeprofile = ({ navigation, route }) => {
             phoneNumber: phoneNumber,
           }
         : {
-            userId: userId,
+            userId: userId ? userId : tempid,
             phoneCountryCode: code,
             phoneNumber: phoneNumber,
           };

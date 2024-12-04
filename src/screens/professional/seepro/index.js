@@ -97,7 +97,7 @@ const Seepro = ({ navigation, route }) => {
           data={route?.params?.data}
           renderItem={nearrender}
           showsVerticalScrollIndicator={false}
-          numColumns={2}
+          numColumns={3}
         />
       </View>
     </View>

@@ -90,7 +90,7 @@ const Finder = ({ navigation }) => {
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        console.log("*&*&*&", res);
+        console.log("*&*&*&---", res);
         if (
           res?.data?.message !=
           "No professionals data found for the given salon or private suite."

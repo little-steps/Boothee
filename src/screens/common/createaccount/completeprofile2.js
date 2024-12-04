@@ -24,9 +24,13 @@ import Loader from "../../../component/loader";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 import Icon1 from "react-native-vector-icons/Entypo";
 import { SafeAreaView } from "react-native-safe-area-context";
+import CheckBox from "@react-native-community/checkbox";
+import Icon3 from "react-native-vector-icons/Feather";
+
 const Completeprofile2 = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const codeData = route.params?.routingData;
+  const [check, setcheck] = useState(false);
   // Geocoder.init("AIzaSyAnrVifLlXFcDCqXw0Q2F3eBPW7eDojIsY");
   Geocoder.init("AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU");
   const [loding, setloding] = useState(false);
@@ -74,7 +78,7 @@ const Completeprofile2 = ({ navigation, route }) => {
         return { city, country };
       }
     } catch (error) {
-      console.error(error);
+      console.log("-----", error);
     }
   };
 
@@ -82,20 +86,20 @@ const Completeprofile2 = ({ navigation, route }) => {
     latitude: 0,
     longitude: 0,
   });
-
-  useFocusEffect(
-    useCallback(() => {
+  console.log(origin);
+  useEffect(() => {
+    const unsubscribe = navigation.addListener("focus", () => {
       setloding(true);
       let retryCount = 0;
       const getLocation = () => {
         if (retryCount > 3) {
-          // console.log("Max retries reached");
+          console.log("Max retries reached");
           setloding(false);
           return;
         }
-
         Geolocation.getCurrentPosition(
           (position) => {
+            console.log("first--", position);
             const { latitude, longitude } = position.coords;
             setOrigin({ latitude, longitude });
             // getCityAndCountry(latitude, longitude);
@@ -114,8 +118,9 @@ const Completeprofile2 = ({ navigation, route }) => {
         );
       };
       getLocation();
-    }, [])
-  );
+    });
+    return unsubscribe;
+  }, []);
 
   useEffect(() => {
     setTimeout(() => {
@@ -128,7 +133,7 @@ const Completeprofile2 = ({ navigation, route }) => {
           longitude: longitude,
         });
       }
-    }, 2000);
+    }, 500);
   }, []);
 
   return (
@@ -138,8 +143,8 @@ const Completeprofile2 = ({ navigation, route }) => {
         translucent
         barStyle="dark-content"
       />
-      {origin?.latitude ? (
-        <ScrollView contentContainerStyle={{ flex: 1 }}>
+      {/* <ScrollView contentContainerStyle={{ flex: 1 }}>
+        {!loding ? (
           <MapView
             provider={PROVIDER_GOOGLE}
             style={{ flex: 1 }}
@@ -164,11 +169,11 @@ const Completeprofile2 = ({ navigation, route }) => {
               pinColor={"skyblue"}
             />
           </MapView>
-        </ScrollView>
-      ) : null}
+        ) : null}
+      </ScrollView> */}
       <View
         style={{
-          position: "absolute",
+          // position: "absolute",
           paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
           height: hp(25),
           alignItems: "center",
@@ -227,10 +232,8 @@ const Completeprofile2 = ({ navigation, route }) => {
                 marginRight: 0,
                 marginTop: 0,
                 marginBottom: 0,
-                // height: 30,
                 color: "#5d5d5d",
                 width: wp(90),
-
                 fontSize: 14,
                 paddingLeft: wp(1),
               },
@@ -245,15 +248,15 @@ const Completeprofile2 = ({ navigation, route }) => {
                 position: "absolute",
                 color: Colors.black,
                 elevation: 5, // Increase elevation for Android
-                zIndex: 1000,
               },
             }}
             query={{
-              key: "AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU",
+              // key: "AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU",
+              key: "AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4",
               language: "en",
             }}
             onPress={(data, details = null) => {
-              // console.log(details);
+              console.log(details);
               setaddress(data.description);
               setOrigin({
                 latitude: details?.geometry?.location?.lat,
@@ -263,9 +266,9 @@ const Completeprofile2 = ({ navigation, route }) => {
               setcountry(data?.terms[data?.terms.length - 1].value);
             }}
           />
-          <TouchableOpacity>
+          {/* <TouchableOpacity>
             <Icon1 name="cross" size={20} color={"#AF9C80"} />
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </View>
       </View>
       <View
@@ -286,6 +289,22 @@ const Completeprofile2 = ({ navigation, route }) => {
             marginBottom: hp(2),
           }}
         >
+          <TouchableOpacity
+            style={[
+              styles.button,
+              {
+                backgroundColor: "white",
+                marginBottom: hp(2),
+                borderColor: Colors.main,
+                borderWidth: 1.5,
+              },
+            ]}
+            onPress={getLocation}
+          >
+            <Text style={[styles.buttonText, { color: Colors.main }]}>
+              Use My Current Location
+            </Text>
+          </TouchableOpacity>
           <TouchableOpacity style={styles.button} onPress={getLocation}>
             <Text style={styles.buttonText}>Pick this Location</Text>
           </TouchableOpacity>

@@ -1,4 +1,4 @@
-import { Text, View, Image, StyleSheet } from "react-native";
+import { Text, View, Image, StyleSheet, Platform } from "react-native";
 import React, { Component } from "react";
 import Colors, { images, fonts } from "../../constant";
 import {
@@ -27,11 +27,11 @@ export class Bottomtab extends Component {
           headerShown: false,
           tabBarShowLabel: false,
           tabBarStyle: {
-            borderWidth: 1,
-            borderColor: "#F2F2F2",
+            borderTopWidth: 1,
+            borderTopColor: Colors.placeholder,
             width: wp("100%"),
-            backgroundColor: "white",
-            height: hp(8),
+            backgroundColor: "#FAF8F7",
+            height: Platform.OS == "ios" ? hp(5) : hp(8),
           },
         }}
       >

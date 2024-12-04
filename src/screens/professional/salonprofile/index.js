@@ -652,16 +652,24 @@ const Salonprofile = ({ navigation, route }) => {
 
         <View style={styles.header}>
           <Text style={styles.top}>Salon Pictures</Text>
-          <Text
+          {/* <Text
             style={styles.see}
             onPress={() => navigation.navigate("seeallpic")}
           >
             See All
-          </Text>
+          </Text> */}
         </View>
 
         <View
-          style={[styles.header, { marginTop: hp(0), marginBottom: hp(5) }]}
+          style={[
+            styles.header,
+            {
+              marginTop: hp(0),
+              marginBottom: hp(5),
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
+            },
+          ]}
         >
           {urlArray.length > 0 ? (
             <>
@@ -672,6 +680,7 @@ const Salonprofile = ({ navigation, route }) => {
                     marginTop: hp(0),
                     marginBottom: hp(5),
                     flexWrap: "wrap",
+                    justifyContent: "flex-start",
                   },
                 ]}
                 onPress={() => setIsVisible(true)}
@@ -689,7 +698,6 @@ const Salonprofile = ({ navigation, route }) => {
                     })
                   : null}
               </TouchableOpacity>
-              {}
               <ImageView
                 images={visimg}
                 imageIndex={0}
@@ -709,6 +717,7 @@ const styles = StyleSheet.create({
   tt: {
     width: wp(28),
     height: hp(15),
+    marginRight: wp(2),
   },
   message: {
     width: wp(34),
@@ -823,10 +832,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
     textAlign: "center",
   },
-  tt: {
-    width: wp(28),
-    height: hp(15),
-  },
+
   ctt: {
     width: wp(90),
     alignItems: "center",

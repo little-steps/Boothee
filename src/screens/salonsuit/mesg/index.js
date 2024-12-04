@@ -87,7 +87,7 @@ const Mesg = ({ navigation, route }) => {
       });
   };
   useEffect(() => {
-    const newSocket = io("ws://3.144.92.56:4000");
+    const newSocket = io("ws://35.92.132.222:3000");
     setSocket(newSocket);
 
     newSocket.on("connect", () => {
@@ -552,7 +552,7 @@ const Mesg = ({ navigation, route }) => {
       <View
         style={{
           height: hp(8),
-          backgroundColor: "white",
+          backgroundColor: "#FAF8F7",
           width: wp(90),
           alignSelf: "center",
           justifyContent: "space-between",

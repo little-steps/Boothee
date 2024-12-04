@@ -9,6 +9,7 @@ import {
   SafeAreaView,
   StatusBar,
   Platform,
+  ScrollView,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -62,105 +63,107 @@ const Changepass = ({ navigation }) => {
         translucent
         barStyle="dark-content"
       />
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="#000" />
+      <ScrollView>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="arrow-back" size={24} color="#000" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Change Password</Text>
+          <View style={{ width: 24 }} />
+        </View>
+        <View style={styles.inputContain}>
+          <View
+            style={[
+              styles.inputContainer,
+              // passwordVisible ? styles.focusedInput : null,
+            ]}
+          >
+            <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
+            <TextInput
+              style={styles.input}
+              onChangeText={(txt) => setold(txt)}
+              value={old}
+              placeholder="Old Password"
+              secureTextEntry={!passwordVisible}
+              placeholderTextColor="#888"
+              // onFocus={() => setPasswordVisible(true)}
+              // onBlur={() => setPasswordVisible(false)}
+            />
+
+            <TouchableOpacity
+              onPress={() => setPasswordVisible(!passwordVisible)}
+            >
+              <Icon
+                name={passwordVisible ? "visibility-off" : "visibility"}
+                size={20}
+                color="gray"
+              />
+            </TouchableOpacity>
+          </View>
+          <View
+            style={[
+              styles.inputContainer,
+              // passwordVisible ? styles.focusedInput : null,
+            ]}
+          >
+            <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
+            <TextInput
+              style={styles.input}
+              onChangeText={(txt) => setPassword(txt)}
+              value={password}
+              placeholder="New Password"
+              secureTextEntry={!passwordVisible}
+              placeholderTextColor="#888"
+              // onFocus={() => setPasswordVisible(true)}
+              // onBlur={() => setPasswordVisible(false)}
+            />
+
+            <TouchableOpacity
+              onPress={() => setPasswordVisible(!passwordVisible)}
+            >
+              <Icon
+                name={passwordVisible ? "visibility-off" : "visibility"}
+                size={20}
+                color="gray"
+              />
+            </TouchableOpacity>
+          </View>
+
+          <View
+            style={[
+              styles.inputContainer,
+              // passwordVisible ? styles.focusedInput : null,
+            ]}
+          >
+            <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
+            <TextInput
+              style={styles.input}
+              onChangeText={(txt) => setConfirmPassword(txt)}
+              value={confirmPassword}
+              placeholder="Confirm New Password"
+              secureTextEntry={!passwordVisible}
+              placeholderTextColor="#888"
+              // onFocus={() => setPasswordVisible(true)}
+              // onBlur={() => setPasswordVisible(false)}
+            />
+
+            <TouchableOpacity
+              onPress={() => setPasswordVisible(!passwordVisible)}
+            >
+              <Icon
+                name={passwordVisible ? "visibility-off" : "visibility"}
+                size={20}
+                color="gray"
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.button} onPress={() => validApi()}>
+          <Text style={styles.buttonText}>Continue</Text>
+          <Icon name="navigate-next" size={20} color="white" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Change Password</Text>
-        <View style={{ width: 24 }} />
-      </View>
-      <View style={styles.inputContain}>
-        <View
-          style={[
-            styles.inputContainer,
-            passwordVisible ? styles.focusedInput : null,
-          ]}
-        >
-          <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
-          <TextInput
-            style={styles.input}
-            onChangeText={(txt) => setold(txt)}
-            value={old}
-            placeholder="Old Password"
-            secureTextEntry={!passwordVisible}
-            placeholderTextColor="#888"
-            onFocus={() => setPasswordVisible(true)}
-            onBlur={() => setPasswordVisible(false)}
-          />
-
-          <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}
-          >
-            <Icon
-              name={passwordVisible ? "visibility-off" : "visibility"}
-              size={20}
-              color="gray"
-            />
-          </TouchableOpacity>
-        </View>
-        <View
-          style={[
-            styles.inputContainer,
-            passwordVisible ? styles.focusedInput : null,
-          ]}
-        >
-          <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
-          <TextInput
-            style={styles.input}
-            onChangeText={(txt) => setPassword(txt)}
-            value={password}
-            placeholder="New Password"
-            secureTextEntry={!passwordVisible}
-            placeholderTextColor="#888"
-            onFocus={() => setPasswordVisible(true)}
-            onBlur={() => setPasswordVisible(false)}
-          />
-
-          <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}
-          >
-            <Icon
-              name={passwordVisible ? "visibility-off" : "visibility"}
-              size={20}
-              color="gray"
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View
-          style={[
-            styles.inputContainer,
-            passwordVisible ? styles.focusedInput : null,
-          ]}
-        >
-          <Icon name="lock" size={20} color="gray" style={styles.iconStyle} />
-          <TextInput
-            style={styles.input}
-            onChangeText={(txt) => setConfirmPassword(txt)}
-            value={confirmPassword}
-            placeholder="Confirm New Password"
-            secureTextEntry={!passwordVisible}
-            placeholderTextColor="#888"
-            onFocus={() => setPasswordVisible(true)}
-            onBlur={() => setPasswordVisible(false)}
-          />
-
-          <TouchableOpacity
-            onPress={() => setPasswordVisible(!passwordVisible)}
-          >
-            <Icon
-              name={passwordVisible ? "visibility-off" : "visibility"}
-              size={20}
-              color="gray"
-            />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <TouchableOpacity style={styles.button} onPress={() => validApi()}>
-        <Text style={styles.buttonText}>Continue</Text>
-        <Icon name="navigate-next" size={20} color="white" />
-      </TouchableOpacity>
+      </ScrollView>
       <Loader status={loding} />
     </View>
   );

@@ -10,6 +10,7 @@ import {
   StatusBar,
   Platform,
   PermissionsAndroid,
+  Alert,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon2 from "react-native-vector-icons/MaterialCommunityIcons";
@@ -78,7 +79,7 @@ const Profiledetail = ({ navigation, route }) => {
         console.log("UserData error______", error);
       });
   };
-  // console.log("--4--d", userinfo);
+  console.log("--4--d", userinfo?.UserInformation?.cvUrl);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
@@ -135,11 +136,57 @@ const Profiledetail = ({ navigation, route }) => {
     }
   };
 
+  // const downloadPDF = async (url) => {
+  //   setloding(true);
+  //   try {
+  //     // Check for write permission on Android
+  //     if (Platform.OS === "android") {
+  //       const granted = await PermissionsAndroid.request(
+  //         PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
+  //       );
+
+  //       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
+  //         setloding(false);
+  //         Alert.alert(
+  //           "Permission Denied",
+  //           "Storage permission is required to download the file"
+  //         );
+  //         return;
+  //       }
+  //     }
+
+  //     // Define file path
+  //     const downloadPath = `${RNFS.DownloadDirectoryPath}/cv_of_bothee_user.pdf`;
+
+  //     // Download file
+  //     const downloadResult = await RNFS.downloadFile({
+  //       fromUrl: url,
+  //       toFile: downloadPath,
+  //     }).promise;
+
+  //     console.log(downloadResult);
+
+  //     if (downloadResult.statusCode === 200) {
+  //       Toast.show("CV Download Successful");
+  //       setloding(false);
+  //     } else {
+  //       Toast.show("Download Failed");
+  //       setloding(false);
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     Toast.show("An error occurred while downloading the file");
+  //     setloding(false);
+  //   }
+  // };
+
   const downloadPDF = async (url) => {
     setloding(true);
     try {
-      // Check for write permission on Android
+      let downloadPath;
+
       if (Platform.OS === "android") {
+        // Request write permission on Android
         const granted = await PermissionsAndroid.request(
           PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE
         );
@@ -152,24 +199,49 @@ const Profiledetail = ({ navigation, route }) => {
           );
           return;
         }
+
+        downloadPath = `${RNFS.DownloadDirectoryPath}/cv_of_bothee_user.pdf`;
+      } else if (Platform.OS === "ios") {
+        // Use Document Directory Path for iOS
+        downloadPath = `${RNFS.DocumentDirectoryPath}/cv_of_bothee_user.pdf`;
       }
 
-      // Define file path
-      const downloadPath = `${RNFS.DownloadDirectoryPath}/cv_of_bothee_user.pdf`;
-
-      // Download file
+      // Download the file
       const downloadResult = await RNFS.downloadFile({
         fromUrl: url,
         toFile: downloadPath,
       }).promise;
 
+      console.log(downloadResult);
+
       if (downloadResult.statusCode === 200) {
         Toast.show("CV Download Successful");
-        setloding(false);
+
+        if (Platform.OS === "ios") {
+          // Optional: Preview the downloaded file on iOS
+          RNFS.stat(downloadPath).then(() => {
+            console.log(downloadPath);
+
+            // Alert.alert(
+            //   "Download Complete",
+            //   "File saved to Documents directory.",
+            //   [
+            //     {
+            //       text: "Open",
+            //       onPress: () =>
+            //         Share.open({
+            //           url: `file://${downloadPath}`,
+            //         }),
+            //     },
+            //     { text: "OK" },
+            //   ]
+            // );
+          });
+        }
       } else {
         Toast.show("Download Failed");
-        setloding(false);
       }
+      setloding(false);
     } catch (error) {
       console.error(error);
       Toast.show("An error occurred while downloading the file");
@@ -243,7 +315,7 @@ const Profiledetail = ({ navigation, route }) => {
                 : downloadPDF(userinfo?.UserInformation?.cvUrl)
             }
           >
-            <Text style={styles.messageText}>Downldoad CV</Text>
+            <Text style={styles.messageText}>Download CV</Text>
           </TouchableOpacity>
         </View>
         <Text style={styles.aboutTitle}>About</Text>

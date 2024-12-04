@@ -59,51 +59,53 @@ const Feedback = ({ navigation }) => {
         translucent
         barStyle="dark-content"
       />
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Icon name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Provide Feedback</Text>
-        <View style={{ width: 24 }} />
-      </View>
-      <View style={{ flex: 1, marginTop: hp(5) }}>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
-        >
-          <Text style={styles.des}>Select Rating</Text>
-          <StarRating
-            rating={rating}
-            onChange={(txt) => setRating(txt)}
-            starSize={25}
-            rating={rating}
-            starStyle={{ marginHorizontal: 2 }}
-          />
+      <ScrollView>
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Icon name="arrow-back" size={24} color="#000" />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Provide Feedback</Text>
+          <View style={{ width: 24 }} />
         </View>
-        <TextInput
-          placeholder="Any Comment for us"
-          style={styles.input}
-          placeholderTextColor={"black"}
-          multiline={true}
-          value={val}
-          onChangeText={(txt) => setval(txt)}
-        />
-        <Text
-          style={{
-            fontSize: 12,
-            fontFamilyL: fonts.regular,
-            color: "red",
-            textAlign: "center",
-            marginTop: hp(3),
-          }}
-        >
-          {err}
-        </Text>
-        <Button text="Submit" top="2" wid="90" mov={() => validApi()} />
-      </View>
+        <View style={{ flex: 1, marginTop: hp(5) }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
+          >
+            <Text style={styles.des}>Select Rating</Text>
+            <StarRating
+              rating={rating}
+              onChange={(txt) => setRating(txt)}
+              starSize={25}
+              rating={rating}
+              starStyle={{ marginHorizontal: 2 }}
+            />
+          </View>
+          <TextInput
+            placeholder="Any Comment for us"
+            style={styles.input}
+            placeholderTextColor={"black"}
+            multiline={true}
+            value={val}
+            onChangeText={(txt) => setval(txt)}
+          />
+          <Text
+            style={{
+              fontSize: 12,
+              fontFamilyL: fonts.regular,
+              color: "red",
+              textAlign: "center",
+              marginTop: hp(3),
+            }}
+          >
+            {err}
+          </Text>
+          <Button text="Submit" top="2" wid="90" mov={() => validApi()} />
+        </View>
+      </ScrollView>
       <Loader status={loding} />
     </View>
   );
@@ -142,7 +144,7 @@ const styles = StyleSheet.create({
     color: Colors.black,
   },
   input: {
-    height: hp(55),
+    height: hp(40),
     borderRadius: wp(3),
     borderWidth: 1,
     borderColor: Colors.placeholder,

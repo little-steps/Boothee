@@ -19,6 +19,7 @@ import { GetCategoriesApi } from "../../../apis";
 import Loader from "../../../component/loader";
 import { userAction } from "../../../component/redux/userdata";
 import { useDispatch, useSelector } from "react-redux";
+import Toast from "react-native-simple-toast";
 
 const Step1 = ({ navigation, route }) => {
   const dispatch = useDispatch();
@@ -57,7 +58,7 @@ const Step1 = ({ navigation, route }) => {
   const [selectedCategoriesState, setSelectedCategoriesState] = useState(
     arrayw?.length > 0 ? arrayw : []
   );
-  console.log(selectedCategoriesState);
+  console.log(":?:?", selectedCategoriesState);
   const toggleExpand = (category) => {
     setExpandedCategory(expandedCategory === category ? null : category);
   };
@@ -73,6 +74,10 @@ const Step1 = ({ navigation, route }) => {
   };
 
   const handleContinue = () => {
+    if (selectedCategoriesState.length == 0) {
+      Toast.show("Please select atleast one category");
+      return;
+    }
     if (userType == "professional") {
       const data = selectedCategoriesState.join(",");
       const routingData = {

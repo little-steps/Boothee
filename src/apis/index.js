@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://3.144.92.56:4000/api",
+  baseURL: "http://35.92.132.222:3000/api",
 });
 
 const LoginApi = async (payload) => {

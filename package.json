@@ -12,7 +12,7 @@
   "dependencies": {
     "@invertase/react-native-apple-authentication": "^2.4.0",
     "@react-native-async-storage/async-storage": "^2.0.0",
-    "@react-native-community/checkbox": "^0.5.17",
+    "@react-native-community/checkbox": "0.5.16",
     "@react-native-community/datetimepicker": "^8.2.0",
     "@react-native-community/push-notification-ios": "^1.11.0",
     "@react-native-firebase/app": "^20.5.0",
@@ -40,6 +40,7 @@
     "react-native-image-viewing": "^0.2.2",
     "react-native-maps": "1.14.0",
     "react-native-modal-datetime-picker": "^17.1.0",
+    "react-native-pdf": "^6.7.6",
     "react-native-permissions": "3.6.1",
     "react-native-phone-number-input": "^2.1.0",
     "react-native-push-notification": "^8.1.1",

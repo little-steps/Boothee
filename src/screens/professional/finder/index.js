@@ -18,34 +18,81 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import { useSelector } from "react-redux";
-import { ProfinderApi } from "../../../apis";
+import {
+  ProfinderApi,
+  ProfinderDislikeApi,
+  ProfinderLikeApi,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 const Profinder = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
   const [btn, setbtn] = useState("Private Suites");
   const [cardIndex, setCardIndex] = useState(0);
+  const [cardPIndex, setCardPIndex] = useState(0);
   const [cardmove, setcardmove] = useState(0);
   const [key, setkey] = useState(0);
   const [salon, setsalon] = useState([]);
   const [privates, setprivates] = useState([]);
   const [loding, setloding] = useState(false);
-  console.log("PPP", salon);
+  console.log("PPP", privates);
 
   // const [currentCards, setCurrentCards] = useState(cards);
 
   const swiperRef = useRef(null);
-  const rightMove = () => {
-    swiperRef.current.swipeRight();
+  // const rightMove = () => {
+  //   swiperRef.current.swipeRight();
+  // };
+  // const leftMove = () => {
+  //   swiperRef.current.swipeLeft();
+  // };
+  // const clickLike = (obnew) => {
+  //   // const objectToRemove = cards.find((obj) => obj.id === obnew.id);
+  //   // const data = cards.filter((obj) => obj.id !== obnew.id);
+  //   // data.push(objectToRemove);
+  //   // setcards(data);
+  //   swiperRef.current.swipeTop();
+  // };
+
+  const rightMove = (card) => {
+    setloding(true);
+    const data = {
+      targetUserId: card.id,
+    };
+    ProfinderLikeApi({ token, data })
+      .then((res) => {
+        console.log(":::", res);
+        setloding(false);
+        if (res.status == 200) {
+          swiperRef.current.swipeRight();
+          Toast.show(res.data.message);
+        }
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log(error);
+      });
   };
-  const leftMove = () => {
-    swiperRef.current.swipeLeft();
+  const leftMove = (card) => {
+    setloding(true);
+    const data = {
+      targetUserId: card.id,
+    };
+    ProfinderDislikeApi({ token, data })
+      .then((res) => {
+        console.log("::000:", res);
+        setloding(false);
+        if (res.status == 200) {
+          swiperRef.current.swipeLeft();
+          Toast.show(res.data.message);
+        }
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log(error);
+      });
   };
-  const clickLike = (obnew) => {
-    // const objectToRemove = cards.find((obj) => obj.id === obnew.id);
-    // const data = cards.filter((obj) => obj.id !== obnew.id);
-    // data.push(objectToRemove);
-    // setcards(data);
+  const clickLike = (obj) => {
     swiperRef.current.swipeTop();
   };
 
@@ -57,12 +104,8 @@ const Profinder = ({ navigation }) => {
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        console.log("=====", JSON.stringify(res));
-        if (res.data?.salon?.length > 0) {
-          setsalon(res.data?.salon);
-        } else if (res.data?.privatesuite?.length > 0) {
-          setprivates(res.data?.privatesuite);
-        }
+        setsalon([res.data?.salon]);
+        setprivates([res.data?.privatesuite]);
         setloding(false);
       })
       .catch((error) => {
@@ -103,9 +146,9 @@ const Profinder = ({ navigation }) => {
         </TouchableOpacity>
       </View>
       <View style={styles.setview}>
-        {btn == "Salons" && salon?.length > 0 ? (
+        {btn == "Salons" && salon?.length > 0 && salon?.length > cardIndex ? (
           <Swiper
-            // key={currentCards === cards ? "public" : "private"}
+            key={"salon"}
             ref={swiperRef}
             cards={salon}
             style={styles.SwiperStyle}
@@ -182,14 +225,14 @@ const Profinder = ({ navigation }) => {
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => rightMove()}>
+                    <TouchableOpacity onPress={() => rightMove(card)}>
                       <Image
                         source={images.like}
                         style={[styles.im, { width: wp(15), height: wp(15) }]}
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => leftMove()}>
+                    <TouchableOpacity onPress={() => leftMove(card)}>
                       <Image
                         source={images.x}
                         style={styles.im}
@@ -227,7 +270,7 @@ const Profinder = ({ navigation }) => {
               );
             }}
             cardIndex={cardIndex}
-            infinite
+            // infinite
             backgroundColor={"#f0f0f0"}
             // stackSize={3}
             marginTop={hp(0)}
@@ -245,9 +288,11 @@ const Profinder = ({ navigation }) => {
               setcardmove(txt), setkey(key + 1);
             }}
             onSwipedAborted={() => setcardmove(0)}
-            goBackToPreviousCardOnSwipeTop={true}
+            // goBackToPreviousCardOnSwipeTop={true}
           />
-        ) : btn != "Salons" && privates?.length > 0 ? (
+        ) : btn != "Salons" &&
+          privates?.length > 0 &&
+          privates?.length > cardPIndex ? (
           <Swiper
             // key={currentCards === cards ? "public" : "private"}
             ref={swiperRef}
@@ -326,14 +371,14 @@ const Profinder = ({ navigation }) => {
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => rightMove()}>
+                    <TouchableOpacity onPress={() => rightMove(card)}>
                       <Image
                         source={images.like}
                         style={[styles.im, { width: wp(15), height: wp(15) }]}
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => leftMove()}>
+                    <TouchableOpacity onPress={() => leftMove(card)}>
                       <Image
                         source={images.x}
                         style={styles.im}
@@ -341,7 +386,7 @@ const Profinder = ({ navigation }) => {
                       />
                     </TouchableOpacity>
                   </View>
-                  {cardmove > 0 && cardmove != 0 && index === cardIndex ? (
+                  {cardmove > 0 && cardmove != 0 && index === cardPIndex ? (
                     <Image
                       source={images.right}
                       style={{
@@ -354,7 +399,7 @@ const Profinder = ({ navigation }) => {
                       resizeMode="contain"
                     />
                   ) : null}
-                  {cardmove < 0 && cardmove != 0 && index === cardIndex ? (
+                  {cardmove < 0 && cardmove != 0 && index === cardPIndex ? (
                     <Image
                       source={images.left}
                       style={{
@@ -370,8 +415,8 @@ const Profinder = ({ navigation }) => {
                 </TouchableOpacity>
               );
             }}
-            cardIndex={cardIndex}
-            infinite
+            cardIndex={cardPIndex}
+            // infinite
             backgroundColor={"#f0f0f0"}
             // stackSize={3}
             marginTop={hp(0)}
@@ -379,17 +424,17 @@ const Profinder = ({ navigation }) => {
             verticalSwipe={false}
             onSwipedLeft={() => {
               setcardmove(0);
-              setCardIndex((prev) => prev + 1);
+              setCardPIndex((prev) => prev + 1);
             }}
             onSwipedRight={() => {
               setcardmove(0);
-              setCardIndex((prev) => prev + 1);
+              setCardPIndex((prev) => prev + 1);
             }}
             onSwiping={(txt) => {
               setcardmove(txt), setkey(key + 1);
             }}
             onSwipedAborted={() => setcardmove(0)}
-            goBackToPreviousCardOnSwipeTop={true}
+            // goBackToPreviousCardOnSwipeTop={true}
           />
         ) : (
           <View
@@ -399,7 +444,7 @@ const Profinder = ({ navigation }) => {
               marginTop: hp(30),
             }}
           >
-            <Text>Record Not found</Text>
+            <Text>No Data Match</Text>
           </View>
         )}
       </View>

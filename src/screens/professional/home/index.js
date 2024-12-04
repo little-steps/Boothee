@@ -22,6 +22,8 @@ import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
 import SplashScreen from "react-native-splash-screen";
+import Icon1 from "react-native-vector-icons/Feather";
+
 import {
   ProfessionalHomeApi,
   UpdateTokenApi,
@@ -173,8 +175,10 @@ const Prohome = ({ navigation }) => {
       .then((res) => {
         setsalon(res.data?.salon);
         setprivates(res.data?.privatesuite);
-        LatLongDataAPI(token);
         setloding(false);
+        setTimeout(() => {
+          LatLongDataAPI(token);
+        }, 1000);
       })
       .catch((error) => {
         setloding(false);
@@ -208,7 +212,8 @@ const Prohome = ({ navigation }) => {
 
     const lat = parseFloat(latString);
     const long = parseFloat(longString);
-
+    // console.log(lat, long);
+    // return;
     const data = {
       lat: lat,
       lng: long,
@@ -268,7 +273,7 @@ const Prohome = ({ navigation }) => {
       FilterApi({ data, token })
         .then((res) => {
           setloding(false);
-          // console.log("___2222______", JSON.stringify(res));
+          console.log("___2222______", JSON.stringify(res));
           const results = res?.data?.role_1;
           if (btn == "Salons") {
             setsalon(results);
@@ -302,7 +307,7 @@ const Prohome = ({ navigation }) => {
         })
         .catch((error) => {
           setloding(false);
-          console.log(error);
+          console.log("????", error);
           setloding(false);
           if (error?.status == 404) {
             Toast.show(error?.data?.message);
@@ -555,7 +560,7 @@ const Prohome = ({ navigation }) => {
             <GooglePlacesAutocomplete
               placeholder="Search Location"
               minLength={2}
-              listViewDisplayed="auto"
+              // listViewDisplayed="auto"
               returnKeyType={"default"}
               fetchDetails={true}
               keyboardShouldPersistTaps={"handled"}
@@ -612,10 +617,19 @@ const Prohome = ({ navigation }) => {
                   flexDirection: "row",
                   alignItems: "center",
                   width: wp(40),
+                  marginBottom: hp(1.5),
                 }}
                 onPress={() => entercat(txt?.id)}
               >
-                <CheckBox
+                <Icon1
+                  name={
+                    filtercat?.includes(txt?.id) ? "check-square" : "square"
+                  }
+                  size={20}
+                  color={"grey"}
+                  style={{ marginRight: wp(2) }}
+                />
+                {/* <CheckBox
                   disabled={true}
                   value={filtercat?.includes(txt?.id) ? true : false}
                   onValueChange={() => console.log("first")}
@@ -624,7 +638,7 @@ const Prohome = ({ navigation }) => {
                   onFillColor="#000000"
                   boxType="square"
                   tintColors={{ true: Colors.main, false: Colors.black }}
-                />
+                /> */}
                 <Text
                   style={{
                     fontSize: 12,

@@ -27,7 +27,7 @@ const Viewprivatesuit = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
-  // console.log(":", userData);
+  console.log(":----", userData);
   const [urlArray, setUrlArray] = useState([]);
   const [visimg, setvisimg] = useState([]);
   const allcat = useSelector((state) => state?.user?.categories);
@@ -198,79 +198,34 @@ const Viewprivatesuit = ({ navigation }) => {
         <Text style={[styles.aboutTitle, { marginTop: hp(2) }]}>
           Available Units
         </Text>
-        <View
-          style={[
-            styles.box,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 1: </Text>{" "}
-            {userData.privateSuiteUnits[0]?.unitRent} Sqft
-          </Text>
+        {userData?.privateSuiteUnits?.map((obj, index) => (
+          <View
+            style={[
+              styles.box,
+              {
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: hp(1),
+              },
+            ]}
+          >
+            <Text style={styles.txtr}>
+              <Text style={styles.txtb}>Unit 1: </Text>{" "}
+              {userData.privateSuiteUnits[index]?.unitRent} Sqft
+            </Text>
 
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> $
-            {userData.privateSuiteUnits[0]?.unitSize}/mon
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.box,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 2: </Text>{" "}
-            {userData.privateSuiteUnits[1]?.unitRent} Sqft
-          </Text>
-
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent: </Text> ${" "}
-            {userData.privateSuiteUnits[1]?.unitSize}/mon
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.box,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 3: </Text>{" "}
-            {userData.privateSuiteUnits[2]?.unitRent} Sqft
-          </Text>
-
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> ${" "}
-            {userData.privateSuiteUnits[2]?.unitSize}/mon
-          </Text>
-        </View>
+            <Text style={styles.txtr}>
+              <Text style={styles.txtb}>Rent </Text> $
+              {userData.privateSuiteUnits[index]?.unitSize}/mon
+            </Text>
+          </View>
+        ))}
 
         <View
           style={[styles.header, { marginTop: hp(2), marginBottom: hp(0) }]}
         >
           <Text style={styles.top}>Private Suite Pictures</Text>
-          {/* <Text
-            style={styles.see}
-            onPress={() => navigation.navigate("seeallpic")}
-          >
-            See All
-          </Text> */}
         </View>
 
         <View

@@ -55,6 +55,7 @@ export default function index() {
   const auth = useSelector((state) => state?.user?.auth);
   const updates = useSelector((state) => state?.user?.updates);
   const userType = useSelector((state) => state?.user?.cat);
+  const tempauth = useSelector((state) => state?.user?.tempauth);
 
   const Stack = createNativeStackNavigator();
   return (
@@ -73,7 +74,34 @@ export default function index() {
           </>
         ) : null}
 
-        {auth == "" ? (
+        {tempauth != "" && auth == "" && updates == false ? (
+          <>
+            <Stack.Screen name="completeprofile" component={Completeprofile} />
+            <Stack.Screen
+              name="completeprofile2"
+              component={Completeprofile2}
+            />
+            <Stack.Screen name="location" component={Location} />
+            <Stack.Screen name="step1" component={Step1} />
+            <Stack.Screen name="step2" component={Step2} />
+            <Stack.Screen name="step3" component={Step3} />
+            <Stack.Screen name="privateprofile" component={Privateprofile} />
+            <Stack.Screen name="privateprofile2" component={Privateprofile2} />
+            <Stack.Screen name="pro" component={Pro} />
+            <Stack.Screen
+              name="subscriptionplan"
+              component={SubscriptionPlan}
+            />
+            <Stack.Screen name="aboutus" component={Aboutus} />
+            <Stack.Screen name="forgotfirst" component={Forgotfirst} />
+            <Stack.Screen name="forgotsecond" component={Forgotsecond} />
+            <Stack.Screen name="forgotthird" component={Forgotthird} />
+            <Stack.Screen name="stepsaloon" component={Stepsaloon} />
+            <Stack.Screen name="subscription" component={Subscription} />
+            <Stack.Screen name="privacy" component={Privacy} />
+          </>
+        ) : null}
+        {auth == "" && tempauth == "" ? (
           <>
             <Stack.Screen name="category" component={Category} />
             <Stack.Screen name="signin" component={Signin} />
@@ -145,9 +173,12 @@ export default function index() {
               name="privateprofiledetail"
               component={Privateprofiledetail}
             />
+            <Stack.Screen
+              name="subscriptionplan"
+              component={SubscriptionPlan}
+            />
           </>
         ) : null}
-
         {updates === true ? (
           <>
             <Stack.Screen name="completeprofile" component={Completeprofile} />

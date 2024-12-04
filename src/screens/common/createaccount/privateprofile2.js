@@ -39,6 +39,7 @@ const Privateprofile2 = ({ navigation, route }) => {
   const [img, setimg] = useState([]);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
+  const [updateimg, setupdateimg] = useState([]);
 
   const selectImages = () => {
     ImagePicker.openPicker({
@@ -47,13 +48,22 @@ const Privateprofile2 = ({ navigation, route }) => {
       height: 400,
       cropping: true,
     }).then((images) => {
-      const imagePaths = images.map((image) => image.path);
-      setimg(imagePaths);
+      if (updates == true) {
+        const imagePaths = images.map((image) => image.path);
+        setupdateimg(imagePaths);
+      } else {
+        const imagePaths = images.map((image) => image.path);
+        setimg(imagePaths);
+      }
     });
   };
   const removeimg = (ob) => {
     const filteredArray = img.filter((url) => url !== ob);
     setimg(filteredArray);
+  };
+  const updateremoveimg = (ob) => {
+    const filteredArray = updateimg?.filter((url) => url !== ob);
+    setupdateimg(filteredArray);
   };
 
   const validApi = () => {
@@ -64,14 +74,20 @@ const Privateprofile2 = ({ navigation, route }) => {
       setloding(false);
     } else {
       if (updates === true) {
-        setloding(false);
-
-        const routingData = {
-          ...codeData,
-        };
-        navigation.navigate(userType == "salon" ? "step3" : "privateprofile", {
-          routingData,
-        });
+        if (updateimg.length > 0) {
+          updateportfolio();
+        } else {
+          setloding(false);
+          const routingData = {
+            ...codeData,
+          };
+          navigation.navigate(
+            userType == "salon" ? "step3" : "privateprofile",
+            {
+              routingData,
+            }
+          );
+        }
       } else {
         const data = {
           ...codeData,
@@ -79,9 +95,7 @@ const Privateprofile2 = ({ navigation, route }) => {
 
         SignupOnboardApi({ data })
           .then((res) => {
-            setloding(false);
-
-            // console.log(res);
+            console.log(res);
             if (res.status === 200) {
               const id = res.data.userInformationId;
               uploadDocument(id);
@@ -96,6 +110,7 @@ const Privateprofile2 = ({ navigation, route }) => {
     }
   };
   const uploadDocument = async (id) => {
+    console.log("0000");
     const portfolioImages = img.map((img, index) => ({
       uri: img,
       type: "image/jpeg",
@@ -119,7 +134,7 @@ const Privateprofile2 = ({ navigation, route }) => {
     await SubmitDocumentApi({ data })
       .then((res) => {
         setloding(false);
-        // console.log("///////////", res);
+        console.log("///////////", res);
         Toast.show("User Created successfully");
         navigation.navigate(userType == "salon" ? "step3" : "privateprofile", {
           id,
@@ -127,7 +142,7 @@ const Privateprofile2 = ({ navigation, route }) => {
       })
       .catch((error) => {
         setloding(false);
-        // console.log("error in onboard", error);
+        console.log("error in onboard", error);
         seterr(error);
       });
   };
@@ -141,6 +156,37 @@ const Privateprofile2 = ({ navigation, route }) => {
       }
     }
   }, []);
+
+  const updateportfolio = async (ur) => {
+    const portfolioImages = updateimg?.map((img, index) => ({
+      uri: img,
+      type: "image/jpeg",
+      name: `image_${index}.jpg`,
+    }));
+
+    const data = new FormData();
+    data.append("userInformationId", userData?.userInformation?.id);
+    data.append("profile", null);
+    portfolioImages?.forEach((image) => {
+      data.append("portfolio", image);
+    });
+    data.append("cv", null);
+
+    await SubmitDocumentApi({ data })
+      .then((res) => {
+        setloding(false);
+        console.log("///////////---", res);
+        const routingData = {
+          ...codeData,
+        };
+        navigation.navigate("step3", { routingData });
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("=======update", error);
+        seterr(error);
+      });
+  };
 
   const updateImage = async (token) => {
     const checkimgurl = img.includes("https://boothee");
@@ -162,6 +208,7 @@ const Privateprofile2 = ({ navigation, route }) => {
       data.append("file", profile);
       await UpdateProfilePorfolioAPI({ token, data })
         .then((res) => {
+          console.log(res);
           setloding(false);
           if (userType == "professional" && img === "") {
             seterr("Please upload your profile picture");
@@ -255,6 +302,22 @@ const Privateprofile2 = ({ navigation, route }) => {
               </View>
             ))
           : null}
+        {updateimg?.length > 0 &&
+          updateimg?.map((obj) => (
+            <View style={styles.mainimg}>
+              <Image
+                source={{ uri: obj }}
+                resizeMode="cover"
+                style={styles.smallimg}
+              />
+              <TouchableOpacity
+                style={styles.cross}
+                onPress={() => updateremoveimg(obj)}
+              >
+                <Icon2 name="cross" size={17} color="white" />
+              </TouchableOpacity>
+            </View>
+          ))}
       </View>
       <Text
         style={{

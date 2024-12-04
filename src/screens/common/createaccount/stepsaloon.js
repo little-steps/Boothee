@@ -18,6 +18,7 @@ import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
 import { GetCategoriesApi } from "../../../apis";
 import Loader from "../../../component/loader";
+import Toast from "react-native-simple-toast";
 
 const Stepsaloon = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
@@ -67,6 +68,10 @@ const Stepsaloon = ({ navigation, route }) => {
   };
 
   const handleContinue = () => {
+    if (selectedCategoriesState.length == 0) {
+      Toast.show("Please select atleast one category");
+      return;
+    }
     const data = selectedCategoriesState.join(",");
     const routingData = {
       ...codeData,

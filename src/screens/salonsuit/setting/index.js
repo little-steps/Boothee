@@ -79,11 +79,11 @@ const Setting = ({ navigation }) => {
 
           <Icon name="keyboard-arrow-right" size={20} color={"black"} />
         </TouchableOpacity>
-        <TouchableOpacity style={styles.buttonMain}>
+        {/* <TouchableOpacity style={styles.buttonMain}>
           <Text style={styles.buttonTextMain}>FAQs</Text>
 
           <Icon name="keyboard-arrow-right" size={20} color={"black"} />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         <TouchableOpacity
           style={styles.buttonMain}

@@ -162,7 +162,15 @@ const Privateprofiledetail = ({ navigation, route }) => {
             marginTop: hp(3),
           }}
         >
-          <TouchableOpacity onPress={() => navigation.navigate("chat")}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("mesg", {
+                userId: userinfo?.id,
+                profileimg: userinfo?.UserInformation?.profile,
+                name: userinfo?.fullName,
+              })
+            }
+          >
             <Image
               source={images.message}
               style={styles.message}
@@ -335,12 +343,12 @@ const Privateprofiledetail = ({ navigation, route }) => {
 
         <View style={[styles.header, { marginTop: hp(2) }]}>
           <Text style={styles.top}>Private Suite Pictures</Text>
-          <Text
+          {/* <Text
             style={styles.see}
             onPress={() => navigation.navigate("seeallpic")}
           >
             See All
-          </Text>
+          </Text> */}
         </View>
 
         <View

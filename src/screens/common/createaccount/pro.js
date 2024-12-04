@@ -107,11 +107,7 @@ const Pro = ({ navigation, route }) => {
     }
     setloding(true);
 
-    if (pdf == "") {
-      Toast.show("Please upload your cv");
-      setloding(false);
-      return;
-    } else if (img.length == 0) {
+    if (img.length == 0) {
       Toast.show("Please upload your portfolio");
       setloding(false);
       return;
@@ -154,13 +150,14 @@ const Pro = ({ navigation, route }) => {
       type: "application/pdf", // MIME type for PDF
       name: "document.pdf", // Name of the PDF file
     };
+
     const data = new FormData();
     data.append("userInformationId", id);
     data.append("profile", codeData?.profile != undefined ? profiles : null);
     portfolioImages?.forEach((image) => {
       data.append("portfolio", image);
     });
-    data.append("cv", cvis);
+    data.append("cv", pdf == "" ? null : cvis);
     console.log(profiles);
     await SubmitDocumentApi({ data })
       .then((res) => {

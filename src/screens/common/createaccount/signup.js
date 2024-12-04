@@ -45,6 +45,7 @@ const Signup = ({ navigation }) => {
   const [showpass, setshowpass] = useState(false);
   const [showcon, setshowcon] = useState(false);
   const [soc, setsoc] = useState(false);
+  console.log(soc);
   const validApi = () => {
     const roleId = userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
     let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
@@ -75,10 +76,11 @@ const Signup = ({ navigation }) => {
           console.log("res ofsignupapi", res);
           const cd = res?.data?.verificationCode;
           if (res.status === 201) {
-            dispatch(userAction.tempauth(res.data.token));
+            const tken = res.data.token;
+            // dispatch(userAction.tempauth(res.data.token));
             const id = res.data.userId;
             Toast.show("User Created successfully");
-            navigation.navigate("verifyemail", { mail, id, cd });
+            navigation.navigate("verifyemail", { mail, id, cd, tken });
           }
         })
         .catch((error) => {
@@ -217,7 +219,7 @@ const Signup = ({ navigation }) => {
           />
           <TouchableOpacity
             onPress={() => setshowpass(!showpass)}
-            disabled={soc ? false : true}
+            disabled={!soc ? false : true}
           >
             <Icon
               name={!showpass ? "visibility-off" : "visibility"}
@@ -240,7 +242,7 @@ const Signup = ({ navigation }) => {
           />
           <TouchableOpacity
             onPress={() => setshowcon(!showcon)}
-            disabled={soc ? false : true}
+            disabled={!soc ? false : true}
           >
             <Icon
               name={!showcon ? "visibility-off" : "visibility"}
@@ -284,13 +286,7 @@ const Signup = ({ navigation }) => {
               style={styles.icn}
             />
           </TouchableOpacity>
-          {/* <TouchableOpacity>
-            <Image
-              source={images.facebook}
-              resizeMode="contain"
-              style={styles.icn}
-            />
-          </TouchableOpacity> */}
+
           {Platform.OS == "ios" ? (
             <TouchableOpacity onPress={() => handleAppleSignIn()}>
               <Image

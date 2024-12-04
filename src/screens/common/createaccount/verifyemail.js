@@ -26,11 +26,15 @@ import Icon from "react-native-vector-icons/MaterialIcons";
 import Toast from "react-native-simple-toast";
 import Loader from "../../../component/loader";
 import { AuthVerifyApi } from "../../../apis";
+import { useDispatch, useSelector } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
 
 const CELL_COUNT = 4;
 const Verifyemail = ({ navigation, route }) => {
+  const dispatch = useDispatch();
   const email = route.params?.mail;
   const userId = route.params?.id;
+  const temptoken = route.params?.tken;
   const cod = route.params?.cd;
   const [value, setValue] = useState("");
   const ref = useBlurOnFulfill({ value, cellCount: CELL_COUNT });
@@ -55,6 +59,8 @@ const Verifyemail = ({ navigation, route }) => {
           setloding(false);
           navigation.navigate("completeprofile", { userId });
           Toast.show("Verified successfully");
+          dispatch(userAction.tempauth(temptoken));
+          dispatch(userAction.tempuserid(userId));
         })
         .catch((error) => {
           setloding(false);

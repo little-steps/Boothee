@@ -11,6 +11,7 @@ const MyUserCArt = createSlice({
     userdata: {},
     categories: [],
     notisend: true,
+    userid: "",
   },
   reducers: {
     updating: (state, action) => {
@@ -36,6 +37,9 @@ const MyUserCArt = createSlice({
     },
     enablenoti: (state, action) => {
       state.notisend = action.payload;
+    },
+    tempuserid: (state, action) => {
+      state.userid = action.payload;
     },
   },
 });
