@@ -193,7 +193,7 @@ const Step3 = ({ navigation, route }) => {
       ) {
         setloding(false);
 
-        seterr("All fields  are required");
+        Toast.show("All fields  are required");
       } else {
         const data = {
           userInformationId,

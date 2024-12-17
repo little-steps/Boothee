@@ -207,7 +207,7 @@ const Home = ({ navigation }) => {
   //     ],
   //   },
   // ];
-
+  console.log(homedata?.topmatches);
   const GetHomeData = (token) => {
     setloding(true);
     ProfessionalHomeApi({ token })
@@ -226,30 +226,32 @@ const Home = ({ navigation }) => {
       style={styles.main}
       onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
     >
-      <ImageBackground
-        source={item?.img != "" ? { uri: item?.img } : images.toppic}
-        resizeMode="cover"
-        imageStyle={{ borderRadius: wp(5) }}
-        style={styles.toppic}
-      >
-        <Image
-          source={images.blur2}
-          style={{ width: wp(42), height: hp(4) }}
+      <View style={styles.subsub}>
+        <ImageBackground
+          source={item?.img != "" ? { uri: item?.img } : images.toppic}
           resizeMode="cover"
-        />
-      </ImageBackground>
-      <Text
-        style={{
-          position: "absolute",
-          bottom: hp(0),
-          color: Colors.white,
-          fontFamily: fonts.regular,
-          fontSize: 12,
-          left: wp(12),
-        }}
-      >
-        {item?.matchpercentage} % Match
-      </Text>
+          imageStyle={{ borderRadius: wp(5) }}
+          style={styles.toppic}
+        >
+          <Image
+            source={images.blur}
+            style={{ width: wp(42), height: hp(4) }}
+            resizeMode="cover"
+          />
+        </ImageBackground>
+        <Text
+          style={{
+            position: "absolute",
+            bottom: hp(0.5),
+            color: Colors.black,
+            fontFamily: fonts.regular,
+            fontSize: 12,
+            left: wp(12),
+          }}
+        >
+          {item?.matchpercentage} % Match
+        </Text>
+      </View>
       <Text style={styles.name}>{item?.name.split(" ")[0]}</Text>
       <Text style={styles.desg}>{checkcat(item.categoriesId)}</Text>
       <View
@@ -271,7 +273,7 @@ const Home = ({ navigation }) => {
       <View style={styles.sub2}>
         <ImageBackground
           source={item?.img != "" ? { uri: item?.img } : images.home}
-          resizeMode="contain"
+          resizeMode="cover"
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
         >
@@ -308,10 +310,7 @@ const Home = ({ navigation }) => {
     </TouchableOpacity>
   );
   useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
-      GetHomeData(token);
-    });
-    return unsubscribe;
+    GetHomeData(token);
   }, []);
   useEffect(() => {
     const fetchFCMToken = async () => {
@@ -437,7 +436,7 @@ const Home = ({ navigation }) => {
           source={
             userData?.userInformation?.profile != ""
               ? { uri: userData?.userInformation?.profile }
-              : images.man
+              : images.psp
           }
           style={styles.imgo}
           resizeMode="cover"
@@ -816,6 +815,7 @@ const styles = StyleSheet.create({
     height: hp(28),
     marginRight: wp(5),
     marginTop: hp(1),
+    // marginBottom: hp(2),
   },
   sub: {
     width: wp(41),
@@ -852,7 +852,7 @@ const styles = StyleSheet.create({
   },
   blur2: {
     width: wp(27),
-    height: hp(2.68),
+    height: hp(2.6),
     overflow: "hidden",
   },
   main2: {
@@ -860,6 +860,13 @@ const styles = StyleSheet.create({
     height: hp(21),
     marginBottom: hp(2),
     marginRight: wp(5),
+  },
+  subsub: {
+    width: wp(42),
+    height: hp(28),
+    marginRight: wp(10),
+    overflow: "hidden",
+    borderRadius: wp(3),
   },
   sub2: {
     width: wp(27),

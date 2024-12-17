@@ -112,7 +112,7 @@ const Viewprivatesuit = ({ navigation }) => {
           source={
             userData?.userInformation?.profile != ""
               ? { uri: userData?.userInformation?.profile }
-              : profileData.image
+              : images.psp
           }
           style={styles.profileImage}
         />
@@ -259,7 +259,7 @@ const Viewprivatesuit = ({ navigation }) => {
                           key={index}
                           source={{ uri: obj }}
                           style={styles.tt}
-                          resizeMode="contain"
+                          resizeMode="cover"
                         />
                       );
                     })
@@ -285,6 +285,7 @@ const styles = StyleSheet.create({
     width: wp(28),
     height: hp(16),
     marginRight: wp(2),
+    marginBottom: hp(1),
   },
   box: {
     width: wp(90),

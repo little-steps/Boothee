@@ -18,6 +18,7 @@ import ImagePicker from "react-native-image-crop-picker";
 import { useSelector } from "react-redux";
 import { UpdateProfilePorfolioAPI } from "../../../apis";
 import Loader from "../../../component/loader";
+import { Image as compressImage } from "react-native-compressor";
 
 const Step2 = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
@@ -44,8 +45,14 @@ const Step2 = ({ navigation, route }) => {
     ImagePicker.openPicker({
       width: 300,
       height: 400,
-    }).then((image) => {
-      setimg(image.path);
+    }).then(async (image) => {
+      const compressedImageUri = await compressImage.compress(image.path, {
+        compressionMethod: "auto",
+        quality: 0.5,
+        maxWidth: 800,
+        maxHeight: 600,
+      });
+      setimg(compressedImageUri);
     });
   };
 

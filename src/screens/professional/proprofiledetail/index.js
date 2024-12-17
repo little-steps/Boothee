@@ -10,6 +10,8 @@ import {
   StatusBar,
   Platform,
   PermissionsAndroid,
+  Modal,
+  Dimensions,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon2 from "react-native-vector-icons/Ionicons";
@@ -19,6 +21,7 @@ import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector, useDispatch } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
+
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -27,6 +30,7 @@ import Loader from "../../../component/loader";
 import ImageView from "react-native-image-viewing";
 import Toast from "react-native-simple-toast";
 import RNFS from "react-native-fs";
+import Pdf from "react-native-pdf";
 
 const Proprofiledetail = ({ navigation }) => {
   const [urlArray, setUrlArray] = useState([]);
@@ -38,6 +42,16 @@ const Proprofiledetail = ({ navigation }) => {
   const [loding, setloding] = useState(false);
   const dispatch = useDispatch();
   const weekdata = userData?.userInformation?.SalaryExps[0].workingDays;
+  const [isModalVisible, setModalVisible] = useState(false);
+
+  const openPdf = () => {
+    if (userData?.userInformation?.cvUrl !== "") {
+      setModalVisible(true);
+    } else {
+      Toast.show("This User have no CV");
+    }
+  };
+  const closePdf = () => setModalVisible(false);
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -295,7 +309,7 @@ const Proprofiledetail = ({ navigation }) => {
           source={
             userData?.userInformation?.profile != ""
               ? { uri: userData?.userInformation?.profile }
-              : profileData.image
+              : images.psp
           }
           style={styles.profileImage}
         />
@@ -308,12 +322,16 @@ const Proprofiledetail = ({ navigation }) => {
         <TouchableOpacity
           style={styles.messageButton}
           onPress={() =>
-            userData?.userInformation?.cvUrl == ""
+            Platform.OS == "ios"
+              ? openPdf()
+              : userData?.userInformation?.cvUrl == ""
               ? Toast.show("This user have no cv")
               : downloadPDF(userData?.userInformation?.cvUrl)
           }
         >
-          <Text style={styles.messageText}>Download CV</Text>
+          <Text style={styles.messageText}>
+            {Platform.OS == "ios" ? "View CV" : "Download CV"}
+          </Text>
         </TouchableOpacity>
         {/* <Button text="Download Cv" top="2" wid="90" bor="2" btom="2" /> */}
         <Text style={styles.aboutTitle}>About</Text>
@@ -678,20 +696,19 @@ const Proprofiledetail = ({ navigation }) => {
           </View>
         </View>
 
-        <View style={styles.header}>
+        <View style={[styles.header, { marginBottom: 0 }]}>
           <Text style={styles.top}>Portfolio</Text>
-          {/* <Text
-            style={styles.see}
-            onPress={() => navigation.navigate("seeallpic")}
-          >
-            See All
-          </Text> */}
         </View>
 
         <View
           style={[
             styles.header,
-            { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
+            {
+              marginTop: 0,
+              marginBottom: hp(5),
+              flexWrap: "wrap",
+              marginBottom: 0,
+            },
           ]}
         >
           {urlArray.length > 0 ? (
@@ -710,7 +727,7 @@ const Proprofiledetail = ({ navigation }) => {
                           key={index}
                           source={{ uri: obj }}
                           style={styles.tt}
-                          resizeMode="contain"
+                          resizeMode="cover"
                         />
                       );
                     })
@@ -726,16 +743,54 @@ const Proprofiledetail = ({ navigation }) => {
           ) : null}
         </View>
       </ScrollView>
+      <Modal visible={isModalVisible} animationType="slide">
+        <View style={styles.modalContainer}>
+          <Pdf
+            source={{ uri: userData?.userInformation?.cvUrl, cache: true }}
+            style={styles.pdf}
+          />
+          <TouchableOpacity style={styles.close} onPress={() => closePdf()}>
+            <Icon name="close" size={18} color={Colors.white} />
+          </TouchableOpacity>
+        </View>
+      </Modal>
+
       <Loader status={loding} />
     </View>
   );
 };
 export default Proprofiledetail;
 const styles = StyleSheet.create({
+  close: {
+    width: wp(6),
+    height: wp(6),
+    position: "absolute",
+    borderRadius: wp(3),
+    backgroundColor: "red",
+    right: wp(-2),
+    alignItems: "center",
+    justifyContent: "center",
+    top: hp(-1),
+  },
+  modalContainer: {
+    alignSelf: "center",
+    backgroundColor: "white",
+    width: wp(90),
+    height: hp(80),
+    borderWidth: 2,
+    borderColor: Colors.placeholder,
+    marginTop: hp(10),
+    borderRadius: wp(2),
+  },
+  pdf: {
+    width: wp(89),
+    height: hp(78),
+  },
   tt: {
     width: wp(28),
     height: hp(15),
     marginRight: wp(2),
+    marginBottom: hp(1),
   },
   label: {
     fontSize: 16,

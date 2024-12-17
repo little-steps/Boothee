@@ -143,7 +143,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
           source={
             userinfo?.UserInformation?.profile != ""
               ? { uri: userinfo?.UserInformation?.profile }
-              : images.salon
+              : images.psp
           }
           style={styles.profileImage}
         />

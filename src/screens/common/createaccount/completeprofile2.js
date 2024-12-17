@@ -31,8 +31,12 @@ const Completeprofile2 = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const codeData = route.params?.routingData;
   const [check, setcheck] = useState(false);
+  const [origin, setOrigin] = useState({
+    latitude: 0,
+    longitude: 0,
+  });
   // Geocoder.init("AIzaSyAnrVifLlXFcDCqXw0Q2F3eBPW7eDojIsY");
-  Geocoder.init("AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU");
+  Geocoder.init("AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4");
   const [loding, setloding] = useState(false);
   const [address, setaddress] = useState();
   const [city, setcity] = useState();
@@ -40,23 +44,36 @@ const Completeprofile2 = ({ navigation, route }) => {
   const userData = useSelector((state) => state?.user?.userdata);
   const getLocation = async () => {
     setloding(true);
-    await getCityAndCountry(origin.latitude, origin.longitude).then((dt) => {
+    if (city !== undefined) {
       const cudata = {
         locCoordinates: `${origin.latitude},${origin.longitude}`,
-        state: dt?.country,
-        city: dt?.city,
+        state: country,
+        city: city,
       };
       const routingData = {
         ...codeData,
         ...cudata,
       };
 
-      // console.log("[[[[[[[", routingData);
       setloding(false);
       navigation.navigate("step1", { routingData });
-    });
-  };
+    } else {
+      await getCityAndCountry(origin.latitude, origin.longitude).then((dt) => {
+        const cudata = {
+          locCoordinates: `${origin.latitude},${origin.longitude}`,
+          state: dt?.country,
+          city: dt?.city,
+        };
+        const routingData = {
+          ...codeData,
+          ...cudata,
+        };
 
+        setloding(false);
+        navigation.navigate("step1", { routingData });
+      });
+    }
+  };
   const getCityAndCountry = async (latitude, longitude) => {
     // console.log("::");
     try {
@@ -82,11 +99,6 @@ const Completeprofile2 = ({ navigation, route }) => {
     }
   };
 
-  const [origin, setOrigin] = useState({
-    latitude: 0,
-    longitude: 0,
-  });
-  console.log(origin);
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       setloding(true);
@@ -256,7 +268,7 @@ const Completeprofile2 = ({ navigation, route }) => {
               language: "en",
             }}
             onPress={(data, details = null) => {
-              console.log(details);
+              console.log("*(*(*(*", details);
               setaddress(data.description);
               setOrigin({
                 latitude: details?.geometry?.location?.lat,

@@ -28,6 +28,8 @@ import {
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
+import { Image as compressImage } from "react-native-compressor";
+
 const Privateprofile2 = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
   const userData = useSelector((state) => state?.user?.userdata);
@@ -43,16 +45,36 @@ const Privateprofile2 = ({ navigation, route }) => {
 
   const selectImages = () => {
     ImagePicker.openPicker({
-      multiple: true, // Allow multiple image selection
+      multiple: true,
       width: 300,
       height: 400,
       cropping: true,
-    }).then((images) => {
+    }).then(async (images) => {
       if (updates == true) {
-        const imagePaths = images.map((image) => image.path);
+        const imagePaths = await Promise.all(
+          images.map(async (image) => {
+            const compressedImage = await compressImage.compress(image.path, {
+              compressionMethod: "auto",
+              quality: 0.5,
+              maxWidth: 800,
+              maxHeight: 600,
+            });
+            return compressedImage; // Return the compressed image path
+          })
+        );
         setupdateimg(imagePaths);
       } else {
-        const imagePaths = images.map((image) => image.path);
+        const imagePaths = await Promise.all(
+          images.map(async (image) => {
+            const compressedImage = await compressImage.compress(image.path, {
+              compressionMethod: "auto",
+              quality: 0.5,
+              maxWidth: 800,
+              maxHeight: 600,
+            });
+            return compressedImage; // Return the compressed image path
+          })
+        );
         setimg(imagePaths);
       }
     });
@@ -284,8 +306,8 @@ const Privateprofile2 = ({ navigation, route }) => {
 
       <View style={styles.imgview}>
         {img.length != 0
-          ? img.map((obj) => (
-              <View style={styles.mainimg}>
+          ? img.map((obj, index) => (
+              <View style={styles.mainimg} key={index}>
                 <Image
                   source={{ uri: obj }}
                   resizeMode="cover"
@@ -303,8 +325,8 @@ const Privateprofile2 = ({ navigation, route }) => {
             ))
           : null}
         {updateimg?.length > 0 &&
-          updateimg?.map((obj) => (
-            <View style={styles.mainimg}>
+          updateimg?.map((obj, index) => (
+            <View style={styles.mainimg} key={index}>
               <Image
                 source={{ uri: obj }}
                 resizeMode="cover"

@@ -26,6 +26,7 @@ import {
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
+import { Image as compressImage, FileSystem } from "react-native-compressor";
 
 const Pro = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
@@ -39,19 +40,38 @@ const Pro = ({ navigation, route }) => {
   const [pdf, setpdf] = useState(cv == undefined ? "" : cv);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
-  console.log(userData?.userInformation?.id);
-
+  console.log(img);
   const selectImages = () => {
     ImagePicker.openPicker({
-      multiple: true, // Allow multiple image selection
+      multiple: true,
       width: 300,
       height: 400,
-    }).then((images) => {
+    }).then(async (images) => {
       if (updates == true) {
-        const imagePaths = images.map((image) => image.path);
+        const imagePaths = await Promise.all(
+          images.map(async (image) => {
+            const compressedImage = await compressImage.compress(image.path, {
+              compressionMethod: "auto",
+              quality: 0.5,
+              maxWidth: 800,
+              maxHeight: 600,
+            });
+            return compressedImage;
+          })
+        );
         setupdateimg(imagePaths);
       } else {
-        const imagePaths = images.map((image) => image.path);
+        const imagePaths = await Promise.all(
+          images.map(async (image) => {
+            const compressedImage = await compressImage.compress(image.path, {
+              compressionMethod: "auto",
+              quality: 0.5,
+              maxWidth: 800,
+              maxHeight: 600,
+            });
+            return compressedImage;
+          })
+        );
         setimg(imagePaths);
       }
     });
@@ -69,7 +89,6 @@ const Pro = ({ navigation, route }) => {
       const res = await DocumentPicker.pick({
         type: [DocumentPicker.types.pdf],
       });
-
       if (updates == true) {
         updatePdf(res[0]?.uri);
       } else {
@@ -158,7 +177,6 @@ const Pro = ({ navigation, route }) => {
       data.append("portfolio", image);
     });
     data.append("cv", pdf == "" ? null : cvis);
-    console.log(profiles);
     await SubmitDocumentApi({ data })
       .then((res) => {
         setloding(false);
@@ -318,11 +336,11 @@ const Pro = ({ navigation, route }) => {
           </Text>
         ) : (
           <>
-            {img?.map((obj) => (
-              <View style={styles.mainimg}>
+            {img?.map((obj, index) => (
+              <View style={styles.mainimg} key={index}>
                 <Image
                   source={{ uri: obj }}
-                  resizeMode="contain"
+                  resizeMode="cover"
                   style={styles.smallimg}
                 />
                 <TouchableOpacity

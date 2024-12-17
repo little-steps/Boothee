@@ -68,30 +68,32 @@ const Prohome = ({ navigation }) => {
         )
       }
     >
-      <ImageBackground
-        source={item?.img != "" ? { uri: item?.img } : images.private}
-        resizeMode="contian"
-        imageStyle={{ borderRadius: wp(5) }}
-        style={styles.toppic}
-      >
-        <Image
-          source={images.blur2}
-          style={{ width: wp(42), height: hp(4) }}
-          resizeMode="contian"
-        />
-      </ImageBackground>
-      <Text
-        style={{
-          position: "absolute",
-          bottom: hp(0),
-          color: Colors.white,
-          fontFamily: fonts.regular,
-          fontSize: 12,
-          left: wp(12),
-        }}
-      >
-        {item?.matchpercentage} % Match
-      </Text>
+      <View style={styles.subsub}>
+        <ImageBackground
+          source={item?.img != "" ? { uri: item?.img } : images.private}
+          resizeMode="cover"
+          imageStyle={{ borderRadius: wp(5) }}
+          style={styles.toppic}
+        >
+          <Image
+            source={images.blur}
+            style={{ width: wp(42), height: hp(4) }}
+            resizeMode="contian"
+          />
+        </ImageBackground>
+        <Text
+          style={{
+            position: "absolute",
+            bottom: hp(0.5),
+            color: Colors.black,
+            fontFamily: fonts.regular,
+            fontSize: 12,
+            left: wp(12),
+          }}
+        >
+          {item?.matchpercentage} % Match
+        </Text>
+      </View>
       <Text style={styles.name}>{item?.name}</Text>
       <View
         style={[
@@ -123,7 +125,7 @@ const Prohome = ({ navigation }) => {
           style={styles.homeimg2}
         >
           <Image
-            source={images.blur2}
+            source={images.blur}
             style={styles.blur2}
             resizeMode="contain"
           />
@@ -132,7 +134,7 @@ const Prohome = ({ navigation }) => {
           style={{
             position: "absolute",
             bottom: hp(0.6),
-            color: Colors.white,
+            color: Colors.black,
             fontFamily: fonts.regular,
             fontSize: 8,
             left: wp(7),
@@ -149,15 +151,12 @@ const Prohome = ({ navigation }) => {
         ]}
       >
         <Icon name="location-pin" size={15} color={Colors.black} />
-        <Text style={styles.loc}>{item?.name}</Text>
+        <Text style={styles.loc}>{item?.location}</Text>
       </View>
     </TouchableOpacity>
   );
   useEffect(() => {
-    const unsubscribe = navigation.addListener("focus", () => {
-      GetHomeData(token);
-    });
-    return unsubscribe;
+    GetHomeData(token);
   }, []);
   const getcat = () => {
     GetCategoriesApi({})
@@ -315,6 +314,7 @@ const Prohome = ({ navigation }) => {
         });
     }
   };
+  console.log(privates?.nearme);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -337,10 +337,10 @@ const Prohome = ({ navigation }) => {
             source={
               userData?.userInformation?.profile != ""
                 ? { uri: userData?.userInformation?.profile }
-                : images.man
+                : images.psp
             }
             style={styles.img1}
-            resizeMode="contain"
+            resizeMode="cover"
           />
           <View
             style={{
@@ -681,6 +681,13 @@ const styles = StyleSheet.create({
     height: hp(6),
     zIndex: 1,
   },
+  subsub: {
+    width: wp(42),
+    height: hp(28),
+    marginRight: wp(10),
+    overflow: "hidden",
+    borderRadius: wp(3),
+  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -806,7 +813,7 @@ const styles = StyleSheet.create({
   },
   blur2: {
     width: wp(27),
-    height: hp(2.68),
+    height: hp(2.6),
     overflow: "hidden",
   },
   main2: {

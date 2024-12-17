@@ -149,7 +149,7 @@ const ViewSaloon = ({ navigation }) => {
           source={
             userData?.userInformation?.profile != ""
               ? { uri: userData?.userInformation?.profile }
-              : images.man
+              : images.psp
           }
           style={styles.profileImage}
         />
@@ -641,7 +641,7 @@ const ViewSaloon = ({ navigation }) => {
                         key={index}
                         source={{ uri: obj }}
                         style={styles.tt}
-                        resizeMode="contain"
+                        resizeMode="cover"
                       />
                     );
                   })
@@ -667,6 +667,7 @@ const styles = StyleSheet.create({
     width: wp(28),
     height: hp(15),
     marginRight: wp(2),
+    marginBottom: hp(1),
   },
   label: {
     fontSize: 16,
