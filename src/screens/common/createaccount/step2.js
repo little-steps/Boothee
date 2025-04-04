@@ -55,46 +55,50 @@ const Step2 = ({ navigation, route }) => {
       setimg(compressedImageUri);
     });
   };
-
+  // console.log(img);
   const updateImage = async (token) => {
-    const checkimgurl = img.includes("https://boothee");
-    if (checkimgurl == true) {
-      const routingData = {
-        ...codeData,
-      };
-      navigation.navigate("aboutus", { routingData });
+    // const routingData = {
+    //   ...codeData,
+    // };
+    // navigation.navigate("aboutus", { routingData });
+    // return;
+    if (userType == "professional" && img == "") {
+      seterr("Please upload your profile picture");
     } else {
-      setloding(true);
-      const profile = {
-        uri: img,
-        type: "image/jpeg",
-        name: "image.jpg",
-      };
-      const data = new FormData();
-      data.append("type", "profile");
-      data.append("action", "update");
-      data.append("file", profile);
-      await UpdateProfilePorfolioAPI({ token, data })
-        .then((res) => {
-          setloding(false);
-          if (userType == "professional" && img === "") {
-            seterr("Please upload your profile picture");
-          } else {
+      const checkimgurl = img.includes("https://boothee");
+      if (checkimgurl == true) {
+        const routingData = {
+          ...codeData,
+        };
+        navigation.navigate("aboutus", { routingData });
+      } else {
+        setloding(true);
+        const profile = {
+          uri: img,
+          type: "image/jpg",
+          name: "imagewww.jpg",
+        };
+        const data = new FormData();
+        data.append("type", "profile");
+        data.append("action", "update");
+        data.append("file", profile);
+        data.append("imageUrl", userData?.userInformation?.profile);
+        await UpdateProfilePorfolioAPI({ token, data })
+          .then((res) => {
+            console.log("++++++++++++++++++++++++++++++", res);
+            setloding(false);
             const routingData = {
               ...codeData,
-              profile: img,
             };
             navigation.navigate("aboutus", { routingData });
-          }
-        })
-        .catch((error) => {
-          setloding(false);
-          console.log("error in onboard", error);
-        });
+          })
+          .catch((error) => {
+            setloding(false);
+            console.log("error in onboard", error);
+          });
+      }
     }
   };
-
-  // console.log(img);
 
   return (
     <View style={styles.container}>

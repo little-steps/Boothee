@@ -78,6 +78,7 @@ const Signin = ({ navigation }) => {
           }
         })
         .catch((error) => {
+          console.log(error);
           setloding(false);
           seterr(error?.message);
         });

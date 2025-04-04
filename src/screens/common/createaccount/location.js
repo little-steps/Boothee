@@ -81,7 +81,7 @@ const Location = ({ navigation }) => {
             },
           }}
           query={{
-            key: "AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4",
+            key: "AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU",
             language: "en",
           }}
           onPress={(data, details = null) => {

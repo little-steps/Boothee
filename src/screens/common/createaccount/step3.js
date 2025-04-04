@@ -171,7 +171,8 @@ const Step3 = ({ navigation, route }) => {
           console.log(":::", res);
           setloding(false);
           if (res.status === 201) {
-            getuser(temptoken);
+            // getuser(temptoken);
+            navigation.navigate("subscription", userInformationId);
             Toast.show("User Created successfully");
           }
         })
@@ -180,6 +181,50 @@ const Step3 = ({ navigation, route }) => {
           console.log("error sssin onboard", error);
           seterr(error.message);
         });
+    } else if (updates === false && userType === "salon") {
+      if (
+        !spBooth ||
+        !spCom ||
+        !spSalary ||
+        !spHour ||
+        !spLease ||
+        totaldays.length == 0 ||
+        !startTime ||
+        !endTime
+      ) {
+        setloding(false);
+
+        Toast.show("All fields  are required");
+      } else {
+        const data = {
+          userInformationId,
+          boothRent: spBooth,
+          commission: spCom,
+          salary: spSalary,
+          hourly: spHour,
+          leaseFee: spLease,
+          workingDays: totaldays.join(","),
+          startTime: startTime,
+          endTime: endTime,
+        };
+
+        SignupOnboardfinancialApi({ data })
+          .then((res) => {
+            setloding(false);
+            if (res.status === 200) {
+              // getuser(temptoken);
+              navigation.navigate("subscription", userInformationId);
+
+              Toast.show("User Created successfully");
+            }
+          })
+          .catch((error) => {
+            setloding(false);
+            //  navigation.navigate("step3", { routingData });
+            console.log("error in onboard", error);
+            seterr(error.message);
+          });
+      }
     } else {
       if (
         !spBooth ||
@@ -428,6 +473,7 @@ const Step3 = ({ navigation, route }) => {
                   value={spBooth}
                   placeholder="$0.00/ Week"
                   placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
                 />
               </View>
 
@@ -441,6 +487,7 @@ const Step3 = ({ navigation, route }) => {
                   value={spCom}
                   placeholder="0%"
                   placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
                 />
               </View>
 
@@ -454,6 +501,7 @@ const Step3 = ({ navigation, route }) => {
                   value={spSalary}
                   placeholder="$0.00/Month"
                   placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
                 />
               </View>
 
@@ -467,6 +515,7 @@ const Step3 = ({ navigation, route }) => {
                   value={spHour}
                   placeholder="$0.00/Hour"
                   placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
                 />
               </View>
 
@@ -480,6 +529,7 @@ const Step3 = ({ navigation, route }) => {
                   value={spLease}
                   placeholder="$0.00/Month"
                   placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
                 />
               </View>
 

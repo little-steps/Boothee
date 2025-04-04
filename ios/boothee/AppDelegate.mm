@@ -9,7 +9,7 @@
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
   self.moduleName = @"boothee";
- [GMSServices provideAPIKey:@"AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU"]; // add this line using the api key obtained from Google Console
+ [GMSServices provideAPIKey:@"AIzaSyAjjpoidZa_tUBhrnSAdRTzw4hUhV7L1W0"]; // add this line using the api key obtained from Google Console
 
 //  -----------------noti
   if ([UNUserNotificationCenter class] != nil) {

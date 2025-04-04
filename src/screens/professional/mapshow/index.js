@@ -15,7 +15,7 @@ import {
 } from "react-native-responsive-screen";
 import { useSelector } from "react-redux";
 import Button from "../../../component/button";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
+import MapView, { Marker, Callout, PROVIDER_GOOGLE } from "react-native-maps";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 import { GetUserLatLongHomeAPI } from "../../../apis";
@@ -27,7 +27,7 @@ const Maplocation = ({ navigation, route }) => {
   const [loding, setloding] = useState(false);
   const token = useSelector((state) => state?.user?.auth);
 
-  console.log(locationList);
+  // console.log(locationList);
   const LatLongDataAPI = async (token) => {
     setloding(true);
     const lat = parseFloat(latitude);
@@ -39,7 +39,7 @@ const Maplocation = ({ navigation, route }) => {
     };
     await GetUserLatLongHomeAPI({ token, data })
       .then((res) => {
-        console.log(res);
+        // console.log(JSON.stringify(res));
         const combinedData = [
           ...res?.data?.salons,
           ...res?.data?.privateSuites,
@@ -61,6 +61,7 @@ const Maplocation = ({ navigation, route }) => {
         console.log("_____error in Token API______", error);
       });
   };
+  // console.log("///", coordinates);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -84,6 +85,10 @@ const Maplocation = ({ navigation, route }) => {
               setlatitude(latitude);
               setlongitude(longitude);
             }}
+            // scrollEnabled={true}
+            // zoomEnabled={true}
+            // pitchEnabled={true}
+            // rotateEnabled={true}
           >
             {locationList?.map((location) => (
               <Marker
@@ -91,8 +96,9 @@ const Maplocation = ({ navigation, route }) => {
                   latitude: location?.lat,
                   longitude: location?.long,
                 }}
-                title="Hold and Drag the pin"
+                // title="Hold and Drag the pin"
                 pinColor={"skyblue"}
+                draggable={false}
               />
             ))}
           </MapView>
@@ -113,22 +119,88 @@ const Maplocation = ({ navigation, route }) => {
               setlatitude(latitude);
               setlongitude(longitude);
             }}
+            // scrollEnabled={true}
+            // zoomEnabled={true}
+            // pitchEnabled={true}
+            // rotateEnabled={true}
           >
-            {coordinates?.map((location) => (
+            {/* {coordinates?.map((location) => (
               <Marker
                 coordinate={{
                   latitude: location?.lat,
                   longitude: location?.long,
                 }}
-                title="Hold and Drag the pin"
+                // title="Hold and Ddrag the pin"
                 pinColor={"skyblue"}
-              />
+                draggable={false}
+                onPress={() =>
+                  navigation.navigate("salonprofile", { userId: location?.id })
+                }
+              >
+           
+              </Marker>
+            ))} */}
+            {coordinates?.map((location, index) => (
+              <Marker
+                key={index}
+                coordinate={{
+                  latitude: location?.lat,
+                  longitude: location?.long,
+                }}
+                pinColor="skyblue"
+                draggable={false}
+                onPress={() =>
+                  // navigation.navigate("salonprofile", { userId: location?.id })
+
+                  location?.roleId == 2
+                    ? navigation.navigate("salonprofile", {
+                        userId: location?.userId,
+                      })
+                    : location?.roleId == 3
+                    ? navigation.navigate("privateprofiledetail", {
+                        userId: location?.userId,
+                      })
+                    : navigation.navigate("profiledetail", {
+                        userId: location?.userId,
+                      })
+                }
+                anchor={{ x: 0.5, y: 1 }} // Ensures text is positioned above the marker
+              >
+                {/* Wrapper for both text and marker */}
+                <View style={{ alignItems: "center" }}>
+                  {/* Label Above the Marker */}
+                  <View
+                    style={{
+                      backgroundColor: "white",
+                      paddingVertical: 3,
+                      paddingHorizontal: 8,
+                      borderRadius: 5,
+                      elevation: 5, // Android shadow
+                      shadowColor: "#000",
+                      shadowOffset: { width: 0, height: 2 },
+                      shadowOpacity: 0.3,
+                      shadowRadius: 2,
+                      marginBottom: 5, // Space between text and pin
+                    }}
+                  >
+                    <Text style={{ fontSize: 12, fontWeight: "bold" }}>
+                      {location?.name}
+                    </Text>
+                  </View>
+
+                  {/* Default Marker (Ensures the pin is visible) */}
+                  <Image
+                    source={images.pn} // Use a custom pin image OR remove this to keep default marker
+                    style={{ width: 30, height: 30, resizeMode: "contain" }}
+                  />
+                </View>
+              </Marker>
             ))}
           </MapView>
         </View>
       )}
 
-      <View style={styles.backbtnview}>
+      <View style={styles.backbtnview} pointerEvents="box-none">
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image source={images?.pp} resizeMode="cover" style={styles.img} />
         </TouchableOpacity>
@@ -162,9 +234,10 @@ const styles = StyleSheet.create({
   },
   backbtnview: {
     position: "absolute",
-    top: hp(7),
+    top: Platform.OS == "ios" ? hp(1) : hp(7),
     left: wp(3),
-    height: hp(95),
+    height: hp(87),
     justifyContent: "space-between",
+    zIndex: 1,
   },
 });

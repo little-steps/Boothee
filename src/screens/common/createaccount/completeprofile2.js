@@ -18,14 +18,9 @@ import Colors, { images, fonts } from "../../../constant";
 import Geolocation from "react-native-geolocation-service";
 import { useSelector } from "react-redux";
 import Geocoder from "react-native-geocoding";
-import MapView, { Marker, PROVIDER_GOOGLE } from "react-native-maps";
-import { useFocusEffect } from "@react-navigation/native";
 import Loader from "../../../component/loader";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
-import Icon1 from "react-native-vector-icons/Entypo";
 import { SafeAreaView } from "react-native-safe-area-context";
-import CheckBox from "@react-native-community/checkbox";
-import Icon3 from "react-native-vector-icons/Feather";
 
 const Completeprofile2 = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
@@ -35,13 +30,15 @@ const Completeprofile2 = ({ navigation, route }) => {
     latitude: 0,
     longitude: 0,
   });
-  // Geocoder.init("AIzaSyAnrVifLlXFcDCqXw0Q2F3eBPW7eDojIsY");
-  Geocoder.init("AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4");
+  Geocoder.init("AIzaSyAjjpoidZa_tUBhrnSAdRTzw4hUhV7L1W0");
+  // Geocoder.init("AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4");
   const [loding, setloding] = useState(false);
   const [address, setaddress] = useState();
   const [city, setcity] = useState();
   const [country, setcountry] = useState();
   const userData = useSelector((state) => state?.user?.userdata);
+  const [first, setfirst] = useState(false);
+  const [sec, setsec] = useState(true);
   const getLocation = async () => {
     setloding(true);
     if (city !== undefined) {
@@ -50,13 +47,16 @@ const Completeprofile2 = ({ navigation, route }) => {
         state: country,
         city: city,
       };
+      setloding(false);
+
       const routingData = {
         ...codeData,
         ...cudata,
       };
 
-      setloding(false);
-      navigation.navigate("step1", { routingData });
+      setTimeout(() => {
+        navigation.navigate("step1", { routingData });
+      }, 500);
     } else {
       await getCityAndCountry(origin.latitude, origin.longitude).then((dt) => {
         const cudata = {
@@ -64,13 +64,16 @@ const Completeprofile2 = ({ navigation, route }) => {
           state: dt?.country,
           city: dt?.city,
         };
+        setloding(false);
+
         const routingData = {
           ...codeData,
           ...cudata,
         };
 
-        setloding(false);
-        navigation.navigate("step1", { routingData });
+        setTimeout(() => {
+          navigation.navigate("step1", { routingData });
+        }, 500);
       });
     }
   };
@@ -80,16 +83,18 @@ const Completeprofile2 = ({ navigation, route }) => {
       const response = await Geocoder.from(latitude, longitude);
       if (response.results.length > 0) {
         const addressComponents = response?.results[0]?.address_components;
-        console.log("LLL", addressComponents);
+        // console.log("LLL", JSON.stringify(response));
         let city = "";
         let country = "";
 
         for (const component of addressComponents) {
           if (component.types.includes("locality")) {
             city = component.long_name; // This gives the city name
+            setcity(component.long_name);
           }
           if (component.types.includes("country")) {
-            country = component.long_name; // This gives the country name
+            country = component.long_name;
+            setcountry(component.long_name);
           }
         }
         return { city, country };
@@ -101,35 +106,23 @@ const Completeprofile2 = ({ navigation, route }) => {
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
-      setloding(true);
-      let retryCount = 0;
-      const getLocation = () => {
-        if (retryCount > 3) {
-          console.log("Max retries reached");
-          setloding(false);
-          return;
-        }
+      const getLocations = () => {
         Geolocation.getCurrentPosition(
           (position) => {
-            console.log("first--", position);
+            // console.log("frirst--", position);
             const { latitude, longitude } = position.coords;
             setOrigin({ latitude, longitude });
-            // getCityAndCountry(latitude, longitude);
-            setloding(false);
+            getCityAndCountry(latitude, longitude);
           },
           (error) => {
-            // console.error(error);
             if (error.code === 3) {
               console.log("Retrying to get location...");
-              retryCount += 1;
-              getLocation();
             }
-            setloding(false);
           },
           { enableHighAccuracy: true, timeout: 30000, maximumAge: 1000 }
         );
       };
-      getLocation();
+      getLocations();
     });
     return unsubscribe;
   }, []);
@@ -148,6 +141,7 @@ const Completeprofile2 = ({ navigation, route }) => {
     }, 500);
   }, []);
 
+  console.log("", city, country);
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar
@@ -263,19 +257,30 @@ const Completeprofile2 = ({ navigation, route }) => {
               },
             }}
             query={{
-              // key: "AIzaSyDQiwgJkdQclkhqRrZvZZT4h7-C24J4GxU",
-              key: "AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4",
+              key: "AIzaSyAjjpoidZa_tUBhrnSAdRTzw4hUhV7L1W0",
+              // key: "AIzaSyAI-CFlK9DidWoWRwjbFq8_nzLO0lrs9y4",
               language: "en",
             }}
             onPress={(data, details = null) => {
-              console.log("*(*(*(*", details);
+              console.log("*(*(*(*0900", JSON.stringify(details));
+              setfirst(true);
+              setsec(false);
               setaddress(data.description);
               setOrigin({
                 latitude: details?.geometry?.location?.lat,
                 longitude: details?.geometry?.location?.lng,
               });
-              setcity(details?.name);
-              setcountry(data?.terms[data?.terms.length - 1].value);
+              // setcity(details?.name);
+              // setcountry(data?.terms[data?.terms.length - 1].value);
+              const addressComponents = details?.address_components;
+              for (const component of addressComponents) {
+                if (component.types.includes("locality")) {
+                  setcity(component.long_name);
+                }
+                if (component.types.includes("country")) {
+                  setcountry(component.long_name);
+                }
+              }
             }}
           />
           {/* <TouchableOpacity>
@@ -287,8 +292,6 @@ const Completeprofile2 = ({ navigation, route }) => {
         style={{
           position: "absolute",
           height: hp(10),
-          // alignItems: "center",
-          // zIndex: 1000,
           paddingHorizontal: wp(5),
           bottom: 0,
           backgroundColor: "transparent",
@@ -312,13 +315,18 @@ const Completeprofile2 = ({ navigation, route }) => {
               },
             ]}
             onPress={getLocation}
+            disabled={!sec}
           >
             <Text style={[styles.buttonText, { color: Colors.main }]}>
               Use My Current Location
             </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.button} onPress={getLocation}>
-            <Text style={styles.buttonText}>Pick this Location</Text>
+          <TouchableOpacity
+            style={styles.button}
+            onPress={getLocation}
+            disabled={!first}
+          >
+            <Text style={styles.buttonText}>Next</Text>
           </TouchableOpacity>
         </View>
       </View>

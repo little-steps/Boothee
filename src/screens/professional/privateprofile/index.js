@@ -16,7 +16,7 @@ import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
-import { GetUserProfileDetailsApi } from "../../../apis";
+import { GetUserProfileDetailsApi, GetAllThreadsApi } from "../../../apis";
 import Loader from "../../../component/loader";
 import {
   widthPercentageToDP as wp,
@@ -34,6 +34,8 @@ const Privateprofiledetail = ({ navigation, route }) => {
   const userID = route.params?.userId;
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
+  const [setchatid, setsetchatid] = useState({});
+
   const [locationData, setlocationData] = useState([]);
   const profileData = {
     image: require("../../../assets/images/man.png"),
@@ -45,6 +47,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
   };
   const [userinfo, setuserinfo] = useState({});
   const [additional, setadditional] = useState({});
+  const userdata = useSelector((state) => state?.user?.userdata);
 
   useEffect(() => {
     GetUserData(token, userID);
@@ -54,6 +57,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
       .then((res) => {
+        console.log(JSON.stringify(res));
         setloding(false);
         setadditional(res?.additionalData);
         setuserinfo(res?.user);
@@ -68,10 +72,26 @@ const Privateprofiledetail = ({ navigation, route }) => {
         }));
 
         setvisimg(images);
+        getthread(id);
       })
       .catch((error) => {
         setloding(false);
         console.log("UserData error______", error);
+      });
+  };
+  const getthread = (ids) => {
+    const id = ids;
+    // setloding(true);
+    console.log(id);
+    GetAllThreadsApi({ id })
+      .then((res) => {
+        const dataall = res?.data?.data;
+        console.log(JSON.stringify(dataall));
+        setsetchatid(dataall[0]);
+      })
+      .catch((error) => {
+        setloding(false);
+        seterr(error?.message);
       });
   };
 
@@ -114,7 +134,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
       },
     ]);
   };
-  console.log(locationData);
+  // console.log(locationData);
 
   return (
     <View style={styles.root}>
@@ -165,9 +185,11 @@ const Privateprofiledetail = ({ navigation, route }) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("mesg", {
-                userId: userinfo?.id,
+                chatID: setchatid?.chatId,
+                userId: userID,
                 profileimg: userinfo?.UserInformation?.profile,
                 name: userinfo?.fullName,
+                phon: userinfo?.UserInformation?.phoneNumber,
               })
             }
           >

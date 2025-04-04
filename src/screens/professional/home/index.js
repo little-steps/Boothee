@@ -23,6 +23,7 @@ import Button from "../../../component/button";
 import { useSelector } from "react-redux";
 import SplashScreen from "react-native-splash-screen";
 import Icon1 from "react-native-vector-icons/Feather";
+import FastImage from "react-native-fast-image";
 
 import {
   ProfessionalHomeApi,
@@ -42,10 +43,11 @@ const Prohome = ({ navigation }) => {
   const token = useSelector((state) => state?.user?.auth);
   const [locationList, setLocationList] = useState([]);
   const userType = useSelector((state) => state?.user?.cat);
-
   useEffect(() => {
     SplashScreen.hide();
-    getcat();
+    setTimeout(() => {
+      getcat();
+    }, 400);
   }, []);
   const refRBSheet = useRef();
   const [btn, setbtn] = useState("Salons");
@@ -56,7 +58,7 @@ const Prohome = ({ navigation }) => {
   const [privates, setprivates] = useState([]);
   const [categoriesData, setcategoriesData] = useState([]);
   const [filtercat, setfiltercat] = useState([]);
-  console.log(locationList);
+  // console.log("k", locationList);
   const toprender = ({ item }) => (
     <TouchableOpacity
       key={item?.id}
@@ -69,18 +71,27 @@ const Prohome = ({ navigation }) => {
       }
     >
       <View style={styles.subsub}>
-        <ImageBackground
-          source={item?.img != "" ? { uri: item?.img } : images.private}
-          resizeMode="cover"
+        <FastImage
+          // source={item?.img != "" ? { uri: item?.img } : images.private}
+          // resizeMode="cover"
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.toppic}
+          source={
+            item?.img != ""
+              ? {
+                  uri: item?.img,
+                  priority: FastImage.priority.high,
+                }
+              : images.private
+          }
+          resizeMode={FastImage.resizeMode.cover}
         >
           <Image
             source={images.blur}
             style={{ width: wp(42), height: hp(4) }}
             resizeMode="contian"
           />
-        </ImageBackground>
+        </FastImage>
         <Text
           style={{
             position: "absolute",
@@ -118,22 +129,27 @@ const Prohome = ({ navigation }) => {
       }
     >
       <View style={styles.sub2}>
-        <ImageBackground
-          source={item?.img != "" ? { uri: item?.img } : images.private}
-          resizeMode="cover"
+        <FastImage
+          // source={item?.img != "" ? { uri: item?.img } : images.private}
+          source={
+            item?.img != ""
+              ? {
+                  uri: item?.img,
+                  priority: FastImage.priority.high,
+                }
+              : images.private
+          }
+          // resizeMode="cover"
+          resizeMode={FastImage.resizeMode.cover}
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
         >
-          <Image
-            source={images.blur}
-            style={styles.blur2}
-            resizeMode="contain"
-          />
-        </ImageBackground>
+          <Image source={images.blur} style={styles.blur2} resizeMode="cover" />
+        </FastImage>
         <Text
           style={{
             position: "absolute",
-            bottom: hp(0.6),
+            bottom: hp(1.5),
             color: Colors.black,
             fontFamily: fonts.regular,
             fontSize: 8,
@@ -187,7 +203,7 @@ const Prohome = ({ navigation }) => {
   useEffect(() => {
     const fetchData = async () => {
       let fcmToken = await messaging().getToken();
-      console.log("/", fcmToken);
+      // console.log("/", fcmToken);
       await updateToken(token, fcmToken);
     };
     fetchData();
@@ -198,13 +214,13 @@ const Prohome = ({ navigation }) => {
     };
     await UpdateTokenApi({ token, data })
       .then((res) => {
-        console.log("Toeknsss", res);
+        // console.log("Toeknsss", res);
       })
       .catch((error) => {
         console.log("_____error in Token API______", error);
       });
   };
-
+  // console.log(token);
   const LatLongDataAPI = async (token) => {
     const [latString, longString] =
       userData?.userInformation?.locCoordinates.split(",");
@@ -219,7 +235,7 @@ const Prohome = ({ navigation }) => {
     };
     await GetUserLatLongHomeAPI({ token, data })
       .then((res) => {
-        console.log("reslatl0*******ong", res);
+        // console.log("reslatl0*******ong", JSON.stringify(res));
         const combinedData = [
           ...res?.data?.salons,
           ...res?.data?.privateSuites,
@@ -231,6 +247,9 @@ const Prohome = ({ navigation }) => {
             id: index + 1,
             lat: lat,
             long: long,
+            userId: item?.userId,
+            roleId: item?.User?.roleId,
+            name: item?.name,
           };
         });
         setLocationList(formattedLocations);
@@ -314,7 +333,7 @@ const Prohome = ({ navigation }) => {
         });
     }
   };
-  console.log(privates?.nearme);
+  // console.log("", privates?.nearme);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -813,7 +832,7 @@ const styles = StyleSheet.create({
   },
   blur2: {
     width: wp(27),
-    height: hp(2.6),
+    height: hp(2.683),
     overflow: "hidden",
   },
   main2: {

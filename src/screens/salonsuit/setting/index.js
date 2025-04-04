@@ -9,6 +9,7 @@ import {
   StatusBar,
   Platform,
   ScrollView,
+  Linking,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -62,7 +63,7 @@ const Setting = ({ navigation }) => {
         style={styles.buttonContainer}
         showsVerticalScrollIndicator={false}
       >
-        {userType == "professional" ? null : (
+        {/* {userType == "professional" ? null : (
           <TouchableOpacity
             style={styles.buttonMain}
             onPress={() => navigation.navigate("subscriptionplan")}
@@ -70,7 +71,7 @@ const Setting = ({ navigation }) => {
             <Text style={styles.buttonTextMain}>Subscription Plans</Text>
             <Icon name="keyboard-arrow-right" size={20} color={"black"} />
           </TouchableOpacity>
-        )}
+        )} */}
         <TouchableOpacity
           style={styles.buttonMain}
           onPress={() => navigation.navigate("changepass")}
@@ -103,7 +104,9 @@ const Setting = ({ navigation }) => {
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.buttonMain}
-          onPress={() => navigation.navigate("privacy")}
+          onPress={() =>
+            Linking.openURL("https://www.bootheesalon.com/privacy-policy")
+          }
         >
           <Text style={styles.buttonTextMain}>Privacy Policy</Text>
 
@@ -112,7 +115,9 @@ const Setting = ({ navigation }) => {
 
         <TouchableOpacity
           style={styles.buttonMain}
-          onPress={() => navigation.navigate("term")}
+          onPress={() =>
+            Linking.openURL("https://bootheesalon.com/terms-and-conditions")
+          }
         >
           <Text style={styles.buttonTextMain}>Terms & Conditions</Text>
 

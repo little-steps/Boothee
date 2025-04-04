@@ -81,138 +81,12 @@ const Home = ({ navigation }) => {
     SplashScreen.hide();
     getcat();
   }, []);
-  // const categoriesData = [
-  //   {
-  //     category: "Hairstylist",
-  //     subcategories: [
-  //       "Colorist",
-  //       "Stylist",
-  //       "Updo Specialist",
-  //       "Texture Specialist",
-  //       "Extensions Specialist",
-  //       "Chemical Specialist",
-  //       "Bridal Hairstylist",
-  //       "Men’s Stylist",
-  //       "Natural Hair Stylist",
-  //     ],
-  //   },
-  //   {
-  //     category: "Barber",
-  //     subcategories: [
-  //       "Traditional Barber",
-  //       "Fade Specialist",
-  //       "Beard Specialist",
-  //       "Clipper Cut Specialist",
-  //       "Hair Tattoo Artist",
-  //       "Hot Towel Shave Specialist",
-  //       "Modern Barber",
-  //     ],
-  //   },
-  //   {
-  //     category: "Tattoo Artist",
-  //     subcategories: [
-  //       "Black and Grey Specialist",
-  //       "Color Tattoo Artist",
-  //       "Realism Artist",
-  //       "Traditional Tattoo Artist",
-  //       "Neo-Traditional Artist",
-  //       "Japanese Tattoo Artist",
-  //       "Portrait Artist",
-  //       "Biomechanical Artist",
-  //       "Watercolor Tattoo Artist",
-  //       "Dotwork Artist",
-  //       "Geometric Tattoo Artist",
-  //       "Minimalist Tattoo Artist",
-  //     ],
-  //   },
-  //   {
-  //     category: "Esthetician",
-  //     subcategories: [
-  //       "Facialist",
-  //       "Acne Specialist",
-  //       "Waxing Specialist",
-  //       "Microdermabrasion Specialist",
-  //       "Chemical Peel Specialist",
-  //       "Laser Technician",
-  //       "Anti-Aging Specialist",
-  //       "Body Treatment Specialist",
-  //       "Brow and Lash Specialist ",
-  //       "Holistic Esthetician",
-  //     ],
-  //   },
-  //   {
-  //     category: "Nail Technician",
-  //     subcategories: [
-  //       "Manicurist",
-  //       "Pedicure",
-  //       "Gel Nail Specialist",
-  //       "Acrylic Nail Specialist",
-  //       "Nail Art Specialist",
-  //       "Natural Nail Care Specialist",
-  //       "Spa Manicurist/Pedicurist",
-  //       "Nail Extension Specialist",
-  //     ],
-  //   },
-  //   {
-  //     category: "Make up Artist",
-  //     subcategories: [
-  //       "Bridal Makeup Artist",
-  //       "Editorial Makeup Artist",
-  //       "Special Effects (SFX) Makeup Artist",
-  //       "Airbrush Makeup Artist",
-  //       "Celebrity Makeup Artist",
-  //       "Theatrical Makeup Artist",
-  //       "Film and TV Makeup Artist",
-  //       "Everyday Makeup Artist",
-  //       "Glam Makeup Artist",
-  //       "Cosmetic Tattoo Artist",
-  //     ],
-  //   },
-  //   {
-  //     category: "Massage therapist",
-  //     subcategories: [
-  //       "Swedish Massage Therapist",
-  //       "Deep Tissue Massage Therapist",
-  //       "Sports Massage Therapist",
-  //       "Prenatal Massage Therapist",
-  //       "Reflexologist",
-  //       "Trigger Point Therapist",
-  //       "Hot Stone Massage Therapist",
-  //       "Aromatherapy Massage Therapist",
-  //       "Thai Massage Therapist",
-  //       "Myofascial Release Therapist",
-  //       "Lymphatic Drainage Therapist",
-  //     ],
-  //   },
-  //   {
-  //     category: "Eyelash technician",
-  //     subcategories: [
-  //       "Classic Lash Technician",
-  //       "Volume Lash Technician",
-  //       "Hybrid Lash Technician",
-  //       "Lash Lift and Tint Specialist",
-  //       "Mega Volume Lash Technician",
-  //       "Lash Removal Specialist",
-  //       "Lash Health Specialist",
-  //     ],
-  //   },
-  //   {
-  //     category: "Loctician",
-  //     subcategories: [
-  //       "Starter Loc Specialist",
-  //       "Maintenance Loctician",
-  //       "Interlocking Specialist",
-  //       "Loc Extensions Specialist",
-  //       "Micro Loc Specialist",
-  //     ],
-  //   },
-  // ];
-  console.log(homedata?.topmatches);
+
   const GetHomeData = (token) => {
     setloding(true);
     ProfessionalHomeApi({ token })
       .then((res) => {
-        console.log("------", JSON.stringify(res));
+        // console.log("------", JSON.stringify(res));
         setloding(false);
         sethomedata(res?.data?.professional);
       })
@@ -224,7 +98,7 @@ const Home = ({ navigation }) => {
   const toprender = ({ item }) => (
     <TouchableOpacity
       style={styles.main}
-      onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
+      onPress={() => navigation.navigate("profiledetail", { userId: item.id })}
     >
       <View style={styles.subsub}>
         <ImageBackground
@@ -268,7 +142,7 @@ const Home = ({ navigation }) => {
   const nearrender = ({ item }) => (
     <TouchableOpacity
       style={styles.main2}
-      onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
+      onPress={() => navigation.navigate("profiledetail", { userId: item.id })}
     >
       <View style={styles.sub2}>
         <ImageBackground
@@ -286,7 +160,7 @@ const Home = ({ navigation }) => {
         <Text
           style={{
             position: "absolute",
-            bottom: hp(0.6),
+            bottom: hp(1.5),
             color: Colors.black,
             fontFamily: fonts.regular,
             fontSize: 8,
@@ -310,13 +184,15 @@ const Home = ({ navigation }) => {
     </TouchableOpacity>
   );
   useEffect(() => {
-    GetHomeData(token);
+    setTimeout(() => {
+      GetHomeData(token);
+    }, 500);
   }, []);
   useEffect(() => {
     const fetchFCMToken = async () => {
       try {
         const fcmToken = await messaging().getToken();
-        console.log(fcmToken, "=======");
+        // console.log(fcmToken, "=======");
 
         updateToken(token, fcmToken);
       } catch (error) {
@@ -373,7 +249,6 @@ const Home = ({ navigation }) => {
             const res = data?.role_3;
             sethomedata(res);
           }
-          console.log("___2222______", JSON.stringify(res));
         })
         .catch((error) => {
           setloding(false);
@@ -406,7 +281,6 @@ const Home = ({ navigation }) => {
         .then((res) => {
           setval("");
           setloding(false);
-          console.log("___2222______", JSON.stringify(res));
         })
         .catch((error) => {
           setloding(false);
@@ -417,6 +291,8 @@ const Home = ({ navigation }) => {
         });
     }
   };
+  // console.log("sss", JSON.stringify(userData));
+
   return (
     <View style={styles.root}>
       <StatusBar
@@ -845,7 +721,7 @@ const styles = StyleSheet.create({
 
   homeimg2: {
     width: wp(27),
-    height: hp(13),
+    height: hp(12),
     justifyContent: "flex-end",
     overflow: "hidden",
     borderRadius: wp(3),

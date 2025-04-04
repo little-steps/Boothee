@@ -9,6 +9,9 @@ import {
   FlatList,
   Modal,
   Linking,
+  Platform,
+  KeyboardAvoidingView,
+  Keyboard,
 } from "react-native";
 import React, { useState, useRef, useEffect, useContext } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -19,28 +22,35 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
-import RBSheet from "react-native-raw-bottom-sheet";
 import Button from "../../../component/button";
 import DateTimePicker from "react-native-modal-datetime-picker";
-import { useSelector } from "react-redux";
 import io from "socket.io-client";
 import {
   BlockUserApi,
   GetAllChatsApi,
   ChatImageAPI,
   ReportUserApi,
+  GetUserProfileDetailsApi,
+  SubcriptionDeleteAPI,
 } from "../../../apis";
 import Loader from "../../../component/loader";
-import moment from "moment";
 import Toast from "react-native-simple-toast";
 import ImagePicker from "react-native-image-crop-picker";
+import { Image as compressImage } from "react-native-compressor";
+import ImageView from "react-native-image-viewing";
+import moment from "moment";
+import { useSelector, useDispatch } from "react-redux";
 
 const Mesg = ({ navigation, route }) => {
+  const Wrapper = Platform.OS == "android" ? View : KeyboardAvoidingView;
   const userIdChat = route.params.userId;
   const profileimg = route.params.profileimg;
   const phonenumb = route.params.phon;
   const name = route.params.name;
+  const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
+  const token = useSelector((state) => state?.user?.auth);
+  const [visimg, setvisimg] = useState("");
   const [appoint, setappoint] = useState([]);
   const [des, setdes] = useState("");
   const [randomChatId, setrandomChatId] = useState(
@@ -53,7 +63,7 @@ const Mesg = ({ navigation, route }) => {
   const [socket, setSocket] = useState(null);
   const [loding, setloding] = useState(false);
   const [err, seterr] = useState("");
-  // console.log(receivedMsg);
+  const [key, setkey] = useState(false);
   const userType = useSelector((state) => state?.user?.cat);
   const [dateset, setdateset] = useState(false);
   const [dat, setdat] = useState("");
@@ -61,12 +71,11 @@ const Mesg = ({ navigation, route }) => {
   const [time, settime] = useState("");
   const [txt, settxt] = useState("");
   const [password, setpassword] = useState("");
-  const refRBSheet = useRef();
   const [modalVisible, setmodalVisible] = useState(false);
   const [report, setreport] = useState(false);
   const [repmesg, setrepmesg] = useState("");
-  // console.log(":LLL", JSON.stringify(receivedMsg));
-
+  const [visible, setIsVisible] = useState(false);
+  const [viewlat, setviewlat] = useState(false);
   useEffect(() => {
     getchats();
   }, []);
@@ -77,6 +86,7 @@ const Mesg = ({ navigation, route }) => {
     setloding(true);
     GetAllChatsApi({ id })
       .then((res) => {
+        console.log(JSON.stringify(res));
         const datamesg = res?.data?.data;
         setReceivedMsg(datamesg.reverse());
         setloding(false);
@@ -86,8 +96,35 @@ const Mesg = ({ navigation, route }) => {
         seterr(error?.message);
       });
   };
+  const GetUserData = (token, userID) => {
+    // console.log(token, userID);
+    const id = userID;
+    GetUserProfileDetailsApi({ token, id })
+      .then((res) => {
+        const idey = res?.user?.UserInformation?.id;
+        if (res?.user?.roleId == 2) {
+          navigation.navigate("salonprofile", {
+            userId: idey,
+          });
+        } else if (res?.user?.roleId == 3) {
+          navigation.navigate("privateprofiledetail", {
+            userId: idey,
+          });
+        } else {
+          navigation.navigate("profiledetail", {
+            userId: idey,
+          });
+        }
+      })
+      .catch((error) => {
+        // console.log("UserDatadddd error______", error);
+      });
+  };
   useEffect(() => {
-    const newSocket = io("ws://35.92.132.222:3000");
+    // const newSocket = io("wss://www.bootheesalon.com");
+    const newSocket = io("wss://www.bootheesalon.com", {
+      path: "/socket.io/",
+    });
     setSocket(newSocket);
 
     newSocket.on("connect", () => {
@@ -116,7 +153,7 @@ const Mesg = ({ navigation, route }) => {
       newSocket.disconnect();
     };
   }, []);
-
+  console.log("dddd", userIdChat);
   const sendMessagetoClient = () => {
     if (message && socket) {
       socket.emit("sendMessage", {
@@ -144,6 +181,7 @@ const Mesg = ({ navigation, route }) => {
   };
 
   const sendInvitation = () => {
+    setviewlat(false);
     if (des && socket) {
       const invt = `3c8c9817-3b26-4af8-ac94-interview ${des} 3c8c9817-3b26-4af8-ac94-interview ${dat}${time} `;
       socket.emit("sendMessage", {
@@ -155,7 +193,6 @@ const Mesg = ({ navigation, route }) => {
 
       setMessage("");
     }
-    refRBSheet.current.close();
   };
 
   const acceptInvitation = (id, bol) => {
@@ -170,10 +207,9 @@ const Mesg = ({ navigation, route }) => {
 
       setMessage("");
     }
-    refRBSheet.current.close();
   };
-
   const renderItem = ({ item }) => {
+    // console.log(item);
     const checkstatus = item?.message
       ?.trim()
       .includes("37f9776c-57fd-4e8c-80e0-interviewstatus");
@@ -217,6 +253,7 @@ const Mesg = ({ navigation, route }) => {
     if (checkstatus) {
       return null;
     }
+    console.log("item", item.id, statuses, item?.id == idss);
 
     return ifappointment ? (
       <View style={styles.customoffer}>
@@ -249,6 +286,68 @@ const Mesg = ({ navigation, route }) => {
             </Text>
           </View>
         </View>
+        {userType === "salon" ||
+        (userType === "private" && item?.id == idss) ? (
+          <View
+            style={[
+              styles.box,
+              {
+                backgroundColor:
+                  statuses == "true"
+                    ? "rgba(82, 182, 154, 0.15)"
+                    : "rgba(190, 25, 28, 0.1)",
+                elevation: 0,
+                width: wp(80),
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.customDes,
+                {
+                  color:
+                    statuses == "true"
+                      ? "rgba(82, 182, 154, 1)"
+                      : "rgba(190, 25, 28, 1)",
+                },
+              ]}
+            >
+              {statuses == "true" ? "Accepted" : "Declined"}
+            </Text>
+          </View>
+        ) : null}
+
+        {/* {userType === "salon" ||
+        (userType === "private" && statuses === true) ||
+        statuses === false ? (
+          <TouchableOpacity
+            style={[
+              styles.box,
+              {
+                backgroundColor:
+                  statuses == "true"
+                    ? "rgba(82, 182, 154, 0.15)"
+                    : "rgba(190, 25, 28, 0.1)",
+                elevation: 0,
+                width: wp(80),
+              },
+            ]}
+          >
+            <Text
+              style={[
+                styles.customDes,
+                {
+                  color:
+                    statuses == "true"
+                      ? "rgba(82, 182, 154, 1)"
+                      : "rgba(190, 25, 28, 1)",
+                },
+              ]}
+            >
+              {statuses == "true" ? "Accepted" : "Declined"}
+            </Text>
+          </TouchableOpacity>
+        ) : null} */}
         {userType === "professional" ? (
           <View
             style={{
@@ -331,7 +430,7 @@ const Mesg = ({ navigation, route }) => {
     ) : (
       <View style={styles.flatview}>
         {checkImage ? (
-          <View
+          <TouchableOpacity
             style={{
               marginBottom: hp(1),
               marginLeft:
@@ -341,25 +440,21 @@ const Mesg = ({ navigation, route }) => {
                   ? "flex-end"
                   : "flex-start",
             }}
+            onPress={() => {
+              setvisimg(item?.message), setIsVisible(true);
+            }}
           >
             <Image
               source={{ uri: item?.message }}
               resizeMode="cover"
               style={{ width: wp(50), height: wp(60), backgroundColor: "red" }}
             />
-          </View>
+          </TouchableOpacity>
         ) : null}
         {userData?.userId === item?.receiverId && !checkImage ? (
-          <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
-            <Image
-              source={images.man}
-              resizeMode="cover"
-              style={{ width: wp(9), height: wp(9), marginRight: wp(2) }}
-            />
-            <View style={styles.mesgui2}>
-              <Text style={styles.mesg}>{item?.message}</Text>
-              <Text style={styles.mesg2}>{formatTime(item?.timestamp)}</Text>
-            </View>
+          <View style={styles.mesgui2}>
+            <Text style={styles.mesg}>{item?.message}</Text>
+            <Text style={styles.mesg2}>{formatTime(item?.timestamp)}</Text>
           </View>
         ) : userData?.userId !== item?.receiverId && !checkImage ? (
           <View style={styles.mesgui}>
@@ -419,7 +514,7 @@ const Mesg = ({ navigation, route }) => {
     settime(time);
     hideDatePickersecond();
   };
-  console.log(randomChatId, userData?.userId, userIdChat, message);
+  // console.log(randomChatId, userData?.userId, userIdChat, message);
   const ReportUserApiHit = () => {
     setloding(true);
     const data = {
@@ -464,11 +559,17 @@ const Mesg = ({ navigation, route }) => {
     ImagePicker.openPicker({
       width: 300,
       height: 400,
-    }).then((images) => {
-      uploadDocument(images.path);
+    }).then(async (images) => {
+      const compressedImageUri = await compressImage.compress(images.path, {
+        compressionMethod: "auto",
+        quality: 0.3,
+        maxWidth: 800,
+        maxHeight: 600,
+      });
+      uploadDocument(compressedImageUri);
     });
   };
-
+  // console.log(userIdChat);
   const uploadDocument = async (pth) => {
     setloding(true);
     const img = {
@@ -490,6 +591,15 @@ const Mesg = ({ navigation, route }) => {
         seterr(error);
       });
   };
+  const keyboardShowListener = Keyboard.addListener("keyboardDidShow", () => {
+    console.log("Keyboard is open");
+    setkey(true);
+  });
+  const keyboardHideListener = Keyboard.addListener("keyboardDidHide", () => {
+    console.log("Keyboard is closed");
+    setkey(false);
+  });
+
   return (
     <View style={styles.root}>
       <StatusBar
@@ -502,15 +612,16 @@ const Mesg = ({ navigation, route }) => {
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon name="arrow-back-ios" size={20} color="#000" />
           </TouchableOpacity>
-          <View
+          <TouchableOpacity
             style={{
               flexDirection: "row",
               alignItems: "center",
               marginLeft: wp(5),
             }}
+            onPress={() => GetUserData(token, userIdChat)}
           >
             <Image
-              source={profileimg != "" ? { uri: profileimg } : images.man}
+              source={profileimg != "" ? { uri: profileimg } : images.psp}
               resizeMode="cover"
               style={styles.img}
             />
@@ -523,7 +634,7 @@ const Mesg = ({ navigation, route }) => {
             >
               <Text style={styles.txt}>{name}</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <TouchableOpacity onPress={() => Linking.openURL(`tel:${phonenumb}`)}>
@@ -539,63 +650,68 @@ const Mesg = ({ navigation, route }) => {
           </TouchableOpacity>
         </View>
       </View>
-      <View style={{ flex: 1, marginBottom: hp(1), paddingHorizontal: wp(5) }}>
-        <FlatList
-          data={receivedMsg}
-          renderItem={renderItem}
-          inverted
-          // keyExtractor={(item) => item.id.toString()}
-          maxToRenderPerBatch={5}
-          removeClippedSubviews={true}
-        />
-      </View>
-      <View
-        style={{
-          height: hp(8),
-          backgroundColor: "#FAF8F7",
-          width: wp(90),
-          alignSelf: "center",
-          justifyContent: "space-between",
-          flexDirection: "row",
-        }}
-      >
+      <Wrapper style={{ flex: 1 }} behavior="padding">
+        <View
+          style={{ flex: 1, marginBottom: hp(1), paddingHorizontal: wp(5) }}
+        >
+          <FlatList
+            data={receivedMsg}
+            renderItem={renderItem}
+            inverted
+            // keyExtractor={(item) => item.id.toString()}
+            maxToRenderPerBatch={5}
+            removeClippedSubviews={true}
+          />
+        </View>
         <View
           style={{
-            width: wp(75),
-            backgroundColor: "white",
-            borderWidth: 0.5,
-            borderColor: "#B6B6C2",
-            borderRadius: wp(2),
-            height: hp(6),
-            flexDirection: "row",
+            height: hp(7),
+            backgroundColor: "#FAF8F7",
+            width: wp(90),
+            alignSelf: "center",
             justifyContent: "space-between",
-            alignItems: "center",
-            paddingHorizontal: wp(2),
+            flexDirection: "row",
+            marginBottom: key ? (Platform.OS == "ios" ? hp(6) : 0) : 0,
           }}
         >
-          <TextInput
-            style={styles.input}
-            onChangeText={(txt) => setMessage(txt)}
-            value={message}
-            placeholder="Type your message..."
-            keyboardType="url"
-            autoCapitalize="none"
-            placeholderTextColor="#888"
-          />
-          <TouchableOpacity
+          <View
             style={{
+              width: wp(75),
+              backgroundColor: "white",
+              borderWidth: 0.5,
+              borderColor: "#B6B6C2",
+              borderRadius: wp(2),
+              height: hp(6),
               flexDirection: "row",
+              justifyContent: "space-between",
               alignItems: "center",
+              paddingHorizontal: wp(2),
             }}
-            onPress={() => selectImages()}
           >
-            <Icon name="attach-file" size={20} color="#B6B6C2" />
+            <TextInput
+              style={styles.input}
+              onChangeText={(txt) => setMessage(txt)}
+              value={message}
+              placeholder="Type your message..."
+              keyboardType="default"
+              autoCapitalize="none"
+              placeholderTextColor="#888"
+            />
+            <TouchableOpacity
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+              onPress={() => selectImages()}
+            >
+              <Icon name="attach-file" size={20} color="#B6B6C2" />
+            </TouchableOpacity>
+          </View>
+          <TouchableOpacity onPress={() => sendMessagetoClient()}>
+            <Image source={images.go} resizeMode="cover" style={styles.img} />
           </TouchableOpacity>
         </View>
-        <TouchableOpacity onPress={() => sendMessagetoClient()}>
-          <Image source={images.go} resizeMode="cover" style={styles.img} />
-        </TouchableOpacity>
-      </View>
+      </Wrapper>
       <Modal
         animationType="fade"
         transparent={true}
@@ -610,7 +726,8 @@ const Mesg = ({ navigation, route }) => {
                   onPress={() => {
                     setmodalVisible(false),
                       setTimeout(() => {
-                        refRBSheet.current.open();
+                        // refRBSheet.current.open();
+                        setviewlat(true);
                       }, 500);
                   }}
                 >
@@ -634,14 +751,14 @@ const Mesg = ({ navigation, route }) => {
           </View>
 
           <TouchableOpacity
-            style={{ height: hp(80) }}
+            style={{ height: hp(80), width: wp(100) }}
             onPress={() => setmodalVisible(false)}
           ></TouchableOpacity>
         </View>
       </Modal>
-      <RBSheet
+      {/* <RBSheet
         ref={refRBSheet}
-        useNativeDriver={false}
+        // useNativeDriver={false}
         draggable={true}
         dragOnContent={true}
         height={hp(58)}
@@ -664,7 +781,8 @@ const Mesg = ({ navigation, route }) => {
         customAvoidingViewProps={{
           enabled: false,
         }}
-      >
+      > */}
+      {viewlat ? (
         <View style={styles.mainbottom}>
           <Text style={styles.sheettitle}>Appointment Offer</Text>
           <Text style={[styles.labelnet, { marginTop: hp(2) }]}>
@@ -722,18 +840,23 @@ const Mesg = ({ navigation, route }) => {
 
           <Button text="Send Invitation" top="3" mov={() => sendInvitation()} />
         </View>
-      </RBSheet>
+      ) : null}
+      {/* </RBSheet> */}
       <DateTimePicker
         isVisible={dateset}
+        // isVisible={true}
         mode="date"
         onConfirm={handleConfirm}
         onCancel={hideDatePicker}
+        display={Platform.OS === "ios" ? "inline" : "default"}
       />
       <DateTimePicker
         isVisible={timeset}
+        // isVisible={true}
         mode="time"
         onConfirm={handleConfirmsecond}
         onCancel={hideDatePickersecond}
+        // display={Platform.OS === "ios" ? "inline" : "default"}
       />
       <Modal
         animationType="fade"
@@ -771,6 +894,20 @@ const Mesg = ({ navigation, route }) => {
         </View>
       </Modal>
       <Loader status={loding} />
+      {visible ? (
+        <ImageView
+          images={[
+            {
+              uri: visimg,
+            },
+          ]}
+          imageIndex={0}
+          visible={visible}
+          onRequestClose={() => {
+            setIsVisible(false), setvisimg("");
+          }}
+        />
+      ) : null}
     </View>
   );
 };
@@ -805,7 +942,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     width: wp(78),
     backgroundColor: "#c8baa573",
-    //   height: hp(9),
     paddingVertical: hp(1.5),
     paddingHorizontal: wp(3),
     justifyContent: "space-between",
@@ -866,6 +1002,11 @@ const styles = StyleSheet.create({
     backgroundColor: "#FAF8F7",
     paddingHorizontal: wp(5),
     paddingTop: hp(1),
+    position: "absolute",
+    marginTop: hp(38),
+    borderWidth: 2,
+    borderColor: Colors.main,
+    borderRadius: wp(5),
   },
   labelnet: {
     fontSize: 14,
@@ -936,9 +1077,11 @@ const styles = StyleSheet.create({
     color: Colors.temp,
   },
   modalOverlay: {
-    flex: 1,
-    justifyContent: "flex-start",
+    justifyContent: "flex-end",
     alignSelf: "flex-end",
+    width: wp(100),
+    height: hp(100),
+    alignItems: "flex-end",
   },
   modalContent: {
     // height: hp('12'),

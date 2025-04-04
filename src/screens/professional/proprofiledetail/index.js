@@ -314,7 +314,7 @@ const Proprofiledetail = ({ navigation }) => {
           style={styles.profileImage}
         />
         <Text style={styles.name}>{userData?.fullName}</Text>
-        <Text style={styles.category}>{profileData.category}</Text>
+        <Text style={styles.category}>{sub[0]?.category}</Text>
         <View style={styles.locationContainer}>
           <Icon name="location-pin" size={15} color={Colors.main} />
           <Text style={styles.location}>{userData?.userInformation.city}</Text>

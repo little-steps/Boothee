@@ -84,6 +84,8 @@ const Signup = ({ navigation }) => {
           }
         })
         .catch((error) => {
+          console.log(error);
+
           Toast.show(error?.message);
           setloding(false);
         });

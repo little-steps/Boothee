@@ -177,10 +177,11 @@ const Profinder = ({ navigation }) => {
                     style={{
                       width: wp(25),
                       height: wp(25),
+                      borderRadius: wp(13),
                       top: hp(-6),
                       alignSelf: "center",
                     }}
-                    resizeMode="contain"
+                    resizeMode="cover"
                   />
                   <Text style={styles.name}>{card?.name}</Text>
                   <View

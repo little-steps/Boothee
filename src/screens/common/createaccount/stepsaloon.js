@@ -697,14 +697,17 @@ const Stepsaloon = ({ navigation, route }) => {
     reduxct ? [reduxct] : dataos
   );
   const [loding, setloding] = useState(false);
-  // useEffect(() => {
-  //   getcat();
-  // }, []);
+  useEffect(() => {
+    setTimeout(() => {
+      getcat();
+    }, 400);
+  }, []);
 
   const getcat = () => {
     setloding(true);
     GetCategoriesApi({})
       .then((res) => {
+        console.log(JSON.stringify(res));
         const datres = res?.data;
         setcategoriesData(datres?.categories);
         setloding(false);
@@ -810,7 +813,7 @@ const Stepsaloon = ({ navigation, route }) => {
       </View>
     );
   };
-
+  console.log(reduxct);
   return (
     <View style={styles.container}>
       <StatusBar

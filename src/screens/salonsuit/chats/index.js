@@ -17,11 +17,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import { GetAllThreadsApi, toggleNotification } from "../../../apis";
+import {
+  GetAllThreadsApi,
+  SubcriptionDeleteAPI,
+  toggleNotification,
+  GetUserDetailsApi,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 import moment from "moment";
 import { userAction } from "../../../component/redux/userdata";
-
 const Chat = ({ navigation }) => {
   const dispatch = useDispatch();
   const [modalVisible, setmodalVisible] = useState(false);
@@ -53,33 +57,68 @@ const Chat = ({ navigation }) => {
   // console.log(":::9d99", enableCheck);
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
-      getthread();
+      setTimeout(() => {
+        getthread();
+      }, 400);
     });
     return unsubscribe;
   }, []);
-  // console.log(enableCheck);
+  const currentDate = moment().utc(); // Get current UTC time
+  const expiryDate = moment.utc(userdata?.subscriptions[0]?.expiry);
+  const deletsun = (token, id) => {
+    SubcriptionDeleteAPI({ token, id })
+      .then((res) => {
+        setloding(false);
+        // console.log("000000000000", res);
+        getuser(token);
+      })
+      .catch((error) => {
+        setloding(false);
+        getuser(token);
+        // console.log("998989 api______", error);
+      });
+  };
+  const getuser = async (token) => {
+    GetUserDetailsApi({ token })
+      .then((res) => {
+        navigation.navigate("subscriptionplan");
+        setloding(false);
+        dispatch(userAction.userdata(res.data));
+      })
+      .catch((error) => {
+        navigation.navigate("subscriptionplan");
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
+  };
   const getthread = () => {
     setallthreads([]);
     setrequest([]);
     const id = userdata?.userId;
-    setloding(true);
+    // setloding(true);
     GetAllThreadsApi({ id })
       .then((res) => {
+        console.log(JSON.stringify(res));
         const dataall = res?.data?.data;
-        if (enableCheck == false) {
-          setallthreads(dataall);
-          setloding(false);
+        const sortedMessages = dataall?.sort(
+          (a, b) => new Date(b.lastMessageTime) - new Date(a.lastMessageTime)
+        );
+
+        // setMessages(sortedMessages);
+        if (enableCheck == true) {
+          setallthreads(sortedMessages);
+          // setloding(false);
         } else {
           const requestMessages = [];
           const threadMessages = [];
-          dataall?.forEach((message) => {
+          sortedMessages?.forEach((message) => {
             if (message?.ProFinderLike == true) {
               threadMessages?.push(message);
             } else {
               requestMessages?.push(message);
             }
           });
-          setloding(false);
+          // setloding(false);
           setallthreads(threadMessages);
           setrequest(requestMessages);
         }
@@ -142,7 +181,7 @@ const Chat = ({ navigation }) => {
     const checkinter = item?.message
       ?.trim()
       .includes("3c8c9817-3b26-4af8-ac94-interview");
-
+    const checkimg = item?.message?.trim().includes("https://boothee-s3");
     return (
       <View
         style={{
@@ -158,31 +197,36 @@ const Chat = ({ navigation }) => {
         <TouchableOpacity
           style={styles.main}
           onPress={() =>
-            navigation.navigate("mesg", {
-              chatID: item?.chatId,
-              userId:
-                item?.receiverId == userdata?.id
-                  ? item?.senderId
-                  : item?.receiverId,
-              profileimg: item?.profile,
-              name: item?.fullName,
-              phon: item?.phoneNumber,
-            })
+            userdata?.subscriptions?.length > 0 &&
+            !currentDate.isAfter(expiryDate)
+              ? navigation.navigate("mesg", {
+                  chatID: item?.chatId,
+                  userId:
+                    item?.receiverId == userdata?.userId
+                      ? item?.senderId
+                      : item?.receiverId,
+                  profileimg: item?.profile,
+                  name: item?.fullName,
+                  phon: item?.phoneNumber,
+                })
+              : deletsun(token, userdata?.subscriptions[0]?.id)
           }
         >
           <Image
-            source={item?.profile != "" ? { uri: item?.profile } : images.man}
+            source={item?.profile != "" ? { uri: item?.profile } : images.psp}
             resizeMode="cover"
             style={styles.img}
           />
           <View style={styles.sub}>
             <Text style={styles.txt}>{item?.fullName}</Text>
             <Text style={styles.txt1} numberOfLines={1} ellipsizeMode="tail">
-              {checkstatus
-                ? "Interview Status"
-                : checkinter
-                ? "Appointment Send"
-                : item?.message}
+              {!checkimg
+                ? checkstatus
+                  ? "Interview Status"
+                  : checkinter
+                  ? "Appointment Send"
+                  : item?.message
+                : "Image"}
             </Text>
           </View>
         </TouchableOpacity>

@@ -1,3 +1,4 @@
+import React, { useContext, useEffect, useState } from "react";
 import {
   StyleSheet,
   StatusBar,
@@ -5,10 +6,10 @@ import {
   Text,
   View,
   Platform,
+  Alert,
+  Modal,
 } from "react-native";
-import React from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
-import Icon2 from "react-native-vector-icons/Ionicons";
 import Icon1 from "react-native-vector-icons/Entypo";
 import {
   widthPercentageToDP as wp,
@@ -16,11 +17,212 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
-import { useSelector } from "react-redux";
-
+import Icon3 from "react-native-vector-icons/Ionicons";
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
+import { GetUserDetailsApi, SubcriptionAPI } from "../../../apis";
+import {
+  requestSubscription,
+  getSubscriptions,
+  initConnection,
+  endConnection,
+  getProducts,
+  setup,
+  useIAP,
+} from "react-native-iap";
+import Toast from "react-native-simple-toast";
+import moment from "moment";
+import Loader from "../../../component/loader";
+setup({ storekitMode: "STOREKIT2_MODE" });
 const SubscriptionPlan = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
+  const currentDate = moment().utc().format("YYYY-MM-DDTHH:mm:ss[Z]");
+  const oneMonthLater = moment()
+    .add(1, "month")
+    .utc()
+    .format("YYYY-MM-DDTHH:mm:ss[Z]");
+  const oneYearLater = moment()
+    .add(1, "year")
+    .utc()
+    .format("YYYY-MM-DDTHH:mm:ss[Z]");
 
+  const dispatch = useDispatch();
+  const userType = useSelector((state) => state?.user?.cat);
+  const temptoken = useSelector((state) => state?.user?.auth);
+  const [modalview, setmodalview] = useState(false);
+  const [radio, setradio] = useState("");
+  const [offerToken, setofferToken] = useState("");
+  const [loding, setloding] = useState(false);
+  const userdata = useSelector((state) => state?.user?.userdata);
+
+  const getuser = async (token) => {
+    GetUserDetailsApi({ token })
+      .then((res) => {
+        setloding(false);
+        dispatch(userAction.userdata(res.data));
+        navigation.goBack();
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
+  };
+  // -----------------------------------------------
+  const [products, setProducts] = useState([]);
+  const subSkus = ["boothee_100_2", "boothee_100_3"];
+  const items = Platform.select({
+    ios: subSkus,
+    android: ["boothe_100_5", "boothe_100_6"],
+  });
+  useEffect(() => {
+    const initIAP = async () => {
+      try {
+        await initConnection()
+          .catch((err) => {
+            console.log(err, "ddsdd");
+          })
+          .then(async () => {
+            await getSubscriptions({
+              skus: items,
+            })
+              .catch((err) => {
+                console.log(err);
+              })
+              .then((data) => {
+                console.log("data777777", JSON.stringify(data));
+                setProducts(data);
+              });
+          });
+      } catch (error) {
+        console.warn("IAP error", error);
+      }
+    };
+
+    initIAP();
+    return () => {
+      endConnection();
+      console.log("first");
+    };
+  }, []);
+
+  const handlePurchase = async (productId, token) => {
+    console.log("*******", productId);
+    setmodalview(false);
+    setloding(true);
+    try {
+      if (Platform.OS === "ios") {
+        await requestSubscription({
+          sku: productId,
+        })
+          .then((data) => {
+            if (radio == "boothee_100_2") {
+              const data = {
+                name: "Monthly",
+                start: currentDate,
+                expiry: oneMonthLater,
+                price: "19.99",
+                userId: userdata?.userId,
+              };
+              SubcriptionAPI({ token, data })
+                .then((res) => {
+                  setloding(false);
+                  console.log("opopop", res);
+                  getuser(temptoken);
+                })
+                .catch((error) => {
+                  setloding(false);
+                  getuser(temptoken);
+                  console.log("_____subcriotion api______", error);
+                });
+            } else {
+              const data = {
+                name: "Yearly",
+                start: currentDate,
+                expiry: oneYearLater,
+                price: "99.99",
+                userId: userdata?.userId,
+              };
+              SubcriptionAPI({ token, data })
+                .then((res) => {
+                  setloding(false);
+                  console.log("opopop", res);
+                  getuser(temptoken);
+                })
+                .catch((error) => {
+                  setloding(false);
+                  getuser(temptoken);
+                  console.log("_____subcriotion api______", error);
+                });
+            }
+          })
+          .catch((err) => {
+            setloding(false);
+            console.log("::::", err);
+            Toast.show("Purchase failed");
+            getuser(temptoken);
+          });
+      } else {
+        await requestSubscription({
+          sku: productId,
+          ...(offerToken && {
+            subscriptionOffers: [{ sku: productId, offerToken }],
+          }),
+        })
+          .then((data) => {
+            if (radio == "boothee_100_5") {
+              const data = {
+                name: "Monthly",
+                start: currentDate,
+                expiry: oneMonthLater,
+                price: "19.99",
+                userId: userdata?.userId,
+              };
+              SubcriptionAPI({ token, data })
+                .then((res) => {
+                  setloding(false);
+                  console.log("opopop", res);
+                  getuser(temptoken);
+                })
+                .catch((error) => {
+                  setloding(false);
+                  getuser(temptoken);
+                  console.log("_____subcriotion api______", error);
+                });
+            } else {
+              const data = {
+                name: "Yearly",
+                start: currentDate,
+                expiry: oneYearLater,
+                price: "99.99",
+                userId: userdata?.userId,
+              };
+              SubcriptionAPI({ token, data })
+                .then((res) => {
+                  setloding(false);
+                  console.log("opopop", res);
+                  getuser(temptoken);
+                })
+                .catch((error) => {
+                  setloding(false);
+                  getuser(temptoken);
+                  console.log("_____subcriotion api______", error);
+                });
+            }
+          })
+          .catch((err) => {
+            setloding(false);
+            console.log("::::", err);
+            Toast.show("Purchase failed");
+            getuser(temptoken);
+          });
+      }
+    } catch (error) {
+      console.log(")))))", error);
+      setloding(false);
+      Toast.show("Purchasde failed");
+      getuser(temptoken);
+    }
+  };
+  // -----------------------------------------------
   return (
     <View style={styles.container}>
       <StatusBar
@@ -36,49 +238,34 @@ const SubscriptionPlan = ({ navigation }) => {
         <View style={{ width: 24 }} />
       </View>
       <View style={{ flex: 1 }}>
-        <View
-          style={[
-            styles.box,
-            { marginBottom: hp(0), backgroundColor: Colors.main },
-          ]}
-        >
-          <Text style={[styles.start, { color: Colors.white }]}>
-            You are already subscribed
+        {/* <View style={styles.box}>
+          <Text style={styles.start}>Start</Text>
+          <Text style={styles.free}>Free</Text>
+
+          <View style={styles.line} />
+          <Text style={styles.txt}>
+            Make a Boothee business card to find your ideal team member.
           </Text>
-          <View
-            style={{
-              marginTop: hp(1),
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-            }}
-          >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Icon2 name="time-outline" size={20} color="#fff" />
+          <View style={styles.head}>
+            <Icon1 name="dot-single" size={24} color="#000" />
 
-              <Text
-                style={{
-                  fontSize: 16,
-                  color: "white",
-                  fontFamily: fonts.medium,
-                  marginLeft: wp(1),
-                }}
-              >
-                Free/mo
-              </Text>
-            </View>
-            <Text
-              style={{
-                fontSize: 12,
-                color: Colors.white,
-                fontFamily: fonts.regular,
-              }}
-            >
-              03-02-2024
-            </Text>
+            <Text style={styles.txt}>Make a profile with a portfolio</Text>
           </View>
-        </View>
+          <View style={styles.head}>
+            <Icon1 name="dot-single" size={24} color="#000" />
 
+            <Text style={styles.txt}>See Limited number of matches</Text>
+          </View>
+          <View style={{ alignSelf: "center" }}>
+            <Button
+              text="Try For Free"
+              top="5"
+              bor="2"
+              wid="82"
+              mov={() => getuser(temptoken)}
+            />
+          </View>
+        </View> */}
         <View style={styles.box}>
           <View
             style={{
@@ -89,27 +276,7 @@ const SubscriptionPlan = ({ navigation }) => {
           >
             <View style={{ flexDirection: "column" }}>
               <Text style={styles.start}>Grow</Text>
-              <Text style={styles.free}>9.99/mo</Text>
-            </View>
-            <View
-              style={{
-                backgroundColor: "#F5F2EF",
-                width: wp(30),
-                height: hp(5),
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: wp(2),
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 12,
-                  color: Colors.main,
-                  fontFamily: fonts.medium,
-                }}
-              >
-                Auto renewal
-              </Text>
+              <Text style={styles.free}>Monthly/Yearly</Text>
             </View>
           </View>
 
@@ -141,15 +308,116 @@ const SubscriptionPlan = ({ navigation }) => {
           </View>
           <View style={{ alignSelf: "center" }}>
             <Button
-              text="Cancel Subscription"
+              text="Subscribe"
               top="5"
               bor="2"
               wid="82"
-              mov={() => navigation.navigate("signin")}
+              mov={() => setmodalview(true)}
             />
           </View>
         </View>
       </View>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalview}
+        onRequestClose={() => setmodalview(false)}
+      >
+        <View style={styles.modalOverlayCentered}>
+          <View style={styles.modalViewCentered}>
+            <View style={styles.radibew}>
+              {products?.map((obj, index) => (
+                <TouchableOpacity
+                  style={styles.radibews}
+                  onPress={() => {
+                    setradio(obj?.productId);
+                    if (Platform.OS !== "ios") {
+                      setofferToken(
+                        obj?.subscriptionOfferDetails[0]?.offerToken
+                      );
+                    }
+                  }}
+                  key={index}
+                >
+                  <View>
+                    <Icon3
+                      name={
+                        radio == obj?.productId
+                          ? "radio-button-on"
+                          : "radio-button-off"
+                      }
+                      size={18}
+                      color={Colors.main}
+                    />
+                  </View>
+
+                  <Text style={styles.txt1}>
+                    {obj?.productId == "boothee_100_2" ||
+                    obj?.productId == "boothe_100_5"
+                      ? "Monthly"
+                      : "Yearly"}
+                  </Text>
+                  <Text style={styles.txt2}>
+                    {obj?.productId == "boothee_100_2" ||
+                    obj?.productId == "boothe_100_5"
+                      ? "$9.99"
+                      : "$99.99"}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+
+              {/* <TouchableOpacity
+                style={styles.radibews}
+                onPress={() => setradio("yes")}
+              >
+                <View>
+                  <Icon3
+                    name={
+                      radio == "yes" ? "radio-button-on" : "radio-button-off"
+                    }
+                    size={18}
+                    color={Colors.main}
+                  />
+                </View>
+
+                <Text style={styles.txt1}>Yearly </Text>
+                <Text style={styles.txt2}>{products[0]?.price}</Text>
+              </TouchableOpacity> */}
+            </View>
+            <View style={styles.vw}>
+              <TouchableOpacity
+                style={[
+                  styles.buttonFullWidth,
+                  { backgroundColor: Colors.white },
+                ]}
+                onPress={() => {
+                  setmodalview(false);
+                }}
+                activeOpacity={0.6}
+              >
+                <Text
+                  style={[styles.textStyleFullWidth, { color: Colors.black }]}
+                >
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.buttonFullWidth, styles.buttonDividerTop]}
+                onPress={() => {
+                  radio !== ""
+                    ? handlePurchase(radio, temptoken)
+                    : Toast.show("Please select atleast one Subscription");
+                }}
+                activeOpacity={0.6}
+              >
+                <Text style={styles.textStyleFullWidth}>Buy Now</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+      <Loader status={loding} />
     </View>
   );
 };
@@ -157,6 +425,64 @@ const SubscriptionPlan = ({ navigation }) => {
 export default SubscriptionPlan;
 
 const styles = StyleSheet.create({
+  modalOverlayCentered: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "rgba(0,0,0,0.6)",
+  },
+  buttonFullWidth: {
+    width: wp(25),
+    height: hp(4.5),
+    backgroundColor: Colors.main,
+    borderRadius: wp(2),
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: Colors.main,
+  },
+  radibew: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+    width: wp(70),
+  },
+  radibews: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderBottomColor: Colors.placeholder,
+    borderBottomWidth: 0.5,
+    paddingBottom: hp(1),
+    marginTop: hp(1.5),
+    width: wp(70),
+  },
+
+  textStyleFullWidth: {
+    color: Colors.white,
+    fontSize: 12,
+    fontFamily: fonts.regular,
+    letterSpacing: 1,
+  },
+  vw: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: wp(60),
+    marginTop: hp(4),
+  },
+  modalViewCentered: {
+    backgroundColor: "white",
+    borderRadius: wp(3),
+    padding: wp("5%"),
+    alignItems: "center",
+    width: wp("75%"),
+  },
+  modalText: {
+    marginBottom: hp("2%"),
+    textAlign: "center",
+    // fontSize: rf(2),
+    color: "#333",
+  },
+
   container: {
     backgroundColor: "#FAF8F7",
     flex: 1,
@@ -169,12 +495,12 @@ const styles = StyleSheet.create({
     marginTop: hp(0.2),
   },
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
     width: "100%",
     paddingBottom: hp("2%"),
     marginBottom: hp(2),
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
   headerTitle: {
     textAlign: "center",
@@ -184,7 +510,6 @@ const styles = StyleSheet.create({
   },
   box: {
     width: wp(90),
-    // height: hp(40),
     backgroundColor: Colors.white,
     borderRadius: wp(3),
     paddingHorizontal: wp(3),
@@ -211,5 +536,34 @@ const styles = StyleSheet.create({
     borderBottomWidth: 0.5,
     borderBottomColor: Colors.temp,
     marginVertical: hp(1),
+  },
+  barview: {
+    width: wp(70),
+    height: hp(0.8),
+    borderRadius: wp(2),
+    backgroundColor: "#c7b9a3",
+    alignSelf: "center",
+    marginBottom: hp(3),
+    overflow: "hidden",
+  },
+  subbar: {
+    width: wp(15),
+    height: hp(0.8),
+    borderRadius: wp(2),
+    backgroundColor: "#5d503c",
+    overflow: "hidden",
+  },
+  txt1: {
+    color: Colors.black,
+    fontFamily: fonts.medium,
+    fontSize: 14,
+    marginLeft: wp(3),
+    width: wp(20),
+  },
+  txt2: {
+    color: Colors.black,
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    marginLeft: wp(2),
   },
 });

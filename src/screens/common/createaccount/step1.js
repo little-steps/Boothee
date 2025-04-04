@@ -701,15 +701,16 @@ const Step1 = ({ navigation, route }) => {
   );
 
   const [loding, setloding] = useState(false);
-  // useEffect(() => {
-  //   getcat();
-  // }, []);
+  useEffect(() => {
+    setTimeout(() => {
+      getcat();
+    }, 400);
+  }, []);
 
   const getcat = () => {
     setloding(true);
     GetCategoriesApi({})
       .then((res) => {
-        console.log("first", JSON.stringify(res));
         const datres = res?.data;
         setcategoriesData(datres?.categories);
         dispatch(userAction.allcatagories(datres?.categories));
@@ -726,7 +727,6 @@ const Step1 = ({ navigation, route }) => {
   const [selectedCategoriesState, setSelectedCategoriesState] = useState(
     arrayw?.length > 0 ? arrayw : []
   );
-  console.log(":?:?", selectedCategoriesState);
   const toggleExpand = (category) => {
     setExpandedCategory(expandedCategory === category ? null : category);
   };
@@ -854,6 +854,7 @@ const Step1 = ({ navigation, route }) => {
       setSelectedCategoriesState(subcategoryIds);
     }
   };
+  console.log(selectedCategoriesState);
   return (
     <View style={styles.container}>
       <StatusBar

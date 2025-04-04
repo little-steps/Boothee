@@ -7,7 +7,26 @@ import {
 } from "react-native-responsive-screen";
 const Loader = ({ status }) => {
   return (
-    <Modal animationType="fade" transparent={true} visible={status}>
+    // <Modal animationType="fade" transparent={true} visible={status}>
+    //   <View
+    //     style={{
+    //       flex: 1,
+    //       backgroundColor: "rgba(255,255,255,0.4)",
+    //       alignItems: "center",
+    //       justifyContent: "center",
+    //     }}
+    //   >
+    //     <ActivityIndicator size="large" color={Colors.main} />
+    //   </View>
+    // </Modal>
+    <View
+      style={{
+        position: "absolute",
+        alignSelf: "center",
+        top: hp(42),
+        display: status ? "flex" : "none",
+      }}
+    >
       <View
         style={{
           flex: 1,
@@ -18,7 +37,7 @@ const Loader = ({ status }) => {
       >
         <ActivityIndicator size="large" color={Colors.main} />
       </View>
-    </Modal>
+    </View>
   );
 };
 

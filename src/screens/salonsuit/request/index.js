@@ -33,7 +33,7 @@ const Request = ({ navigation }) => {
       }}
     >
       <TouchableOpacity style={styles.main}>
-        <Image source={images.man} resizeMode="cover" style={styles.img} />
+        <Image source={images.psp} resizeMode="cover" style={styles.img} />
         <View style={styles.sub}>
           <Text style={styles.txt}>Isabella Martinez</Text>
           <Text style={styles.txt1}>Yes, we can take that offer!</Text>

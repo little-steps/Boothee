@@ -126,7 +126,7 @@ const Finder = ({ navigation }) => {
               return (
                 <View style={styles.card}>
                   <Image
-                    source={card.logo != "" ? { uri: card?.logo } : images.man}
+                    source={card.logo != "" ? { uri: card?.logo } : images.psp}
                     style={styles.profilePic}
                   />
                   <Text style={styles.cardText}>{card?.name}</Text>

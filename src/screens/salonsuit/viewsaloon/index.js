@@ -34,14 +34,7 @@ const ViewSaloon = ({ navigation }) => {
   const [loding, setloding] = useState(false);
   const dispatch = useDispatch();
   const weekdata = userData?.userInformation?.SalaryExps[0].workingDays;
-  const profileData = {
-    image: require("../../../assets/images/man.png"),
-    name: "John Doe",
-    category: "Hair Specialist",
-    location: "San Francisco",
-    about:
-      "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
-  };
+
   const [pos, setpos] = useState([]);
 
   useEffect(() => {
@@ -78,7 +71,7 @@ const ViewSaloon = ({ navigation }) => {
 
     setvisimg(images);
   }, []);
-  // console.log(userData);
+  console.log(userData);
   const [expandedCategory, setExpandedCategory] = useState(null); // To track expanded category
 
   const toggleExpand = (category) => {

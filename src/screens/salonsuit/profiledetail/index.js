@@ -18,28 +18,37 @@ import Icon2 from "react-native-vector-icons/MaterialCommunityIcons";
 import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Icon3 from "react-native-vector-icons/Ionicons";
-import { useSelector } from "react-redux";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import { GetUserProfileDetailsApi, GetAllThreadsApi } from "../../../apis";
+import {
+  GetUserProfileDetailsApi,
+  GetAllThreadsApi,
+  SubcriptionDeleteAPI,
+  GetUserDetailsApi,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 import RNFS from "react-native-fs";
 import ImageView from "react-native-image-viewing";
 import Pdf from "react-native-pdf";
+import moment from "moment";
+import { useSelector, useDispatch } from "react-redux";
+import { userAction } from "../../../component/redux/userdata";
 
 const Profiledetail = ({ navigation, route }) => {
+  const dispatch = useDispatch();
   const [urlArray, setUrlArray] = useState([]);
   const [visible, setIsVisible] = useState(false);
   const [visimg, setvisimg] = useState([]);
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
-  const userID = route.params?.userid;
+  const userID = route.params?.userId;
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
   const userdata = useSelector((state) => state?.user?.userdata);
+  console.log(token);
   const [setchat, setsetchat] = useState("");
   const profileData = {
     image: require("../../../assets/images/man.png"),
@@ -57,6 +66,7 @@ const Profiledetail = ({ navigation, route }) => {
     GetUserData(token, userID);
   }, []);
   const GetUserData = (token, userID) => {
+    console.log(token, userID);
     setloding(true);
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
@@ -79,14 +89,10 @@ const Profiledetail = ({ navigation, route }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("UserData error______", error);
+        // console.log("UserData error______", error);
       });
   };
-  console.log(
-    "@@@@@@",
-    urlArray?.length != 0 &&
-      urlArray?.filter((item) => item.trim() !== "").length != 0
-  );
+  // console.log(userdata);
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
@@ -266,7 +272,34 @@ const Profiledetail = ({ navigation, route }) => {
       setloding(false);
     }
   };
-
+  const currentDate = moment().utc(); // Get current UTC time
+  const expiryDate = moment.utc(userdata?.subscriptions[0]?.expiry);
+  const deletsun = (token, id) => {
+    SubcriptionDeleteAPI({ token, id })
+      .then((res) => {
+        setloding(false);
+        // console.log("000000000000", res);
+        getuser(token);
+      })
+      .catch((error) => {
+        setloding(false);
+        getuser(token);
+        // console.log("998989 api______", error);
+      });
+  };
+  const getuser = async (token) => {
+    GetUserDetailsApi({ token })
+      .then((res) => {
+        navigation.navigate("subscriptionplan");
+        setloding(false);
+        dispatch(userAction.userdata(res.data));
+      })
+      .catch((error) => {
+        navigation.navigate("subscriptionplan");
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+      });
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -315,18 +348,21 @@ const Profiledetail = ({ navigation, route }) => {
           <TouchableOpacity
             style={styles.messageButton}
             onPress={() =>
-              setchat == ""
-                ? navigation.navigate("mesg", {
-                    userId: userinfo?.id,
-                    profileimg: userinfo?.UserInformation?.profile,
-                    name: userinfo?.fullName,
-                  })
-                : navigation.navigate("mesg", {
-                    userId: userinfo?.id,
-                    profileimg: userinfo?.UserInformation?.profile,
-                    name: userinfo?.fullName,
-                    chatID: setchat,
-                  })
+              userdata?.subscriptions?.length > 0 &&
+              !currentDate.isAfter(expiryDate)
+                ? setchat == ""
+                  ? navigation.navigate("mesg", {
+                      userId: userinfo?.id,
+                      profileimg: userinfo?.UserInformation?.profile,
+                      name: userinfo?.fullName,
+                    })
+                  : navigation.navigate("mesg", {
+                      userId: userinfo?.id,
+                      profileimg: userinfo?.UserInformation?.profile,
+                      name: userinfo?.fullName,
+                      chatID: setchat,
+                    })
+                : deletsun(token, userdata?.subscriptions[0]?.id)
             }
           >
             <Text style={styles.messageText}>Message</Text>
@@ -727,46 +763,43 @@ const Profiledetail = ({ navigation, route }) => {
             </View>
           </View>
         </View>
-
-        <View style={styles.header}>
-          <Text style={styles.top}>Portfolio</Text>
-          {/* <Text
-            style={styles.see}
-            onPress={() => navigation.navigate("seeallpic")}
-          >
-            See All
-          </Text> */}
-        </View>
-        {urlArray?.length !== 0 &&
-        urlArray?.filter((item) => item.trim() !== "").length !== 0 ? (
+        {userdata?.subscriptions?.length > 0 ? (
           <>
-            <TouchableOpacity
-              style={[
-                styles.header,
-                { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
-              ]}
-              onPress={() => setIsVisible(true)}
-            >
-              {urlArray.length > 0
-                ? urlArray.map((obj, index) => {
-                    return (
-                      <Image
-                        key={index}
-                        source={{ uri: obj }}
-                        style={styles.tt}
-                        resizeMode="contain"
-                      />
-                    );
-                  })
-                : null}
-            </TouchableOpacity>
-            {}
-            <ImageView
-              images={visimg}
-              imageIndex={0}
-              visible={visible}
-              onRequestClose={() => setIsVisible(false)}
-            />
+            <View style={styles.header}>
+              <Text style={styles.top}>Portfolio</Text>
+            </View>
+            {urlArray?.length !== 0 &&
+            urlArray?.filter((item) => item.trim() !== "").length !== 0 ? (
+              <>
+                <TouchableOpacity
+                  style={[
+                    styles.header,
+                    { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
+                  ]}
+                  onPress={() => setIsVisible(true)}
+                >
+                  {urlArray.length > 0
+                    ? urlArray.map((obj, index) => {
+                        return (
+                          <Image
+                            key={index}
+                            source={{ uri: obj }}
+                            style={styles.tt}
+                            resizeMode="contain"
+                          />
+                        );
+                      })
+                    : null}
+                </TouchableOpacity>
+                {}
+                <ImageView
+                  images={visimg}
+                  imageIndex={0}
+                  visible={visible}
+                  onRequestClose={() => setIsVisible(false)}
+                />
+              </>
+            ) : null}
           </>
         ) : null}
       </ScrollView>

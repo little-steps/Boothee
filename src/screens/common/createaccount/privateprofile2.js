@@ -111,9 +111,11 @@ const Privateprofile2 = ({ navigation, route }) => {
           );
         }
       } else {
+        const { profile, ...userWithoutProfile } = codeData;
         const data = {
-          ...codeData,
+          ...userWithoutProfile,
         };
+        console.log(data);
 
         SignupOnboardApi({ data })
           .then((res) => {

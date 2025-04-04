@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://35.92.132.222:3000/api",
+  baseURL: "https://www.bootheesalon.com/api",
 });
 
 const LoginApi = async (payload) => {
@@ -366,18 +366,15 @@ const UpdateTokenApi = async (payload) => {
 };
 
 const GetUserProfileDetailsApi = async (payload) => {
+  console.log(payload);
   const request = `/users/user-profile/${payload.id}`;
   try {
-    const response = await API.get(
-      request,
-      {},
-      {
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${payload.token}`,
-        },
-      }
-    );
+    const response = await API.get(request, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
     const { data, status } = response;
     // console.log(":::", status);
     return status === 200 || status === 201 ? data : null;
@@ -530,7 +527,7 @@ const ChatImageAPI = async (payload) => {
 };
 const UpdateProfilePorfolioAPI = async (payload) => {
   const request = `/users/update-portfolio`;
-  console.log(payload);
+  console.log(JSON.stringify(payload));
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -544,7 +541,7 @@ const UpdateProfilePorfolioAPI = async (payload) => {
       status,
     };
   } catch (err) {
-    throw err?.response?.data;
+    throw err;
   }
 };
 
@@ -601,6 +598,43 @@ const SearchAPi = async (payload) => {
   }
 };
 
+const SubcriptionAPI = async (payload) => {
+  const request = `/subscriptions/subscription`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+const SubcriptionDeleteAPI = async (payload) => {
+  const request = `/subscriptions/subscription/${payload?.id}`;
+  try {
+    const response = await API.delete(request, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${payload.token}`,
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
 export {
   LoginApi,
   SignupApi,
@@ -635,4 +669,6 @@ export {
   toggleNotification,
   SearchAPi,
   FilterApi,
+  SubcriptionAPI,
+  SubcriptionDeleteAPI,
 };

@@ -16,7 +16,7 @@ import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
-import { GetUserProfileDetailsApi } from "../../../apis";
+import { GetUserProfileDetailsApi, GetAllThreadsApi } from "../../../apis";
 import Loader from "../../../component/loader";
 import ImageView from "react-native-image-viewing";
 import {
@@ -31,9 +31,11 @@ const Salonprofile = ({ navigation, route }) => {
   const token = useSelector((state) => state?.user?.auth);
   const userID = route.params?.userId;
   const allcat = useSelector((state) => state?.user?.categories);
+  const userdata = useSelector((state) => state?.user?.userdata);
+
   const [sub, setsub] = useState([]);
   const [pos, setpos] = useState([]);
-
+  const [setchatid, setsetchatid] = useState({});
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -42,11 +44,11 @@ const Salonprofile = ({ navigation, route }) => {
     about:
       "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
   };
-
   const [loding, setloding] = useState(false);
   const [additional, setadditional] = useState({});
   const [userinfo, setuserinfo] = useState({});
   const [weekdays, setweekdays] = useState("");
+  console.log(userinfo);
   useEffect(() => {
     GetUserData(token, userID);
   }, []);
@@ -55,6 +57,7 @@ const Salonprofile = ({ navigation, route }) => {
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
       .then((res) => {
+        // console.log("......", JSON.stringify(res));
         setloding(false);
         setadditional(res?.additionalData[0]);
         setuserinfo(res?.user);
@@ -71,10 +74,27 @@ const Salonprofile = ({ navigation, route }) => {
         }));
 
         setvisimg(images);
+        getthread(id);
       })
       .catch((error) => {
         setloding(false);
         console.log("UserData error______", error);
+      });
+  };
+
+  const getthread = (ids) => {
+    const id = ids;
+    // setloding(true);
+    console.log(id);
+    GetAllThreadsApi({ id })
+      .then((res) => {
+        const dataall = res?.data?.data;
+        console.log("----", JSON.stringify(dataall));
+        setsetchatid(dataall[0]);
+      })
+      .catch((error) => {
+        setloding(false);
+        seterr(error?.message);
       });
   };
 
@@ -147,7 +167,7 @@ const Salonprofile = ({ navigation, route }) => {
       },
     ]);
   };
-
+  console.log("ss", setchatid);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -197,9 +217,11 @@ const Salonprofile = ({ navigation, route }) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("mesg", {
-                userId: userinfo?.id,
+                chatID: setchatid?.chatId,
+                userId: userID,
                 profileimg: userinfo?.UserInformation?.profile,
                 name: userinfo?.fullName,
+                phon: userinfo?.UserInformation?.phoneNumber,
               })
             }
           >

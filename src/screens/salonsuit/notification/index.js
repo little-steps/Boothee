@@ -53,7 +53,9 @@ const Notification = ({ navigation }) => {
   const [notidata, setnotidata] = useState([]);
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
-      NotificationData(token);
+      setTimeout(() => {
+        NotificationData(token);
+      }, 300);
     });
     return unsubscribe;
   }, []);
@@ -77,10 +79,7 @@ const Notification = ({ navigation }) => {
     const formattedDate = moment(item?.createdAt).format("YYYY-MM-DD h:mm:ss");
     return (
       <TouchableOpacity style={styles.notificationContainer}>
-        <Image
-          source={{ uri: item?.profilePicture }}
-          style={styles.userImage}
-        />
+        <Image source={images.psp} style={styles.userImage} />
         <View style={styles.notificationTextContainer}>
           <Text style={styles.notificationMessage}>{item.message}</Text>
           <Text style={styles.notificationTime}>{formattedDate}</Text>
