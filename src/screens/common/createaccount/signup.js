@@ -10,6 +10,7 @@ import {
   StatusBar,
   ScrollView,
   Platform,
+  Linking,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import {
@@ -25,7 +26,12 @@ import {
   GoogleSignin,
 } from "@react-native-google-signin/google-signin";
 import Toast from "react-native-simple-toast";
-import { SignupApi } from "../../../apis";
+import {
+  GetUserDetailsApi,
+  LoginApi,
+  SendOtpNext,
+  SignupApi,
+} from "../../../apis";
 import Loader from "../../../component/loader";
 import auth from "@react-native-firebase/auth";
 import {
@@ -36,6 +42,8 @@ import {
 const Signup = ({ navigation }) => {
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
+  const appleDataUser = useSelector((state) => state?.user?.appledata);
+  console.log(appleDataUser);
   const [mail, setmail] = useState("");
   const [pass, setpass] = useState("");
   const [confirmpass, setconfirmpass] = useState("");
@@ -45,7 +53,7 @@ const Signup = ({ navigation }) => {
   const [showpass, setshowpass] = useState(false);
   const [showcon, setshowcon] = useState(false);
   const [soc, setsoc] = useState(false);
-  console.log(soc);
+  const [methoduse, setmethoduse] = useState("email");
   const validApi = () => {
     const roleId = userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
     let valid = /^\w+([\.-]?\w+)@\w+([\.-]?\w+)(\.\w{2,3})+$/.test(
@@ -63,32 +71,50 @@ const Signup = ({ navigation }) => {
       setloding(false);
       seterr("Password and Confirm Password do not match");
     } else {
-      const data = {
-        fullName: name,
-        email: mail,
-        password: pass,
-        roleId,
-      };
-      SignupApi({ data })
-        .then((res) => {
-          setloding(false);
-
-          console.log("res ofsignupapi", res);
-          const cd = res?.data?.verificationCode;
-          if (res.status === 201) {
-            const tken = res.data.token;
-            // dispatch(userAction.tempauth(res.data.token));
-            const id = res.data.userId;
-            Toast.show("User Created successfully");
-            navigation.navigate("verifyemail", { mail, id, cd, tken });
-          }
-        })
-        .catch((error) => {
-          console.log(error);
-
-          Toast.show(error?.message);
-          setloding(false);
-        });
+      if (methoduse == "email") {
+        const dataforsend = {
+          fullName: name,
+          email: mail,
+          password: pass,
+          roleId,
+          registrationMethod: methoduse,
+        };
+        const data = {
+          email: mail,
+        };
+        SendOtpNext({ data })
+          .then((res) => {
+            setloding(false);
+            console.log("res otp", JSON.stringify(res));
+            navigation.navigate("verifyemail", { dataforsend });
+          })
+          .catch((error) => {
+            console.log(error);
+            Toast.show(error?.message);
+            setloding(false);
+          });
+      } else {
+        const data = {
+          fullName: name,
+          email: mail,
+          password: pass,
+          roleId,
+          registrationMethod: methoduse,
+        };
+        SignupApi({ data })
+          .then((res) => {
+            const data = res?.data;
+            setloding(false);
+            dispatch(userAction.tempauth(data?.token));
+            dispatch(userAction.tempuserid(data?.userId));
+            navigation.navigate("completeprofile");
+          })
+          .catch((error) => {
+            console.log(error);
+            Toast.show(error?.message);
+            setloding(false);
+          });
+      }
     }
   };
   useEffect(() => {
@@ -107,26 +133,72 @@ const Signup = ({ navigation }) => {
     // await auth().signOut();
     // return;
     try {
+      setloding(true);
       await GoogleSignin.hasPlayServices();
       const datarec = await GoogleSignin.signIn();
       const idToken = datarec.data.idToken;
       const googleCredential = auth.GoogleAuthProvider.credential(idToken);
       const user = await auth().signInWithCredential(googleCredential);
-      setsoc(true);
-      setmail(user?.user?.email);
-      setpass(user?.user?.uid);
-      setconfirmpass(user?.user?.uid);
-      Toast.show(
-        "Please Enter ",
-        userType === "professional"
-          ? "Full Name"
-          : userType === "private"
-          ? "Private Suite Name"
-          : " Salon Name"
-      );
+      const data = {
+        email: user?.user?.email,
+        password: user?.user?.uid,
+        registrationMethod: "google",
+      };
+      LoginApi({ data })
+        .then((res) => {
+          if (res.status === 200) {
+            getuser(res.data.token);
+          }
+        })
+        .catch((error) => {
+          // setloding(false);
+          // setmethoduse("google");
+          // setsoc(true);
+          // setmail(user?.user?.email);
+          // setpass(user?.user?.uid);
+          // setname(user?.user?.displayName.toString());
+          // setconfirmpass(user?.user?.uid);
+          const roleId =
+            userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+
+          const data = {
+            fullName: user?.user?.displayName.toString(),
+            email: user?.user?.email,
+            password: user?.user?.uid,
+            roleId,
+            registrationMethod: "google",
+          };
+          SignupApi({ data })
+            .then((res) => {
+              const data = res?.data;
+              setloding(false);
+              dispatch(userAction.tempauth(data?.token));
+              dispatch(userAction.tempuserid(data?.userId));
+              navigation.navigate("completeprofile");
+            })
+            .catch((error) => {
+              console.log(error);
+              Toast.show(error?.message);
+              setloding(false);
+            });
+        });
     } catch (error) {
       console.error("Error during Google Sign-In:", error);
     }
+  };
+
+  const getuser = async (token) => {
+    GetUserDetailsApi({ token })
+      .then((res) => {
+        setloding(false);
+        dispatch(userAction.userauth(token));
+        dispatch(userAction.userdata(res.data));
+        Toast.show("Login successfully");
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____ds______", error);
+      });
   };
 
   const handleAppleSignIn = async () => {
@@ -140,22 +212,105 @@ const Signup = ({ navigation }) => {
       );
       if (credentialState === appleAuth.State.AUTHORIZED) {
         const tokens = appleAuthRequestResponse;
-        if (tokens.email == null) {
-          Alert.alert("Sign in Failed");
-          return;
+        if (Object.keys(appleDataUser).length === 0) {
+          dispatch(userAction.appleData(tokens));
+          if (tokens.email == null) {
+            Alert.alert("Sign in Failed");
+            return;
+          } else {
+            setloding(true);
+            const data = {
+              email: tokens?.email,
+              password: tokens?.user,
+              registrationMethod: "apple",
+            };
+            LoginApi({ data })
+              .then((res) => {
+                if (res.status === 200) {
+                  getuser(res.data.token);
+                }
+              })
+              .catch((error) => {
+                // setmethoduse("apple");
+                // setsoc(true);
+                // setmail(tokens?.email);
+                // setpass(tokens?.user);
+                // setconfirmpass(tokens?.user);
+                const roleId =
+                  userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+                const fullanmeouser =
+                  tokens?.fullName?.givenName +
+                  " " +
+                  tokens?.fullName?.familyName;
+
+                const data = {
+                  fullName: fullanmeouser,
+                  email: tokens?.email,
+                  password: tokens?.user,
+                  roleId,
+                  registrationMethod: "apple",
+                };
+                SignupApi({ data })
+                  .then((res) => {
+                    const data = res?.data;
+                    setloding(false);
+                    dispatch(userAction.tempauth(data?.token));
+                    dispatch(userAction.tempuserid(data?.userId));
+                    navigation.navigate("completeprofile");
+                  })
+                  .catch((error) => {
+                    console.log(error);
+                    Toast.show(error?.message);
+                    setloding(false);
+                  });
+              });
+          }
         } else {
-          setsoc(true);
-          setmail(tokens?.email);
-          setpass(tokens?.user);
-          setconfirmpass(tokens?.user);
-          Toast.show(
-            "Please Enter ",
-            userType === "professional"
-              ? "Full Name"
-              : userType === "private"
-              ? "Private Suite Name"
-              : " Salon Name"
-          );
+          if (appleDataUser.email == null) {
+            Alert.alert("Sign in Failed");
+            return;
+          } else {
+            setloding(true);
+            const data = {
+              email: appleDataUser?.email,
+              password: appleDataUser?.user,
+              registrationMethod: "apple",
+            };
+            LoginApi({ data })
+              .then((res) => {
+                if (res.status === 200) {
+                  getuser(res.data.token);
+                }
+              })
+              .catch((error) => {
+                const roleId =
+                  userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+                const fullanmeouser =
+                  appleDataUser?.fullName?.givenName +
+                  " " +
+                  appleDataUser?.fullName?.familyName;
+                const data = {
+                  fullName: fullanmeouser,
+                  email: appleDataUser?.email,
+                  password: appleDataUser?.user,
+                  roleId,
+                  registrationMethod: "apple",
+                };
+                SignupApi({ data })
+                  .then((res) => {
+                    const data = res?.data;
+                    setloding(false);
+                    dispatch(userAction.tempauth(data?.token));
+                    dispatch(userAction.tempuserid(data?.userId));
+                    navigation.navigate("completeprofile");
+                  })
+                  .catch((error) => {
+                    console.log(error);
+                    Toast.show(error?.message);
+                    setloding(false);
+                  });
+              });
+          }
         }
       }
     } catch (error) {
@@ -187,10 +342,11 @@ const Signup = ({ navigation }) => {
                 ? "Full Name"
                 : userType === "private"
                 ? "Private Suite Name"
-                : " Salon Name"
+                : "Salon Name"
             }`}
             autoCapitalize="words"
             placeholderTextColor="#888"
+            editable={soc ? false : true}
           />
         </View>
 
@@ -259,7 +415,25 @@ const Signup = ({ navigation }) => {
         >
           <Text style={styles.label}>
             I agree with the{" "}
-            <Text style={styles.linkText}> Terms & Conditions</Text>
+            <Text
+              style={styles.linkText}
+              onPress={() =>
+                Linking.openURL("https://bootheesalon.com/terms-and-conditions")
+              }
+            >
+              {" "}
+              Terms & Conditions
+            </Text>{" "}
+            and{" "}
+            <Text
+              style={styles.linkText}
+              onPress={() =>
+                Linking.openURL("https://www.bootheesalon.com/privacy-policy")
+              }
+            >
+              {" "}
+              Privacy Policy{" "}
+            </Text>
           </Text>
         </TouchableOpacity>
         <Text

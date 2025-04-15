@@ -562,7 +562,7 @@ const Mesg = ({ navigation, route }) => {
     }).then(async (images) => {
       const compressedImageUri = await compressImage.compress(images.path, {
         compressionMethod: "auto",
-        quality: 0.3,
+        quality: 0.5,
         maxWidth: 800,
         maxHeight: 600,
       });

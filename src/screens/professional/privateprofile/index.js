@@ -204,6 +204,9 @@ const Privateprofiledetail = ({ navigation, route }) => {
             onPress={() =>
               navigation.navigate("maplocation", {
                 cords: locationData,
+                nm: userinfo?.fullName,
+                id: userID,
+                role: userinfo?.roleId,
               })
             }
           >

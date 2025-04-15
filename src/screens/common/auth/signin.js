@@ -22,13 +22,13 @@ import Button from "../../../component/button";
 import { useDispatch, useSelector } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
 import Toast from "react-native-simple-toast";
-import { GetUserDetailsApi, LoginApi } from "../../../apis";
+import { GetUserDetailsApi, LoginApi, SignupApi } from "../../../apis";
 import Loader from "../../../component/loader";
+import auth from "@react-native-firebase/auth";
 import {
   statusCodes,
   GoogleSignin,
 } from "@react-native-google-signin/google-signin";
-
 import {
   appleAuth,
   AppleAuthRequestScope,
@@ -37,13 +37,16 @@ import {
 
 const Signin = ({ navigation }) => {
   const dispatch = useDispatch();
-  // const userType = useSelector((state) => state?.user?.categories);
+  const userType = useSelector((state) => state?.user?.cat);
+  const appleDataUser = useSelector((state) => state?.user?.appledata);
   const [mail, setmail] = useState("");
   const [pass, setpass] = useState("");
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [methoduse, setmethoduse] = useState("email");
+
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       GoogleSignin.configure({
@@ -70,6 +73,7 @@ const Signin = ({ navigation }) => {
       const data = {
         email: mail,
         password: pass,
+        registrationMethod: methoduse,
       };
       LoginApi({ data })
         .then((res) => {
@@ -100,12 +104,11 @@ const Signin = ({ navigation }) => {
   };
 
   const googleSignIn = async () => {
-    // await GoogleSignin.signOut(); // Sign out from Google
+    // await GoogleSignin.signOut();
     // await auth().signOut();
     // return;
-    setloding(true);
-
     try {
+      setloding(true);
       await GoogleSignin.hasPlayServices();
       const datarec = await GoogleSignin.signIn();
       const idToken = datarec.data.idToken;
@@ -114,6 +117,7 @@ const Signin = ({ navigation }) => {
       const data = {
         email: user?.user?.email,
         password: user?.user?.uid,
+        registrationMethod: "google",
       };
       LoginApi({ data })
         .then((res) => {
@@ -122,14 +126,24 @@ const Signin = ({ navigation }) => {
           }
         })
         .catch((error) => {
+          console.log(error);
           setloding(false);
-          seterr(error?.message);
+          if (error?.message == "User does not exist") {
+            signUp(user);
+          } else {
+            seterr(error?.message);
+          }
         });
     } catch (error) {
       console.error("Error during Google Sign-In:", error);
+      setloding(false);
     }
   };
   const handleAppleSignIn = async () => {
+    // appleAuth.performRequest({
+    //   requestedOperation: appleAuth.Operation.REFRESH,
+    // });
+    // return;
     try {
       const appleAuthRequestResponse = await appleAuth.performRequest({
         requestedOperation: appleAuth.Operation.LOGIN,
@@ -140,31 +154,92 @@ const Signin = ({ navigation }) => {
       );
       if (credentialState === appleAuth.State.AUTHORIZED) {
         const tokens = appleAuthRequestResponse;
-        if (tokens.email == null) {
-          Alert.alert("Sign in Failed");
-          return;
-        } else {
-          setloding(true);
 
-          const data = {
-            email: tokens?.email,
-            password: tokens?.user,
-          };
-          LoginApi({ data })
-            .then((res) => {
-              if (res.status === 200) {
-                getuser(res.data.token);
-              }
-            })
-            .catch((error) => {
-              setloding(false);
-              seterr(error?.message);
-            });
+        if (Object.keys(appleDataUser).length === 0) {
+          dispatch(userAction.appleData(tokens));
+          if (tokens.email == null) {
+            Alert.alert("Sign in Failed");
+            return;
+          } else {
+            setloding(true);
+            const data = {
+              email: tokens?.email,
+              password: tokens?.user,
+              registrationMethod: "apple",
+            };
+            LoginApi({ data })
+              .then((res) => {
+                if (res.status === 200) {
+                  getuser(res.data.token);
+                }
+              })
+              .catch((error) => {
+                setloding(false);
+                if (error?.message == "User does not exist") {
+                  signUp(tokens);
+                } else {
+                  seterr(error?.message);
+                }
+              });
+          }
+        } else {
+          if (appleDataUser.email == null) {
+            Alert.alert("Sign in Failed");
+            return;
+          } else {
+            setloding(true);
+            const data = {
+              email: appleDataUser?.email,
+              password: appleDataUser?.user,
+              registrationMethod: "apple",
+            };
+            LoginApi({ data })
+              .then((res) => {
+                if (res.status === 200) {
+                  getuser(res.data.token);
+                }
+              })
+              .catch((error) => {
+                setloding(false);
+                if (error?.message == "User does not exist") {
+                  signUp(appleDataUser);
+                } else {
+                  seterr(error?.message);
+                }
+              });
+          }
         }
       }
     } catch (error) {
       console.error("Apple Sign-In Error:", error);
     }
+  };
+
+  const signUp = (tok) => {
+    const roleId = userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+    const fullanmeouser =
+      tok?.fullName?.givenName + " " + tok?.fullName?.familyName;
+
+    const data = {
+      fullName: fullanmeouser,
+      email: tok?.email,
+      password: tok?.user,
+      roleId,
+      registrationMethod: "apple",
+    };
+    SignupApi({ data })
+      .then((res) => {
+        const data = res?.data;
+        setloding(false);
+        dispatch(userAction.tempauth(data?.token));
+        dispatch(userAction.tempuserid(data?.userId));
+        navigation.navigate("completeprofile");
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("___****___", error);
+        seterr(error?.message);
+      });
   };
 
   return (
@@ -269,21 +344,15 @@ const Signin = ({ navigation }) => {
           <View style={styles.divider} />
         </View>
 
-        <View style={styles.otherlogin} onPress={() => googleSignIn()}>
-          <TouchableOpacity>
+        <View style={styles.otherlogin}>
+          <TouchableOpacity onPress={() => googleSignIn()}>
             <Image
               source={images.google}
               resizeMode="contain"
               style={styles.icn}
             />
           </TouchableOpacity>
-          {/* <TouchableOpacity>
-            <Image
-              source={images.facebook}
-              resizeMode="contain"
-              style={styles.icn}
-            />
-          </TouchableOpacity> */}
+
           {Platform.OS == "ios" ? (
             <TouchableOpacity onPress={() => handleAppleSignIn()}>
               <Image

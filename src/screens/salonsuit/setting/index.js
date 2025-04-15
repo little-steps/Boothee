@@ -40,9 +40,9 @@ const Setting = ({ navigation }) => {
     DeleteAccountApi({ token })
       .then((res) => {
         if (res.status == 200) {
-          dispatch(userAction.userauth(""));
           dispatch(userAction.tempauth(""));
           dispatch(userAction.userdata({}));
+          dispatch(userAction.userauth(""));
         }
       })
       .catch((error) => {

@@ -55,7 +55,7 @@ const Privateprofile2 = ({ navigation, route }) => {
           images.map(async (image) => {
             const compressedImage = await compressImage.compress(image.path, {
               compressionMethod: "auto",
-              quality: 0.5,
+              quality: 0.7,
               maxWidth: 800,
               maxHeight: 600,
             });
@@ -68,7 +68,7 @@ const Privateprofile2 = ({ navigation, route }) => {
           images.map(async (image) => {
             const compressedImage = await compressImage.compress(image.path, {
               compressionMethod: "auto",
-              quality: 0.5,
+              quality: 0.7,
               maxWidth: 800,
               maxHeight: 600,
             });

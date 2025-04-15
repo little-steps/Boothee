@@ -234,7 +234,12 @@ const Salonprofile = ({ navigation, route }) => {
           <TouchableOpacity
             style={{ flexDirection: "row", alignItems: "center" }}
             onPress={() =>
-              navigation.navigate("maplocation", { cords: locationData })
+              navigation.navigate("maplocation", {
+                cords: locationData,
+                nm: userinfo?.fullName,
+                id: userID,
+                role: userinfo?.roleId,
+              })
             }
           >
             <Image

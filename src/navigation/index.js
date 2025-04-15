@@ -56,8 +56,8 @@ export default function index() {
   const updates = useSelector((state) => state?.user?.updates);
   const userType = useSelector((state) => state?.user?.cat);
   const tempauth = useSelector((state) => state?.user?.tempauth);
-
   const Stack = createNativeStackNavigator();
+  console.log("ss", tempauth);
   return (
     <NavigationContainer theme={DarkTheme}>
       <Stack.Navigator
@@ -92,6 +92,7 @@ export default function index() {
               name="subscriptionplan"
               component={SubscriptionPlan}
             />
+
             <Stack.Screen name="aboutus" component={Aboutus} />
             <Stack.Screen name="forgotfirst" component={Forgotfirst} />
             <Stack.Screen name="forgotsecond" component={Forgotsecond} />
@@ -126,6 +127,7 @@ export default function index() {
               name="subscriptionplan"
               component={SubscriptionPlan}
             />
+
             <Stack.Screen name="aboutus" component={Aboutus} />
             <Stack.Screen name="forgotfirst" component={Forgotfirst} />
             <Stack.Screen name="forgotsecond" component={Forgotsecond} />
@@ -152,6 +154,7 @@ export default function index() {
               name="proprofiledetail"
               component={Proprofiledetail}
             />
+
             <Stack.Screen name="paymentselect" component={PaymentSelect} />
             <Stack.Screen name="feedback" component={Feedback} />
             <Stack.Screen name="seeall" component={Seeall} />

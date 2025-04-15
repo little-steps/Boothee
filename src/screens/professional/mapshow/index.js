@@ -26,8 +26,9 @@ const Maplocation = ({ navigation, route }) => {
   const coordinates = route.params?.cords;
   const [loding, setloding] = useState(false);
   const token = useSelector((state) => state?.user?.auth);
-
-  // console.log(locationList);
+  const role = route.params?.role;
+  const useridid = route.params?.id;
+  console.log(route.params?.role);
   const LatLongDataAPI = async (token) => {
     setloding(true);
     const lat = parseFloat(latitude);
@@ -39,7 +40,7 @@ const Maplocation = ({ navigation, route }) => {
     };
     await GetUserLatLongHomeAPI({ token, data })
       .then((res) => {
-        // console.log(JSON.stringify(res));
+        console.log(">>>>>", JSON.stringify(res));
         const combinedData = [
           ...res?.data?.salons,
           ...res?.data?.privateSuites,
@@ -61,7 +62,7 @@ const Maplocation = ({ navigation, route }) => {
         console.log("_____error in Token API______", error);
       });
   };
-  // console.log("///", coordinates);
+  // console.log("///", location?.name);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -124,22 +125,6 @@ const Maplocation = ({ navigation, route }) => {
             // pitchEnabled={true}
             // rotateEnabled={true}
           >
-            {/* {coordinates?.map((location) => (
-              <Marker
-                coordinate={{
-                  latitude: location?.lat,
-                  longitude: location?.long,
-                }}
-                // title="Hold and Ddrag the pin"
-                pinColor={"skyblue"}
-                draggable={false}
-                onPress={() =>
-                  navigation.navigate("salonprofile", { userId: location?.id })
-                }
-              >
-           
-              </Marker>
-            ))} */}
             {coordinates?.map((location, index) => (
               <Marker
                 key={index}
@@ -151,18 +136,31 @@ const Maplocation = ({ navigation, route }) => {
                 draggable={false}
                 onPress={() =>
                   // navigation.navigate("salonprofile", { userId: location?.id })
-
-                  location?.roleId == 2
-                    ? navigation.navigate("salonprofile", {
-                        userId: location?.userId,
-                      })
-                    : location?.roleId == 3
-                    ? navigation.navigate("privateprofiledetail", {
-                        userId: location?.userId,
-                      })
-                    : navigation.navigate("profiledetail", {
-                        userId: location?.userId,
-                      })
+                  {
+                    coordinates.length > 1
+                      ? location?.roleId == 2
+                        ? navigation.navigate("salonprofile", {
+                            userId: location?.userId,
+                          })
+                        : location?.roleId == 3
+                        ? navigation.navigate("privateprofiledetail", {
+                            userId: location?.userId,
+                          })
+                        : navigation.navigate("profiledetail", {
+                            userId: location?.userId,
+                          })
+                      : role == 2
+                      ? navigation.navigate("salonprofile", {
+                          userId: useridid,
+                        })
+                      : role == 3
+                      ? navigation.navigate("privateprofiledetail", {
+                          userId: useridid,
+                        })
+                      : navigation.navigate("profiledetail", {
+                          userId: useridid,
+                        });
+                  }
                 }
                 anchor={{ x: 0.5, y: 1 }} // Ensures text is positioned above the marker
               >
@@ -184,7 +182,9 @@ const Maplocation = ({ navigation, route }) => {
                     }}
                   >
                     <Text style={{ fontSize: 12, fontWeight: "bold" }}>
-                      {location?.name}
+                      {coordinates.length > 1
+                        ? location?.name
+                        : route.params?.nm}
                     </Text>
                   </View>
 
@@ -199,16 +199,17 @@ const Maplocation = ({ navigation, route }) => {
           </MapView>
         </View>
       )}
-
       <View style={styles.backbtnview} pointerEvents="box-none">
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Image source={images?.pp} resizeMode="cover" style={styles.img} />
         </TouchableOpacity>
-        <Button
-          text="See in this place"
-          top="1"
-          mov={() => LatLongDataAPI(token)}
-        />
+        {coordinates.length > 1 ? (
+          <Button
+            text="See in this place"
+            top="1"
+            mov={() => LatLongDataAPI(token)}
+          />
+        ) : null}
       </View>
       <Loader status={loding} />
     </View>

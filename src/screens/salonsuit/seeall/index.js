@@ -42,15 +42,59 @@ const Seeall = ({ navigation, route }) => {
     return matchedCategories[0]?.category.split(" ")[0];
     // console.log(matchedCategories[0]?.category);
   };
+  // const nearrender = ({ item }) => (
+  //   <TouchableOpacity
+  //     style={styles.main2}
+  //     onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
+  //   >
+  //     <View style={styles.sub2}>
+  //       <ImageBackground
+  //         source={item?.img != "" ? { uri: item?.img } : images.home}
+  //         resizeMode="contain"
+  //         imageStyle={{ borderRadius: wp(5) }}
+  //         style={styles.homeimg2}
+  //       >
+  //         <Image
+  //           source={images.blur}
+  //           style={styles.blur2}
+  //           resizeMode="contain"
+  //         />
+  //       </ImageBackground>
+  //       <Text
+  //         style={{
+  //           position: "absolute",
+  //           bottom: hp(0.6),
+  //           color: Colors.black,
+  //           fontFamily: fonts.regular,
+  //           fontSize: 8,
+  //           left: wp(7),
+  //         }}
+  //       >
+  //         {item?.matchpercentage} % Match
+  //       </Text>
+  //     </View>
+  //     <Text style={styles.name}>{item?.name.split(" ")[0]}</Text>
+  //     <Text style={styles.desg}>{checkcat(item.categoriesId)}</Text>
+  //     <View
+  //       style={[
+  //         styles.header,
+  //         { justifyContent: "flex-start", marginTop: hp(0.4) },
+  //       ]}
+  //     >
+  //       <Icon name="location-pin" size={15} color={Colors.black} />
+  //       <Text style={styles.loc}>{item?.location}</Text>
+  //     </View>
+  //   </TouchableOpacity>
+  // );
   const nearrender = ({ item }) => (
     <TouchableOpacity
       style={styles.main2}
-      onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
+      onPress={() => navigation.navigate("profiledetail", { userId: item.id })}
     >
       <View style={styles.sub2}>
         <ImageBackground
           source={item?.img != "" ? { uri: item?.img } : images.home}
-          resizeMode="contain"
+          resizeMode="cover"
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
         >
@@ -63,7 +107,7 @@ const Seeall = ({ navigation, route }) => {
         <Text
           style={{
             position: "absolute",
-            bottom: hp(0.6),
+            bottom: hp(1.5),
             color: Colors.black,
             fontFamily: fonts.regular,
             fontSize: 8,

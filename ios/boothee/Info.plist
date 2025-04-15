@@ -43,19 +43,19 @@
 		<true/>
 	</dict>
 	<key>NSAppleMusicUsageDescription</key>
-	<string>Play using while you are hiking</string>
+	<string>Access Apple Music to personalize your profile experience.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Allow To access Camera</string>
+	<string>Allow camera access to take or update your profile picture.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Allow your location when in use</string>
+	<string>Allow location access to enhance your profile with location-based features.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Allow location for accesss</string>
+	<string>We use your location to personalize your profile and nearby experiences.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Need your location</string>
+	<string>Access your location to complete your profile setup with accurate info.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Your message to user when the microsphone is accessed for the first time</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Allow To access Photos</string>
+	<string>Allow camera access to take or update your profile picturs</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>AntDesign.ttf</string>
@@ -79,10 +79,13 @@
 		<string>Inter-Bold.ttf</string>
 		<string>Inter-SemiBold.ttf</string>
 	</array>
+	<key>UIDeviceFamily</key>
+	<array>
+		<integer>1</integer> 
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
-		<string>location</string>
 		<string>remote-notification</string>
 	</array>
 	<key>UILaunchStoryboardName</key>

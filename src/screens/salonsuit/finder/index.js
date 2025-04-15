@@ -124,7 +124,12 @@ const Finder = ({ navigation }) => {
             renderCard={(card, index) => {
               console.log("???", index, card);
               return (
-                <View style={styles.card}>
+                <TouchableOpacity
+                  style={styles.card}
+                  onPress={() =>
+                    navigation.navigate("profiledetail", { userId: card?.id })
+                  }
+                >
                   <Image
                     source={card.logo != "" ? { uri: card?.logo } : images.psp}
                     style={styles.profilePic}
@@ -213,7 +218,7 @@ const Finder = ({ navigation }) => {
                       resizeMode="contain"
                     />
                   ) : null}
-                </View>
+                </TouchableOpacity>
               );
             }}
             cardIndex={cardIndex}

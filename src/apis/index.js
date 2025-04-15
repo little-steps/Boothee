@@ -635,7 +635,45 @@ const SubcriptionDeleteAPI = async (payload) => {
   }
 };
 
+const SendOtpNext = async (payload) => {
+  const request = `/auth/send-otp`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
+const VerifyOtpNext = async (payload) => {
+  const request = `/auth/verify-otp`;
+  try {
+    const response = await API.post(request, payload.data, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
 export {
+  SendOtpNext,
+  VerifyOtpNext,
   LoginApi,
   SignupApi,
   SignupOnboardApi,

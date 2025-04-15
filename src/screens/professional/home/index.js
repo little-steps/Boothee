@@ -173,6 +173,9 @@ const Prohome = ({ navigation }) => {
   );
   useEffect(() => {
     GetHomeData(token);
+    setTimeout(() => {
+      LatLongDataAPI(token);
+    }, 300);
   }, []);
   const getcat = () => {
     GetCategoriesApi({})
@@ -191,9 +194,6 @@ const Prohome = ({ navigation }) => {
         setsalon(res.data?.salon);
         setprivates(res.data?.privatesuite);
         setloding(false);
-        setTimeout(() => {
-          LatLongDataAPI(token);
-        }, 1000);
       })
       .catch((error) => {
         setloding(false);
@@ -498,10 +498,16 @@ const Prohome = ({ navigation }) => {
           onPress={() =>
             btn == "Salons"
               ? salon?.nearme.length > 0
-                ? navigation.navigate("seepro", { data: salon?.nearme })
+                ? navigation.navigate("seepro", {
+                    data: salon?.nearme,
+                    salon: true,
+                  })
                 : null
               : privates?.nearme.length > 0
-              ? navigation.navigate("seepro", { data: privates?.nearme })
+              ? navigation.navigate("seepro", {
+                  data: privates?.nearme,
+                  salon: false,
+                })
               : null
           }
         >

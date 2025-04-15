@@ -16,13 +16,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import FastImage from "react-native-fast-image";
 
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
 
 const Seepro = ({ navigation, route }) => {
   const allcat = useSelector((state) => state?.user?.categories);
-  console.log(route?.params?.data);
+  console.log(route?.params?.salon);
+  const sta = route?.params?.salon;
   const checkcat = (cats) => {
     const matchedCategories = allcat
       .map((category) => {
@@ -43,29 +45,78 @@ const Seepro = ({ navigation, route }) => {
     return matchedCategories[0]?.category.split(" ")[0];
     // console.log(matchedCategories[0]?.category);
   };
+  // const nearrender = ({ item }) => (
+  //   <TouchableOpacity
+  //     style={styles.main2}
+  //     onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
+  //   >
+  //     <View style={styles.sub2}>
+  //       <ImageBackground
+  //         source={item?.img != "" ? { uri: item?.img } : images.home}
+  //         resizeMode="cover"
+  //         imageStyle={{ borderRadius: wp(5) }}
+  //         style={styles.homeimg2}
+  //       >
+  //         <Image
+  //           source={images.blur2}
+  //           style={styles.blur2}
+  //           resizeMode="contain"
+  //         />
+  //       </ImageBackground>
+  //       <Text
+  //         style={{
+  //           position: "absolute",
+  //           bottom: hp(0.6),
+  //           color: Colors.white,
+  //           fontFamily: fonts.regular,
+  //           fontSize: 8,
+  //           left: wp(7),
+  //         }}
+  //       >
+  //         {item?.matchpercentage} % Match
+  //       </Text>
+  //     </View>
+  //     <Text style={styles.name}>{item?.name.split(" ")[0]}</Text>
+  //     {/* <Text style={styles.desg}>{checkcat(item.categoriesId)}</Text> */}
+  //     <View style={[styles.header, { justifyContent: "flex-start" }]}>
+  //       <Icon name="location-pin" size={15} color={Colors.black} />
+  //       <Text style={styles.loc}>{item?.location}</Text>
+  //     </View>
+  //   </TouchableOpacity>
+  // );
   const nearrender = ({ item }) => (
     <TouchableOpacity
+      key={item?.id}
       style={styles.main2}
-      onPress={() => navigation.navigate("profiledetail", { userid: item.id })}
+      onPress={() =>
+        navigation.navigate(sta ? "salonprofile" : "privateprofiledetail", {
+          userId: item?.id,
+        })
+      }
     >
       <View style={styles.sub2}>
-        <ImageBackground
-          source={item?.img != "" ? { uri: item?.img } : images.home}
-          resizeMode="cover"
+        <FastImage
+          // source={item?.img != "" ? { uri: item?.img } : images.private}
+          source={
+            item?.img != ""
+              ? {
+                  uri: item?.img,
+                  priority: FastImage.priority.high,
+                }
+              : images.private
+          }
+          // resizeMode="cover"
+          resizeMode={FastImage.resizeMode.cover}
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
         >
-          <Image
-            source={images.blur2}
-            style={styles.blur2}
-            resizeMode="contain"
-          />
-        </ImageBackground>
+          <Image source={images.blur} style={styles.blur2} resizeMode="cover" />
+        </FastImage>
         <Text
           style={{
             position: "absolute",
-            bottom: hp(0.6),
-            color: Colors.white,
+            bottom: hp(1.5),
+            color: Colors.black,
             fontFamily: fonts.regular,
             fontSize: 8,
             left: wp(7),
@@ -74,9 +125,13 @@ const Seepro = ({ navigation, route }) => {
           {item?.matchpercentage} % Match
         </Text>
       </View>
-      <Text style={styles.name}>{item?.name.split(" ")[0]}</Text>
-      {/* <Text style={styles.desg}>{checkcat(item.categoriesId)}</Text> */}
-      <View style={[styles.header, { justifyContent: "flex-start" }]}>
+      <Text style={styles.name}>{item?.name}</Text>
+      <View
+        style={[
+          styles.header,
+          { justifyContent: "flex-start", marginTop: hp(0.4) },
+        ]}
+      >
         <Icon name="location-pin" size={15} color={Colors.black} />
         <Text style={styles.loc}>{item?.location}</Text>
       </View>

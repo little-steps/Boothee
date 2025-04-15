@@ -25,13 +25,14 @@ import {
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Toast from "react-native-simple-toast";
 import Loader from "../../../component/loader";
-import { AuthVerifyApi } from "../../../apis";
+import { AuthVerifyApi, SignupApi, VerifyOtpNext } from "../../../apis";
 import { useDispatch, useSelector } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
 
 const CELL_COUNT = 4;
 const Verifyemail = ({ navigation, route }) => {
   const dispatch = useDispatch();
+  const datacoming = route?.params?.dataforsend;
   const email = route.params?.mail;
   const userId = route.params?.id;
   const temptoken = route.params?.tken;
@@ -43,6 +44,7 @@ const Verifyemail = ({ navigation, route }) => {
   });
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
+  // console.log(datacoming);
   const validApi = () => {
     setloding(true);
     if (value == "") {
@@ -50,23 +52,38 @@ const Verifyemail = ({ navigation, route }) => {
       return;
     } else {
       const data = {
-        email: email,
-        code: value,
+        email: datacoming?.email,
+        otp: value,
       };
-      AuthVerifyApi({ data })
+      console.log(data);
+      VerifyOtpNext({ data })
         .then((res) => {
-          setloding(false);
-          navigation.navigate("completeprofile", { userId });
-          Toast.show("Verified successfully");
-          dispatch(userAction.tempauth(temptoken));
-          dispatch(userAction.tempuserid(userId));
+          console.log(res);
+          signUp();
         })
         .catch((error) => {
           setloding(false);
-          console.log("_____error in Login Api______", error);
+          console.log("******", error);
           seterr(error?.message);
         });
     }
+  };
+  const signUp = () => {
+    const data = datacoming;
+    SignupApi({ data })
+      .then((res) => {
+        console.log("###3", res);
+        const data = res?.data;
+        setloding(false);
+        dispatch(userAction.tempauth(data?.token));
+        dispatch(userAction.tempuserid(data?.userId));
+        navigation.navigate("completeprofile");
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("_____error in Login Api______", error);
+        seterr(error?.message);
+      });
   };
   return (
     <View style={styles.root}>

@@ -22,7 +22,7 @@ import SplashScreen from "react-native-splash-screen";
 
 const Completeprofile = ({ navigation, route }) => {
   const tempid = useSelector((state) => state?.user?.userid);
-
+  console.log(tempid);
   useEffect(() => {
     SplashScreen.hide();
   }, []);

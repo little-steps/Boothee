@@ -197,9 +197,21 @@ const Chat = ({ navigation }) => {
         <TouchableOpacity
           style={styles.main}
           onPress={() =>
-            userdata?.subscriptions?.length > 0 &&
-            !currentDate.isAfter(expiryDate)
-              ? navigation.navigate("mesg", {
+            userType !== "professional"
+              ? userdata?.subscriptions?.length > 0 &&
+                !currentDate.isAfter(expiryDate)
+                ? navigation.navigate("mesg", {
+                    chatID: item?.chatId,
+                    userId:
+                      item?.receiverId == userdata?.userId
+                        ? item?.senderId
+                        : item?.receiverId,
+                    profileimg: item?.profile,
+                    name: item?.fullName,
+                    phon: item?.phoneNumber,
+                  })
+                : deletsun(token, userdata?.subscriptions[0]?.id)
+              : navigation.navigate("mesg", {
                   chatID: item?.chatId,
                   userId:
                     item?.receiverId == userdata?.userId
@@ -209,7 +221,6 @@ const Chat = ({ navigation }) => {
                   name: item?.fullName,
                   phon: item?.phoneNumber,
                 })
-              : deletsun(token, userdata?.subscriptions[0]?.id)
           }
         >
           <Image

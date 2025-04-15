@@ -27,7 +27,7 @@ import Loader from "../../../component/loader";
 const Profinder = ({ navigation }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
-  const [btn, setbtn] = useState("Private Suites");
+  const [btn, setbtn] = useState("Salons");
   const [cardIndex, setCardIndex] = useState(0);
   const [cardPIndex, setCardPIndex] = useState(0);
   const [cardmove, setcardmove] = useState(0);
@@ -35,7 +35,7 @@ const Profinder = ({ navigation }) => {
   const [salon, setsalon] = useState([]);
   const [privates, setprivates] = useState([]);
   const [loding, setloding] = useState(false);
-  console.log("PPP", privates);
+  // console.log("PPP", privates);
 
   // const [currentCards, setCurrentCards] = useState(cards);
 
@@ -158,11 +158,24 @@ const Profinder = ({ navigation }) => {
                 <TouchableOpacity
                   key={index}
                   style={styles.card}
-                  onPress={() => navigation.navigate("salonprofile")}
+                  onPress={() =>
+                    navigation.navigate("salonprofile", { userId: card?.id })
+                  }
                   activeOpacity={1}
                 >
-                  <Image
+                  {/* <Image
                     source={images.private}
+                    style={{
+                      width: wp(90),
+                      height: hp(30),
+                      borderRadius: wp("4%"),
+                    }}
+                    resizeMode="cover"
+                  /> */}
+                  <Image
+                    source={
+                      card?.logo != "" ? { uri: card?.logo } : images.private
+                    }
                     style={{
                       width: wp(90),
                       height: hp(30),
@@ -305,7 +318,11 @@ const Profinder = ({ navigation }) => {
                 <TouchableOpacity
                   key={index}
                   style={styles.card}
-                  onPress={() => navigation.navigate("salonprofile")}
+                  onPress={() =>
+                    navigation.navigate("privateprofiledetail", {
+                      userId: card?.id,
+                    })
+                  }
                   activeOpacity={1}
                 >
                   <Image
