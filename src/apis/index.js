@@ -671,6 +671,30 @@ const VerifyOtpNext = async (payload) => {
   }
 };
 
+const allreadmesg = async (payload) => {
+  console.log("---8888888", payload);
+  const request = `/users/mark-read/${payload?.id}`;
+  try {
+    const response = await API.post(
+      request,
+      {},
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${payload.token}`,
+        },
+      }
+    );
+    const { data, status } = response;
+    return {
+      data,
+      status,
+    };
+  } catch (err) {
+    throw err?.response?.data;
+  }
+};
+
 export {
   SendOtpNext,
   VerifyOtpNext,
@@ -709,4 +733,5 @@ export {
   FilterApi,
   SubcriptionAPI,
   SubcriptionDeleteAPI,
+  allreadmesg,
 };

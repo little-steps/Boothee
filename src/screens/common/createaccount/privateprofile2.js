@@ -48,7 +48,7 @@ const Privateprofile2 = ({ navigation, route }) => {
       multiple: true,
       width: 300,
       height: 400,
-      cropping: true,
+      maxFiles: 10,
     }).then(async (images) => {
       if (updates == true) {
         const imagePaths = await Promise.all(

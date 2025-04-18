@@ -22,6 +22,7 @@ import {
   SubcriptionDeleteAPI,
   toggleNotification,
   GetUserDetailsApi,
+  allreadmesg,
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import moment from "moment";
@@ -42,7 +43,7 @@ const Chat = ({ navigation }) => {
       userId: userdata?.userId,
       enableNotification: sta,
     };
-    console.log(data);
+    // console.log(data);
     await toggleNotification({ data })
       .then((res) => {
         setmodalVisible(false);
@@ -54,7 +55,7 @@ const Chat = ({ navigation }) => {
         setmodalVisible(false);
       });
   };
-  // console.log(":::9d99", enableCheck);
+  // console.log(":::9d99", userdata?.userId);
   useEffect(() => {
     const unsubscribe = navigation.addListener("focus", () => {
       setTimeout(() => {
@@ -98,7 +99,7 @@ const Chat = ({ navigation }) => {
     // setloding(true);
     GetAllThreadsApi({ id })
       .then((res) => {
-        console.log(JSON.stringify(res));
+        console.log("/////", JSON.stringify(res));
         const dataall = res?.data?.data;
         const sortedMessages = dataall?.sort(
           (a, b) => new Date(b.lastMessageTime) - new Date(a.lastMessageTime)
@@ -174,6 +175,18 @@ const Chat = ({ navigation }) => {
       return inputTime.format("h:mm A");
     }
   };
+  const readAllMesg = (itm) => {
+    if (itm?.senderId != userdata?.userId && itm?.isRead == false) {
+      const id = itm?.senderId;
+      allreadmesg({ token, id })
+        .then((res) => {
+          // console.log("000000000000", res);
+        })
+        .catch((error) => {
+          // console.log("read_____", error);
+        });
+    }
+  };
   const renderItem = ({ item }) => {
     const checkstatus = item?.message
       ?.trim()
@@ -196,32 +209,60 @@ const Chat = ({ navigation }) => {
       >
         <TouchableOpacity
           style={styles.main}
-          onPress={() =>
-            userType !== "professional"
-              ? userdata?.subscriptions?.length > 0 &&
+          // onPress={() =>
+          //   userType !== "professional"
+          //     ? userdata?.subscriptions?.length > 0 &&
+          //       !currentDate.isAfter(expiryDate)
+          //       ? navigation.navigate("mesg", {
+          //           chatID: item?.chatId,
+          //           userId:
+          //             item?.receiverId == userdata?.userId
+          //               ? item?.senderId
+          //               : item?.receiverId,
+          //           profileimg: item?.profile,
+          //           name: item?.fullName,
+          //           phon: item?.phoneNumber,
+          //         })
+          //       : deletsun(token, userdata?.subscriptions[0]?.id)
+          //     : navigation.navigate("mesg", {
+          //         chatID: item?.chatId,
+          //         userId:
+          //           item?.receiverId == userdata?.userId
+          //             ? item?.senderId
+          //             : item?.receiverId,
+          //         profileimg: item?.profile,
+          //         name: item?.fullName,
+          //         phon: item?.phoneNumber,
+          //       })
+          // }
+          onPress={() => {
+            const navigateToMesg = (it) => {
+              readAllMesg(it);
+              navigation.navigate("mesg", {
+                chatID: item?.chatId,
+                userId:
+                  item?.receiverId == userdata?.userId
+                    ? item?.senderId
+                    : item?.receiverId,
+                profileimg: item?.profile,
+                name: item?.fullName,
+                phon: item?.phoneNumber,
+              });
+            };
+
+            if (userType !== "professional") {
+              if (
+                userdata?.subscriptions?.length > 0 &&
                 !currentDate.isAfter(expiryDate)
-                ? navigation.navigate("mesg", {
-                    chatID: item?.chatId,
-                    userId:
-                      item?.receiverId == userdata?.userId
-                        ? item?.senderId
-                        : item?.receiverId,
-                    profileimg: item?.profile,
-                    name: item?.fullName,
-                    phon: item?.phoneNumber,
-                  })
-                : deletsun(token, userdata?.subscriptions[0]?.id)
-              : navigation.navigate("mesg", {
-                  chatID: item?.chatId,
-                  userId:
-                    item?.receiverId == userdata?.userId
-                      ? item?.senderId
-                      : item?.receiverId,
-                  profileimg: item?.profile,
-                  name: item?.fullName,
-                  phon: item?.phoneNumber,
-                })
-          }
+              ) {
+                navigateToMesg(item);
+              } else {
+                deletsun(token, userdata?.subscriptions[0]?.id);
+              }
+            } else {
+              navigateToMesg(item);
+            }
+          }}
         >
           <Image
             source={item?.profile != "" ? { uri: item?.profile } : images.psp}
@@ -241,7 +282,17 @@ const Chat = ({ navigation }) => {
             </Text>
           </View>
         </TouchableOpacity>
-        <View style={styles.time}>
+        <View style={[styles.time, { alignItems: "flex-end" }]}>
+          {item?.isRead == false && item?.senderId != userdata?.userId ? (
+            <View
+              style={{
+                width: wp(2),
+                height: wp(2),
+                backgroundColor: "red",
+                borderRadius: wp(4),
+              }}
+            />
+          ) : null}
           <Text style={styles.timetxt}>
             {formatTime(item?.lastMessageTime)}
           </Text>
@@ -249,7 +300,6 @@ const Chat = ({ navigation }) => {
       </View>
     );
   };
-  // console.log(enableCheck);
   return (
     <View style={styles.container}>
       <StatusBar

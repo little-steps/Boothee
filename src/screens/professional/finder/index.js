@@ -35,7 +35,7 @@ const Profinder = ({ navigation }) => {
   const [salon, setsalon] = useState([]);
   const [privates, setprivates] = useState([]);
   const [loding, setloding] = useState(false);
-  // console.log("PPP", privates);
+  console.log("PPP", privates);
 
   // const [currentCards, setCurrentCards] = useState(cards);
 
@@ -337,14 +337,17 @@ const Profinder = ({ navigation }) => {
                     resizeMode="cover"
                   />
                   <Image
-                    source={images.salon}
+                    source={
+                      card?.logo != "" ? { uri: card?.logo } : images.salon
+                    }
                     style={{
                       width: wp(25),
                       height: wp(25),
                       top: hp(-6),
                       alignSelf: "center",
+                      borderRadius: wp(13),
                     }}
-                    resizeMode="contain"
+                    resizeMode="cover"
                   />
                   <Text style={styles.name}>{card?.name}</Text>
                   <View
@@ -359,19 +362,19 @@ const Profinder = ({ navigation }) => {
                   </View>
                   <View>
                     <Text style={[styles.txtr, { marginBottom: hp(1) }]}>
-                      <Text style={styles.txtb}>Number of Units:</Text>
+                      <Text style={styles.txtb}>Pricing: </Text>
                       <Text style={styles.txtb}>
                         {" "}
-                        $ {card?.unitRentData?.unitSize}/Week
+                        $ {card?.unitRentData?.unitRent}/Month
                       </Text>
                     </Text>
-                    <Text style={styles.txtr}>
+                    {/* <Text style={styles.txtr}>
                       <Text style={styles.txtb}>Starting from:</Text>
                       <Text style={styles.txtb}>
                         {" "}
-                        {card?.unitRentData?.unitRent}%
+                        {card?.unitRentData?.unitSize}
                       </Text>
-                    </Text>
+                    </Text> */}
                   </View>
                   <View
                     style={{

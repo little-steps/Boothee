@@ -35,7 +35,7 @@ const Salonprofile = ({ navigation, route }) => {
 
   const [sub, setsub] = useState([]);
   const [pos, setpos] = useState([]);
-  const [setchatid, setsetchatid] = useState({});
+  const [setchatid, setsetchatid] = useState("");
   const profileData = {
     image: require("../../../assets/images/man.png"),
     name: "John Doe",
@@ -48,7 +48,7 @@ const Salonprofile = ({ navigation, route }) => {
   const [additional, setadditional] = useState({});
   const [userinfo, setuserinfo] = useState({});
   const [weekdays, setweekdays] = useState("");
-  console.log(userinfo);
+  // console.log("8888888383838", userdata?.userId, "------", userID);
   useEffect(() => {
     GetUserData(token, userID);
   }, []);
@@ -57,10 +57,11 @@ const Salonprofile = ({ navigation, route }) => {
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
       .then((res) => {
-        // console.log("......", JSON.stringify(res));
+        console.log("......", JSON.stringify(res?.chatId));
         setloding(false);
         setadditional(res?.additionalData[0]);
         setuserinfo(res?.user);
+        setsetchatid(res?.chatId);
         getcat(res?.user?.UserInformation?.categoriesId);
         getpos(res?.user?.UserInformation?.positionsOpen);
         getlocationresult(res?.user?.UserInformation?.locCoordinates);
@@ -74,7 +75,8 @@ const Salonprofile = ({ navigation, route }) => {
         }));
 
         setvisimg(images);
-        getthread(id);
+
+        // getthread(id);
       })
       .catch((error) => {
         setloding(false);
@@ -82,21 +84,20 @@ const Salonprofile = ({ navigation, route }) => {
       });
   };
 
-  const getthread = (ids) => {
-    const id = ids;
-    // setloding(true);
-    console.log(id);
-    GetAllThreadsApi({ id })
-      .then((res) => {
-        const dataall = res?.data?.data;
-        console.log("----", JSON.stringify(dataall));
-        setsetchatid(dataall[0]);
-      })
-      .catch((error) => {
-        setloding(false);
-        seterr(error?.message);
-      });
-  };
+  // const getthread = (ids) => {
+  //   const id = ids;
+  //   console.log(id);
+  //   GetAllThreadsApi({ id })
+  //     .then((res) => {
+  //       const dataall = res?.data?.data;
+  //       console.log("----", JSON.stringify(dataall));
+  //       setsetchatid(dataall[0]);
+  //     })
+  //     .catch((error) => {
+  //       setloding(false);
+  //       seterr(error?.message);
+  //     });
+  // };
 
   const getcat = (getcat) => {
     const matchedCategories = allcat
@@ -167,7 +168,7 @@ const Salonprofile = ({ navigation, route }) => {
       },
     ]);
   };
-  console.log("ss", setchatid);
+  // console.log("*********", setchatid);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -217,7 +218,7 @@ const Salonprofile = ({ navigation, route }) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("mesg", {
-                chatID: setchatid?.chatId,
+                chatID: setchatid,
                 userId: userID,
                 profileimg: userinfo?.UserInformation?.profile,
                 name: userinfo?.fullName,

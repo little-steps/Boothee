@@ -105,7 +105,6 @@ const SubscriptionPlan = ({ navigation }) => {
   }, []);
 
   const handlePurchase = async (productId, token) => {
-    console.log("*******", productId);
     setmodalview(false);
     setloding(true);
     try {

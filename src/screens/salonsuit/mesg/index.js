@@ -32,6 +32,7 @@ import {
   ReportUserApi,
   GetUserProfileDetailsApi,
   SubcriptionDeleteAPI,
+  allreadmesg,
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
@@ -76,17 +77,32 @@ const Mesg = ({ navigation, route }) => {
   const [repmesg, setrepmesg] = useState("");
   const [visible, setIsVisible] = useState(false);
   const [viewlat, setviewlat] = useState(false);
+  console.log(receivedMsg[0]);
   useEffect(() => {
     getchats();
   }, []);
-
+  const readAllMesg = (itm) => {
+    if (receivedMsg.length > 0) {
+      const dataf = receivedMsg[0];
+      if (dataf?.senderId != userData?.userId) {
+        const id = dataf?.senderId;
+        allreadmesg({ token, id })
+          .then((res) => {
+            console.log("000000000000", res);
+          })
+          .catch((error) => {
+            console.log("read_____", error);
+          });
+      }
+    }
+  };
   const getchats = () => {
     seterr("");
     const id = randomChatId;
     setloding(true);
     GetAllChatsApi({ id })
       .then((res) => {
-        console.log(JSON.stringify(res));
+        console.log("--------", JSON.stringify(res));
         const datamesg = res?.data?.data;
         setReceivedMsg(datamesg.reverse());
         setloding(false);
@@ -153,7 +169,7 @@ const Mesg = ({ navigation, route }) => {
       newSocket.disconnect();
     };
   }, []);
-  console.log("dddd", userIdChat);
+  // console.log("222", route?.params?.chatID);
   const sendMessagetoClient = () => {
     if (message && socket) {
       socket.emit("sendMessage", {
@@ -161,6 +177,7 @@ const Mesg = ({ navigation, route }) => {
         senderId: userData?.userId,
         receiverId: userIdChat,
         message: message,
+        isRead: false,
       });
 
       setMessage("");
@@ -174,6 +191,7 @@ const Mesg = ({ navigation, route }) => {
         senderId: userData?.userId,
         receiverId: userIdChat,
         message: img,
+        isRead: false,
       });
 
       setMessage("");
@@ -189,6 +207,7 @@ const Mesg = ({ navigation, route }) => {
         senderId: userData?.userId,
         receiverId: userIdChat,
         message: invt,
+        isRead: false,
       });
 
       setMessage("");
@@ -203,6 +222,7 @@ const Mesg = ({ navigation, route }) => {
         senderId: userData?.userId,
         receiverId: userIdChat,
         message: invt,
+        isRead: false,
       });
 
       setMessage("");
@@ -253,7 +273,7 @@ const Mesg = ({ navigation, route }) => {
     if (checkstatus) {
       return null;
     }
-    console.log("item", item.id, statuses, item?.id == idss);
+    // console.log("item", item.id, statuses, item?.id == idss);
 
     return ifappointment ? (
       <View style={styles.customoffer}>
@@ -447,7 +467,7 @@ const Mesg = ({ navigation, route }) => {
             <Image
               source={{ uri: item?.message }}
               resizeMode="cover"
-              style={{ width: wp(50), height: wp(60), backgroundColor: "red" }}
+              style={{ width: wp(50), height: wp(60) }}
             />
           </TouchableOpacity>
         ) : null}
@@ -609,7 +629,15 @@ const Mesg = ({ navigation, route }) => {
       />
       <View style={styles.header}>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity onPress={() => navigation.goBack()}>
+          <TouchableOpacity
+            onPress={() => {
+              readAllMesg(),
+                setTimeout(() => {
+                  navigation.goBack();
+                }, 200);
+            }}
+            style={{ padding: 4 }}
+          >
             <Icon name="arrow-back-ios" size={20} color="#000" />
           </TouchableOpacity>
           <TouchableOpacity

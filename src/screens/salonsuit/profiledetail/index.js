@@ -80,7 +80,7 @@ const Profiledetail = ({ navigation, route }) => {
         const portfoiliimgs = res?.user?.UserInformation?.portfolio;
         const urls = portfoiliimgs.split(",");
         setUrlArray(urls);
-
+        setsetchat(res?.chatId);
         const images = portfoiliimgs.split(",").map((url) => ({
           uri: url.trim(),
         }));

@@ -34,7 +34,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
   const userID = route.params?.userId;
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
-  const [setchatid, setsetchatid] = useState({});
+  const [setchatid, setsetchatid] = useState("");
 
   const [locationData, setlocationData] = useState([]);
   const profileData = {
@@ -57,10 +57,11 @@ const Privateprofiledetail = ({ navigation, route }) => {
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
       .then((res) => {
-        console.log(JSON.stringify(res));
+        console.log(JSON.stringify(res?.chatId));
         setloding(false);
         setadditional(res?.additionalData);
         setuserinfo(res?.user);
+        setsetchatid(res?.chatId);
         getcat(res?.user?.UserInformation?.categoriesId);
         getlocationresult(res?.user?.UserInformation?.locCoordinates);
         const portfoiliimgs = res?.user?.UserInformation?.portfolio;
@@ -72,28 +73,27 @@ const Privateprofiledetail = ({ navigation, route }) => {
         }));
 
         setvisimg(images);
-        getthread(id);
+        // getthread(id);
       })
       .catch((error) => {
         setloding(false);
         console.log("UserData error______", error);
       });
   };
-  const getthread = (ids) => {
-    const id = ids;
-    // setloding(true);
-    console.log(id);
-    GetAllThreadsApi({ id })
-      .then((res) => {
-        const dataall = res?.data?.data;
-        console.log(JSON.stringify(dataall));
-        setsetchatid(dataall[0]);
-      })
-      .catch((error) => {
-        setloding(false);
-        seterr(error?.message);
-      });
-  };
+  // const getthread = (ids) => {
+  //   const id = ids;
+  //   console.log(id);
+  //   GetAllThreadsApi({ id })
+  //     .then((res) => {
+  //       const dataall = res?.data?.data;
+  //       console.log(JSON.stringify(dataall));
+  //       setsetchatid(dataall[0]);
+  //     })
+  //     .catch((error) => {
+  //       setloding(false);
+  //       seterr(error?.message);
+  //     });
+  // };
 
   const getcat = (getcat) => {
     const matchedCategories = allcat
@@ -185,7 +185,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("mesg", {
-                chatID: setchatid?.chatId,
+                chatID: setchatid,
                 userId: userID,
                 profileimg: userinfo?.UserInformation?.profile,
                 name: userinfo?.fullName,
