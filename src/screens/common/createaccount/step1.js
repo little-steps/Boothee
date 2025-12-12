@@ -699,7 +699,6 @@ const Step1 = ({ navigation, route }) => {
   const [categoriesData, setcategoriesData] = useState(
     reduxct ? [reduxct] : dataos
   );
-
   const [loding, setloding] = useState(false);
   useEffect(() => {
     setTimeout(() => {
@@ -758,8 +757,9 @@ const Step1 = ({ navigation, route }) => {
       const routingData = {
         ...codeData,
         categoriesId: data,
+        positionsOpen: data,
       };
-      navigation.navigate("stepsaloon", { routingData });
+      navigation.navigate("privateprofile2", { routingData });
     } else {
       const data = selectedCategoriesState.join(",");
       const routingData = {
@@ -854,7 +854,6 @@ const Step1 = ({ navigation, route }) => {
       setSelectedCategoriesState(subcategoryIds);
     }
   };
-  console.log(selectedCategoriesState);
   return (
     <View style={styles.container}>
       <StatusBar
@@ -889,10 +888,22 @@ const Step1 = ({ navigation, route }) => {
                 ]}
               />
             </View>
+            <Text
+              style={{
+                textAlign: "right",
+                marginRight: wp(10),
+                marginBottom: hp(3),
+                marginTop: hp(0.5),
+                fontFamily: fonts.semibold,
+                alignSelf: "flex-end",
+              }}
+            >
+              {userType == "private" ? "(5/8)" : "(5/7)"}
+            </Text>
 
             <Text style={styles.description}>
               {userType === "salon"
-                ? "What type of services your salon offers"
+                ? "What are the positions currently open in your Salon"
                 : userType === "professional"
                 ? "Select your Expertise and Specialties."
                 : "What kind of Professionals your Space can accommodate"}
@@ -1051,7 +1062,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

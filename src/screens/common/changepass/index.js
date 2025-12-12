@@ -42,7 +42,6 @@ const Changepass = ({ navigation }) => {
       };
       ChangePasswordApi({ token, data })
         .then((res) => {
-          // console.log(res);
           setloding(false);
           if (res.status == 200) {
             Toast.show(res.data.message);
@@ -50,8 +49,6 @@ const Changepass = ({ navigation }) => {
         })
         .catch((error) => {
           setloding(false);
-          // console.log(error);
-
           seterr(error);
         });
     }

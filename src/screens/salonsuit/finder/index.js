@@ -8,6 +8,7 @@ import {
   Image,
   StatusBar,
   Platform,
+  ScrollView,
 } from "react-native";
 import Swiper from "react-native-deck-swiper";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -24,8 +25,10 @@ import {
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
+import { LogoutFun } from "../../../component/logout";
 
 const Finder = ({ navigation }) => {
+  const logout = LogoutFun();
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
   const [cardIndex, setCardIndex] = useState(0);
@@ -33,29 +36,33 @@ const Finder = ({ navigation }) => {
   const [cardmove, setcardmove] = useState(0);
   const [err, seterr] = useState("");
   const [cards, setcards] = useState([]);
-  console.log(cards);
+  const [isButtonSwipe, setIsButtonSwipe] = useState(false);
   const swiperRef = useRef(null);
-
-  const rightMove = (card) => {
+  const allcat = useSelector((state) => state?.user?.categories);
+  const rightMove = (card, isButtonClick = false) => {
+    console.log("::ddd:----");
     setloding(true);
     const data = {
       targetUserId: card.id,
     };
     ProfinderLikeApi({ token, data })
       .then((res) => {
-        console.log(":::", res);
         setloding(false);
-        if (res.status == 200) {
+        if (isButtonClick) {
+          setIsButtonSwipe(true);
           swiperRef.current.swipeRight();
-          Toast.show(res.data.message);
         }
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log(error);
       });
   };
-  const leftMove = (card) => {
+  const leftMove = (card, isButtonClick = false) => {
+    console.log("::ddd:--=====--");
     setloding(true);
     const data = {
       targetUserId: card.id,
@@ -64,12 +71,15 @@ const Finder = ({ navigation }) => {
       .then((res) => {
         console.log("::000:", res);
         setloding(false);
-        if (res.status == 200) {
+        if (isButtonClick) {
+          setIsButtonSwipe(true);
           swiperRef.current.swipeLeft();
-          Toast.show(res.data.message);
         }
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log(error);
       });
@@ -90,20 +100,47 @@ const Finder = ({ navigation }) => {
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        console.log("*&*&*&---", res);
         if (
           res?.data?.message !=
           "No professionals data found for the given salon or private suite."
         ) {
-          console.log("first");
-          setcards(res.data?.professionals);
+          const rawData = res.data?.professionals;
+          const transformedData = rawData.map((item) => ({
+            ...item,
+            backgroundimg: item.backgroundimg
+              ? item.backgroundimg.split(",").filter((img) => img.trim() !== "")
+              : [],
+          }));
+          setcards(transformedData);
         }
         setloding(false);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("_____error In Home Api______", error);
       });
+  };
+
+  const checkcat = (cats) => {
+    const matchedCategories = allcat
+      .map((category) => {
+        const matchedSubcategories = category?.subcategories.filter(
+          (subcategory) => cats?.includes(subcategory?.id)
+        );
+
+        if (matchedSubcategories?.length > 0) {
+          return {
+            category: category.name,
+            subcategories: matchedSubcategories,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
+    return matchedCategories[0]?.category.split(" ")[0];
   };
 
   return (
@@ -122,7 +159,6 @@ const Finder = ({ navigation }) => {
             cards={cards}
             style={styles.SwiperStyle}
             renderCard={(card, index) => {
-              console.log("???", index, card);
               return (
                 <TouchableOpacity
                   style={styles.card}
@@ -134,7 +170,9 @@ const Finder = ({ navigation }) => {
                     source={card.logo != "" ? { uri: card?.logo } : images.psp}
                     style={styles.profilePic}
                   />
+
                   <Text style={styles.cardText}>{card?.name}</Text>
+                  <Text style={styles.desg}>{checkcat(card.categoriesId)}</Text>
                   <Text style={styles.userType}>{card?.category}</Text>
                   <View style={styles.locationRow}>
                     <Icon name="location-pin" size={20} color={Colors.main} />
@@ -152,14 +190,23 @@ const Finder = ({ navigation }) => {
                       >
                         Not more than{" "}
                       </Text>
-                      <Text style={styles.boldText}>$200 / week</Text>
+                      <Text style={styles.boldText}>$200 / month</Text>
                     </Text>
                   </View>
 
                   <View style={styles.imageRow}>
-                    <Image source={images.tt} style={styles.rowImage} />
-                    <Image source={images.tt} style={styles.rowImage} />
-                    <Image source={images.tt} style={styles.rowImage} />
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                    >
+                      {card?.backgroundimg.map((img, index) => (
+                        <Image
+                          key={index}
+                          source={{ uri: img }}
+                          style={styles.rowImage}
+                        />
+                      ))}
+                    </ScrollView>
                   </View>
                   <View
                     style={{
@@ -177,14 +224,14 @@ const Finder = ({ navigation }) => {
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => rightMove(card)}>
+                    <TouchableOpacity onPress={() => rightMove(card, true)}>
                       <Image
                         source={images.like}
                         style={[styles.im, { width: wp(15), height: wp(15) }]}
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => leftMove(card)}>
+                    <TouchableOpacity onPress={() => leftMove(card, true)}>
                       <Image
                         source={images.x}
                         style={styles.im}
@@ -231,10 +278,26 @@ const Finder = ({ navigation }) => {
             verticalSwipe={false}
             onSwipedLeft={() => {
               setcardmove(0);
+              const swipedCard = cards[cardIndex];
+              if (!isButtonSwipe) {
+                // Only call leftMove if it wasn't triggered by a button click
+                leftMove(swipedCard);
+              } else {
+                // Reset the flag for next swipe
+                setIsButtonSwipe(false);
+              }
               setCardIndex((prev) => prev + 1);
             }}
             onSwipedRight={() => {
               setcardmove(0);
+              const swipedCard = cards[cardIndex];
+              if (!isButtonSwipe) {
+                // Only call rightMove if it wasn't triggered by a button click
+                rightMove(swipedCard);
+              } else {
+                // Reset the flag for next swipe
+                setIsButtonSwipe(false);
+              }
               setCardIndex((prev) => prev + 1);
             }}
             onSwiping={(txt) => setcardmove(txt)}
@@ -247,10 +310,32 @@ const Finder = ({ navigation }) => {
           style={{
             justifyContent: "center",
             alignItems: "center",
-            flex: 1,
+            marginTop: hp(10),
           }}
         >
-          <Text>Record Not found</Text>
+          <Image source={images.lo} resizeMode="cover" style={styles.icn} />
+          <Text
+            style={{
+              fontSize: 14,
+              color: Colors.black,
+              textAlign: "center",
+              fontFamily: fonts.semibold,
+              marginTop: hp(3),
+            }}
+          >
+            More matches coming soon!
+          </Text>
+          <Text
+            style={{
+              fontSize: 14,
+              color: Colors.temp,
+              textAlign: "center",
+              fontFamily: fonts.medium,
+              marginTop: hp(1.3),
+            }}
+          >
+            Please continue to check back as Boothee grows
+          </Text>
         </View>
       )}
       <Loader status={loding} />
@@ -260,6 +345,12 @@ const Finder = ({ navigation }) => {
 export default Finder;
 
 const styles = StyleSheet.create({
+  icn: {
+    width: wp(40),
+    height: wp(40),
+    borderRadius: wp(20),
+    backgroundColor: "#f1ece6",
+  },
   salaryInputOverlayText: {
     textAlign: "center",
     fontSize: 14,
@@ -317,12 +408,19 @@ const styles = StyleSheet.create({
 
   SwiperStyle: {
     backgroundColor: "#FAF8F7",
+    height: hp(75),
   },
 
   setview: {
     backgroundColor: "#FAF8F7",
   },
-
+  desg: {
+    fontSize: 16,
+    color: Colors.main,
+    fontFamily: fonts.medium,
+    letterSpacing: 1,
+    marginTop: hp(0.7),
+  },
   card: {
     borderRadius: wp("4%"),
     alignItems: "center",
@@ -330,6 +428,7 @@ const styles = StyleSheet.create({
     paddingTop: hp("5%"),
     paddingBottom: Platform.OS == "ios" ? hp(2) : hp(5),
     elevation: 5,
+    height: hp(75),
   },
 
   profilePic: {
@@ -355,7 +454,7 @@ const styles = StyleSheet.create({
   locationRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: hp("2%"),
+    marginBottom: hp("0.5%"),
   },
   locationText: {
     fontSize: wp("4%"),
@@ -366,12 +465,13 @@ const styles = StyleSheet.create({
   imageRow: {
     flexDirection: "row",
     justifyContent: "space-evenly",
-    width: "100%",
+    width: wp(85),
   },
   rowImage: {
     width: wp("26%"),
     height: wp("26%"),
-    borderRadius: 8,
+    borderRadius: wp(4),
+    marginRight: wp(2.5),
   },
   buttonRow: {
     flexDirection: "row",

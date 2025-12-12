@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
     paddingBottom: hp("3%"),
   },
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
   },
   headerTitle: {

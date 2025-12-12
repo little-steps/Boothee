@@ -19,6 +19,7 @@ import MapView, { Marker, Callout, PROVIDER_GOOGLE } from "react-native-maps";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 import { GetUserLatLongHomeAPI } from "../../../apis";
+import { LogoutFun } from "../../../component/logout";
 const Maplocation = ({ navigation, route }) => {
   const [locationList, setLocationList] = useState([]);
   const [latitude, setlatitude] = useState("");
@@ -28,7 +29,7 @@ const Maplocation = ({ navigation, route }) => {
   const token = useSelector((state) => state?.user?.auth);
   const role = route.params?.role;
   const useridid = route.params?.id;
-  console.log(route.params?.role);
+  const logout = LogoutFun();
   const LatLongDataAPI = async (token) => {
     setloding(true);
     const lat = parseFloat(latitude);
@@ -58,6 +59,9 @@ const Maplocation = ({ navigation, route }) => {
         setLocationList(formattedLocations);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("_____error in Token API______", error);
       });

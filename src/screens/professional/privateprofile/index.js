@@ -16,15 +16,17 @@ import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import { useSelector } from "react-redux";
-import { GetUserProfileDetailsApi, GetAllThreadsApi } from "../../../apis";
+import { GetUserProfileDetailsApi } from "../../../apis";
 import Loader from "../../../component/loader";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import ImageView from "react-native-image-viewing";
+import { LogoutFun } from "../../../component/logout";
 
 const Privateprofiledetail = ({ navigation, route }) => {
+  const logout = LogoutFun();
   const [urlArray, setUrlArray] = useState([]);
   const [visible, setIsVisible] = useState(false);
   const [visimg, setvisimg] = useState([]);
@@ -35,20 +37,14 @@ const Privateprofiledetail = ({ navigation, route }) => {
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
   const [setchatid, setsetchatid] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const [locationData, setlocationData] = useState([]);
-  const profileData = {
-    image: require("../../../assets/images/man.png"),
-    name: "John Doe",
-    category: "Hair Specialist",
-    location: "San Francisco",
-    about:
-      "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
-  };
-  const [userinfo, setuserinfo] = useState({});
-  const [additional, setadditional] = useState({});
-  const userdata = useSelector((state) => state?.user?.userdata);
 
+  const [userinfo, setuserinfo] = useState({});
+  const [additional, setadditional] = useState([]);
+  const userdata = useSelector((state) => state?.user?.userdata);
+  console.log(additional);
   useEffect(() => {
     GetUserData(token, userID);
   }, []);
@@ -57,7 +53,7 @@ const Privateprofiledetail = ({ navigation, route }) => {
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
       .then((res) => {
-        console.log(JSON.stringify(res?.chatId));
+        console.log(JSON.stringify(res));
         setloding(false);
         setadditional(res?.additionalData);
         setuserinfo(res?.user);
@@ -76,25 +72,13 @@ const Privateprofiledetail = ({ navigation, route }) => {
         // getthread(id);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("UserData error______", error);
       });
   };
-  // const getthread = (ids) => {
-  //   const id = ids;
-  //   console.log(id);
-  //   GetAllThreadsApi({ id })
-  //     .then((res) => {
-  //       const dataall = res?.data?.data;
-  //       console.log(JSON.stringify(dataall));
-  //       setsetchatid(dataall[0]);
-  //     })
-  //     .catch((error) => {
-  //       setloding(false);
-  //       seterr(error?.message);
-  //     });
-  // };
-
   const getcat = (getcat) => {
     const matchedCategories = allcat
       .map((category) => {
@@ -134,8 +118,6 @@ const Privateprofiledetail = ({ navigation, route }) => {
       },
     ]);
   };
-  // console.log(locationData);
-
   return (
     <View style={styles.root}>
       <StatusBar
@@ -303,28 +285,29 @@ const Privateprofiledetail = ({ navigation, route }) => {
         <Text style={[styles.aboutTitle, { marginTop: hp(2) }]}>
           Available Units
         </Text>
-        <View
-          style={[
-            styles.box,
-            {
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            },
-          ]}
-        >
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Unit 1: </Text> {additional[0]?.unitSize}{" "}
-            Sqft
-          </Text>
+        {additional?.map((obj, index) => (
+          <View
+            style={[
+              styles.box,
+              {
+                flexDirection: "row",
+                justifyContent: "space-between",
+                alignItems: "center",
+              },
+            ]}
+          >
+            <Text style={styles.txtr}>
+              <Text style={styles.txtb}>Unit {index + 1}: </Text>{" "}
+              {obj?.unitSize} Sqft
+            </Text>
 
-          <Text style={styles.txtr}>
-            <Text style={styles.txtb}>Rent </Text> $ {additional[0]?.unitRent}
-            /mon
-          </Text>
-        </View>
-
-        <View
+            <Text style={styles.txtr}>
+              <Text style={styles.txtb}>Rent </Text> $ {obj?.unitRent}
+              /mon
+            </Text>
+          </View>
+        ))}
+        {/* <View
           style={[
             styles.box,
             {
@@ -364,60 +347,53 @@ const Privateprofiledetail = ({ navigation, route }) => {
             <Text style={styles.txtb}>Rent </Text> $ {additional[2]?.unitRent}
             /mon
           </Text>
-        </View>
+        </View> */}
 
-        <View style={[styles.header, { marginTop: hp(2) }]}>
-          <Text style={styles.top}>Private Suite Pictures</Text>
-          {/* <Text
-            style={styles.see}
-            onPress={() => navigation.navigate("seeallpic")}
-          >
-            See All
-          </Text> */}
-        </View>
+        <Text style={styles.top}>Private Suite Pictures</Text>
 
         <View
           style={[
             styles.header,
             {
-              justifyContent: "flex-start",
               marginTop: hp(0),
               marginBottom: hp(5),
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
             },
           ]}
         >
-          {urlArray.length > 0 ? (
+          {urlArray?.length > 0 &&
+          urlArray.filter((item) => item.trim() !== "").length !== 0 ? (
             <>
               <TouchableOpacity
                 style={[
                   styles.header,
-                  {
-                    marginTop: hp(0),
-                    justifyContent: "flex-start",
-                    marginBottom: hp(5),
-
-                    flexWrap: "wrap",
-                  },
+                  { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
                 ]}
-                onPress={() => setIsVisible(true)}
+                activeOpacity={0.8}
               >
-                {urlArray.length > 0
-                  ? urlArray.map((obj, index) => {
-                      return (
-                        <Image
-                          key={index}
-                          source={{ uri: obj }}
-                          style={styles.tt}
-                          resizeMode="contain"
-                        />
-                      );
-                    })
-                  : null}
+                {urlArray.map((obj, index) => {
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => {
+                        setSelectedIndex(index); // store pressed index
+                        setIsVisible(true); // open viewer
+                      }}
+                    >
+                      <Image
+                        source={{ uri: obj }}
+                        style={styles.tt}
+                        resizeMode="cover"
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
               </TouchableOpacity>
-              {}
+
               <ImageView
                 images={visimg}
-                imageIndex={0}
+                imageIndex={selectedIndex} // 👈 use the tapped index
                 visible={visible}
                 onRequestClose={() => setIsVisible(false)}
               />
@@ -432,9 +408,11 @@ const Privateprofiledetail = ({ navigation, route }) => {
 export default Privateprofiledetail;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
-    marginRight: wp(3),
+    marginRight: wp(2),
+    marginBottom: hp(1),
+    borderRadius: wp(2),
   },
 
   ctt: {
@@ -543,7 +521,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     width: wp(90),
     marginBottom: hp(1),
   },
@@ -551,6 +528,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.black,
     fontFamily: fonts.semibold,
+    alignSelf: "flex-start",
+    marginTop: hp(2),
   },
   see: {
     fontSize: 12,

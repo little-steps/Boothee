@@ -41,12 +41,15 @@ import { Image as compressImage } from "react-native-compressor";
 import ImageView from "react-native-image-viewing";
 import moment from "moment";
 import { useSelector, useDispatch } from "react-redux";
+import { LogoutFun } from "../../../component/logout";
 
 const Mesg = ({ navigation, route }) => {
+  const logout = LogoutFun();
   const Wrapper = Platform.OS == "android" ? View : KeyboardAvoidingView;
   const userIdChat = route.params.userId;
   const profileimg = route.params.profileimg;
   const phonenumb = route.params.phon;
+  console.log(phonenumb, ":");
   const name = route.params.name;
   const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
@@ -117,7 +120,7 @@ const Mesg = ({ navigation, route }) => {
     const id = userID;
     GetUserProfileDetailsApi({ token, id })
       .then((res) => {
-        const idey = res?.user?.UserInformation?.id;
+        const idey = res?.user?.id;
         if (res?.user?.roleId == 2) {
           navigation.navigate("salonprofile", {
             userId: idey,
@@ -133,6 +136,9 @@ const Mesg = ({ navigation, route }) => {
         }
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         // console.log("UserDatadddd error______", error);
       });
   };
@@ -153,7 +159,7 @@ const Mesg = ({ navigation, route }) => {
     });
 
     newSocket.on("receiveMessage", (obj) => {
-      // console.log("Received message from server: ", obj);
+      console.log("Received message from server: ", obj);
 
       setReceivedMsg((prevMessages) => {
         const updatedMessages = [obj, ...prevMessages];
@@ -550,6 +556,9 @@ const Mesg = ({ navigation, route }) => {
         Toast.show("Report Send Successfully");
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         // console.log("_____error in Login Api______", error);
         seterr(error?.message);
@@ -570,6 +579,9 @@ const Mesg = ({ navigation, route }) => {
         Toast.show("User Block Successfully");
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         // console.log("_____error in Login Api______", error);
         seterr(error?.message);
@@ -606,6 +618,9 @@ const Mesg = ({ navigation, route }) => {
         setloding(false);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("error", error);
         seterr(error);
@@ -665,14 +680,18 @@ const Mesg = ({ navigation, route }) => {
           </TouchableOpacity>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center" }}>
-          <TouchableOpacity onPress={() => Linking.openURL(`tel:${phonenumb}`)}>
-            <Icon2
-              name="phone"
-              size={20}
-              color={Colors.black}
-              style={{ marginRight: wp(2) }}
-            />
-          </TouchableOpacity>
+          {phonenumb !== "00" ? (
+            <TouchableOpacity
+              onPress={() => Linking.openURL(`tel:${phonenumb}`)}
+            >
+              <Icon2
+                name="phone"
+                size={20}
+                color={Colors.black}
+                style={{ marginRight: wp(2) }}
+              />
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity onPress={() => setmodalVisible(true)}>
             <Icon1 name="dots-vertical" size={25} color={Colors.black} />
           </TouchableOpacity>

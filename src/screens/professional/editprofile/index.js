@@ -16,7 +16,6 @@ import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
 import DateTimePicker from "react-native-modal-datetime-picker";
-
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -140,7 +139,7 @@ const Editprofile = ({ navigation }) => {
         <Text style={styles.aboutText}>{profileData.about}</Text>
         <View style={styles.set}>
           <Text style={[styles.salaryTitle, { marginTop: hp(2) }]}>
-            Profession & Expertise
+            Profession & Specialties
           </Text>
           <TouchableOpacity>
             <Icon1 name="edit" size={17} color={Colors.black} />
@@ -155,7 +154,7 @@ const Editprofile = ({ navigation }) => {
 
         <View style={styles.set}>
           <Text style={[styles.salaryTitle, { marginTop: hp(2) }]}>
-            Salary Expectation
+            Desired Pay Rates
           </Text>
           <TouchableOpacity>
             <Icon1 name="edit" size={17} color={Colors.black} />
@@ -173,7 +172,7 @@ const Editprofile = ({ navigation }) => {
             >
               Not more than{" "}
             </Text>
-            <Text style={styles.highlightText}>$200 / week</Text>
+            <Text style={styles.highlightText}>$200 / month</Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -357,7 +356,7 @@ const Editprofile = ({ navigation }) => {
 export default Editprofile;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
   },
   set: {

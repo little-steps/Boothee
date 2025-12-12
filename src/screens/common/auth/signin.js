@@ -78,6 +78,14 @@ const Signin = ({ navigation }) => {
       LoginApi({ data })
         .then((res) => {
           if (res.status === 200) {
+            const dataget = res?.data?.role;
+            if (dataget == "Professional") {
+              dispatch(userAction.catagory("professional"));
+            } else if (dataget == "Salon") {
+              dispatch(userAction.catagory("salon"));
+            } else {
+              dispatch(userAction.catagory("private"));
+            }
             getuser(res.data.token);
           }
         })
@@ -99,7 +107,6 @@ const Signin = ({ navigation }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("_____ds______", error);
       });
   };
 
@@ -121,6 +128,14 @@ const Signin = ({ navigation }) => {
       };
       LoginApi({ data })
         .then((res) => {
+          const dataget = res?.data?.role;
+          if (dataget == "Professional") {
+            dispatch(userAction.catagory("professional"));
+          } else if (dataget == "Salon") {
+            dispatch(userAction.catagory("salon"));
+          } else {
+            dispatch(userAction.catagory("private"));
+          }
           if (res.status === 200) {
             getuser(res.data.token);
           }
@@ -128,7 +143,10 @@ const Signin = ({ navigation }) => {
         .catch((error) => {
           console.log(error);
           setloding(false);
-          if (error?.message == "User does not exist") {
+          if (
+            error?.message == "User does not exist." ||
+            error?.message == "User does not exist"
+          ) {
             signUp(user);
           } else {
             seterr(error?.message);
@@ -169,6 +187,14 @@ const Signin = ({ navigation }) => {
             };
             LoginApi({ data })
               .then((res) => {
+                const dataget = res?.data?.role;
+                if (dataget == "Professional") {
+                  dispatch(userAction.catagory("professional"));
+                } else if (dataget == "Salon") {
+                  dispatch(userAction.catagory("salon"));
+                } else {
+                  dispatch(userAction.catagory("private"));
+                }
                 if (res.status === 200) {
                   getuser(res.data.token);
                 }
@@ -195,6 +221,14 @@ const Signin = ({ navigation }) => {
             };
             LoginApi({ data })
               .then((res) => {
+                const dataget = res?.data?.role;
+                if (dataget == "Professional") {
+                  dispatch(userAction.catagory("professional"));
+                } else if (dataget == "Salon") {
+                  dispatch(userAction.catagory("salon"));
+                } else {
+                  dispatch(userAction.catagory("private"));
+                }
                 if (res.status === 200) {
                   getuser(res.data.token);
                 }
@@ -237,7 +271,6 @@ const Signin = ({ navigation }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("___****___", error);
         seterr(error?.message);
       });
   };

@@ -15,7 +15,6 @@ import Icon2 from "react-native-vector-icons/Ionicons";
 import Icon4 from "react-native-vector-icons/SimpleLineIcons";
 import Icon1 from "react-native-vector-icons/Feather";
 import Colors, { images, fonts } from "../../../constant";
-import Button from "../../../component/button";
 import { useSelector, useDispatch } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
 import {
@@ -28,13 +27,14 @@ const ViewSaloon = ({ navigation }) => {
   const userData = useSelector((state) => state?.user?.userdata);
   const [urlArray, setUrlArray] = useState([]);
   const [visible, setIsVisible] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  console.log(urlArray, ":::d");
   const [visimg, setvisimg] = useState([]);
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
   const [loding, setloding] = useState(false);
   const dispatch = useDispatch();
   const weekdata = userData?.userInformation?.SalaryExps[0].workingDays;
-
   const [pos, setpos] = useState([]);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ const ViewSaloon = ({ navigation }) => {
 
     setvisimg(images);
   }, []);
-  console.log(userData);
+
   const [expandedCategory, setExpandedCategory] = useState(null); // To track expanded category
 
   const toggleExpand = (category) => {
@@ -111,7 +111,10 @@ const ViewSaloon = ({ navigation }) => {
       .filter(Boolean);
     setpos(matchedCategories);
   }, []);
-
+  console.log(userData);
+  const updatIt = () => {
+    dispatch(userAction.updating("true"));
+  };
   return (
     <View style={styles.root}>
       <StatusBar
@@ -129,7 +132,7 @@ const ViewSaloon = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Icon name="arrow-back-ios" size={20} color={Colors.black} />
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => dispatch(userAction.updating(true))}>
+        <TouchableOpacity onPress={() => updatIt()}>
           <Icon1 name="edit" size={20} color={Colors.black} />
         </TouchableOpacity>
       </View>
@@ -154,7 +157,7 @@ const ViewSaloon = ({ navigation }) => {
 
         <Text style={styles.aboutTitle}>About</Text>
         <Text style={styles.aboutText}>{userData?.userInformation.about}</Text>
-        <Text style={styles.salaryTitle}>Positions Availble</Text>
+        <Text style={styles.salaryTitle}>Positions Available</Text>
         <View>
           {sub.length !== 0
             ? sub.map((obj) => {
@@ -225,76 +228,7 @@ const ViewSaloon = ({ navigation }) => {
             : null}
         </View>
 
-        <Text style={styles.salaryTitle}>All services we offer</Text>
-        <View>
-          {pos.length !== 0
-            ? pos.map((obj) => {
-                return (
-                  <View key={obj.category}>
-                    {/* Main Category */}
-                    <TouchableOpacity
-                      onPress={() => togglePosExpand(obj.category)} // Toggle on icon press
-                      style={[
-                        styles.ctt,
-                        {
-                          borderBottomWidth:
-                            expandedPosCategory === obj.category ? 0 : 1,
-                          borderBottomLeftRadius:
-                            expandedPosCategory === obj.category ? 0 : wp(2),
-                          borderBottomRightRadius:
-                            expandedPosCategory === obj.category ? 0 : wp(2),
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 14,
-                          fontFamily: fonts.regular,
-                          color: Colors.black,
-                        }}
-                      >
-                        {obj?.category}
-                      </Text>
-                      <Icon
-                        name={
-                          expandedPosCategory === obj.category
-                            ? "keyboard-arrow-up"
-                            : "keyboard-arrow-down"
-                        }
-                        size={24}
-                        color="black"
-                      />
-                    </TouchableOpacity>
-                    {expandedPosCategory === obj.category ? (
-                      <View style={styles.ki}>
-                        {expandedPosCategory === obj.category &&
-                          obj.subcategories.map((sub) => (
-                            <View key={pos.id} style={styles.subCategory}>
-                              <Icon
-                                name="check"
-                                size={20}
-                                color={Colors.main}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: 12,
-                                  fontFamily: fonts.regular,
-                                  color: Colors.black,
-                                  marginLeft: wp(1),
-                                }}
-                              >
-                                {sub.name}
-                              </Text>
-                            </View>
-                          ))}
-                      </View>
-                    ) : null}
-                  </View>
-                );
-              })
-            : null}
-        </View>
-        <Text style={styles.salaryTitle}>Pakages</Text>
+        <Text style={styles.salaryTitle}>Pay Rates</Text>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
@@ -308,7 +242,7 @@ const ViewSaloon = ({ navigation }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].boothRent} / week
+              ${userData.userInformation.SalaryExps[0].boothRent} / Month
             </Text>
           </Text>
         </View>
@@ -342,14 +276,14 @@ const ViewSaloon = ({ navigation }) => {
               Not Less than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].salary}/year
+              ${userData.userInformation.SalaryExps[0].salary}/ Month
             </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Hourly Rent: </Text>
+            <Text style={styles.boldText}>Hourly</Text>
             <Text
               style={[
                 styles.boldText,
@@ -359,7 +293,7 @@ const ViewSaloon = ({ navigation }) => {
               Not Less than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].hourly}/hour
+              ${userData.userInformation.SalaryExps[0].hourly}/ Hour
             </Text>
           </Text>
         </View>
@@ -376,7 +310,7 @@ const ViewSaloon = ({ navigation }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].leaseFee}/Month
+              ${userData.userInformation.SalaryExps[0].leaseFee}/ Month
             </Text>
           </Text>
         </View>
@@ -586,64 +520,40 @@ const ViewSaloon = ({ navigation }) => {
 
         <View style={styles.header}>
           <Text style={styles.top}>Salon Picture</Text>
-          {/* <Text
-            style={styles.see}
-            onPress={() => navigation.navigate("seeallpic")}
-          >
-            See All
-          </Text> */}
         </View>
 
-        {/* <View
-          style={[
-            styles.header,
-            {
-              marginTop: hp(0),
-              marginBottom: hp(5),
-              justifyContent: "flex-start",
-              flexWrap: "wrap",
-            },
-          ]}
-        >
-          {urlArray.length > 0
-            ? urlArray.map((obj, index) => {
-                return (
-                  <Image
-                    key={index}
-                    source={{ uri: obj }}
-                    style={styles.tt}
-                    resizeMode="cover"
-                  />
-                );
-              })
-            : null}
-        </View> */}
-        {urlArray.length > 0 ? (
+        {urlArray?.length > 0 &&
+        urlArray.filter((item) => item.trim() !== "").length !== 0 ? (
           <>
             <TouchableOpacity
               style={[
                 styles.header,
                 { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
               ]}
-              onPress={() => setIsVisible(true)}
+              activeOpacity={0.8}
             >
-              {urlArray.length > 0
-                ? urlArray.map((obj, index) => {
-                    return (
-                      <Image
-                        key={index}
-                        source={{ uri: obj }}
-                        style={styles.tt}
-                        resizeMode="cover"
-                      />
-                    );
-                  })
-                : null}
+              {urlArray.map((obj, index) => {
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => {
+                      setSelectedIndex(index); // store pressed index
+                      setIsVisible(true); // open viewer
+                    }}
+                  >
+                    <Image
+                      source={{ uri: obj }}
+                      style={styles.tt}
+                      resizeMode="cover"
+                    />
+                  </TouchableOpacity>
+                );
+              })}
             </TouchableOpacity>
-            {}
+
             <ImageView
               images={visimg}
-              imageIndex={0}
+              imageIndex={selectedIndex} // 👈 use the tapped index
               visible={visible}
               onRequestClose={() => setIsVisible(false)}
             />
@@ -657,10 +567,11 @@ const ViewSaloon = ({ navigation }) => {
 export default ViewSaloon;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
     marginRight: wp(2),
     marginBottom: hp(1),
+    borderRadius: wp(2),
   },
   label: {
     fontSize: 16,
@@ -705,7 +616,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     width: wp(90),
     marginBottom: hp(1),
   },

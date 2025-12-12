@@ -29,9 +29,11 @@ const Step2 = ({ navigation, route }) => {
   const [err, seterr] = useState("");
   const userData = useSelector((state) => state?.user?.userdata);
   const [img, setimg] = useState(userData?.userInformation?.profile);
+  console.log(img);
   const validApi = () => {
-    if (userType == "professional" && img === "") {
+    if (img === "" || img === undefined) {
       seterr("Please upload your profile picture");
+      return;
     } else {
       const routingData = {
         ...codeData,
@@ -55,15 +57,15 @@ const Step2 = ({ navigation, route }) => {
       setimg(compressedImageUri);
     });
   };
-  // console.log(img);
   const updateImage = async (token) => {
     // const routingData = {
     //   ...codeData,
     // };
     // navigation.navigate("aboutus", { routingData });
     // return;
-    if (userType == "professional" && img == "") {
+    if (img === "" || img === undefined) {
       seterr("Please upload your profile picture");
+      return;
     } else {
       const checkimgurl = img.includes("https://boothee");
       if (checkimgurl == true) {
@@ -85,7 +87,6 @@ const Step2 = ({ navigation, route }) => {
         data.append("imageUrl", userData?.userInformation?.profile);
         await UpdateProfilePorfolioAPI({ token, data })
           .then((res) => {
-            console.log("++++++++++++++++++++++++++++++", res);
             setloding(false);
             const routingData = {
               ...codeData,
@@ -127,6 +128,17 @@ const Step2 = ({ navigation, route }) => {
           ]}
         />
       </View>
+      <Text
+        style={{
+          textAlign: "right",
+          marginRight: wp(10),
+          marginBottom: hp(3),
+          marginTop: hp(0.5),
+          fontFamily: fonts.semibold,
+        }}
+      >
+        {userType == "private" ? "(2/8)" : "(2/7)"}
+      </Text>
       <Text style={styles.description}>
         {userType === "professional"
           ? "Let's add your profile picture"
@@ -264,7 +276,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

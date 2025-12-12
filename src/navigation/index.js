@@ -49,7 +49,7 @@ import Verifyemail from "../screens/common/createaccount/verifyemail";
 import { useSelector } from "react-redux";
 import Term from "../screens/salonsuit/term";
 import Aboutapp from "../screens/salonsuit/aboutapp";
-
+import { navigationRef } from "../config/NavigationService";
 export default function index() {
   const onboard = useSelector((state) => state?.user?.onboard);
   const auth = useSelector((state) => state?.user?.auth);
@@ -57,9 +57,8 @@ export default function index() {
   const userType = useSelector((state) => state?.user?.cat);
   const tempauth = useSelector((state) => state?.user?.tempauth);
   const Stack = createNativeStackNavigator();
-  console.log("ss", tempauth);
   return (
-    <NavigationContainer theme={DarkTheme}>
+    <NavigationContainer theme={DarkTheme} ref={navigationRef}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -134,7 +133,7 @@ export default function index() {
             <Stack.Screen name="forgotthird" component={Forgotthird} />
             <Stack.Screen name="stepsaloon" component={Stepsaloon} />
           </>
-        ) : auth !== "" && updates === false ? (
+        ) : auth !== "" && updates == false ? (
           <>
             {userType === "professional" ? (
               <Stack.Screen name="probottomtab" component={Probottomtab} />
@@ -154,7 +153,6 @@ export default function index() {
               name="proprofiledetail"
               component={Proprofiledetail}
             />
-
             <Stack.Screen name="paymentselect" component={PaymentSelect} />
             <Stack.Screen name="feedback" component={Feedback} />
             <Stack.Screen name="seeall" component={Seeall} />
@@ -182,7 +180,7 @@ export default function index() {
             />
           </>
         ) : null}
-        {updates === true ? (
+        {updates == true ? (
           <>
             <Stack.Screen name="completeprofile" component={Completeprofile} />
             <Stack.Screen

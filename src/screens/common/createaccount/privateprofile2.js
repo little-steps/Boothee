@@ -9,6 +9,7 @@ import {
   ScrollView,
   TextInput,
   Platform,
+  Alert,
 } from "react-native";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Icon1 from "react-native-vector-icons/AntDesign";
@@ -28,8 +29,8 @@ import {
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
-import { Image as compressImage } from "react-native-compressor";
-
+// import { Image as compressImage } from "react-native-compressor";
+import { compressImage } from "../../../component/imgcompress";
 const Privateprofile2 = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
   const userData = useSelector((state) => state?.user?.userdata);
@@ -37,48 +38,71 @@ const Privateprofile2 = ({ navigation, route }) => {
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
   const updates = useSelector((state) => state?.user?.updates);
-  const [val, setval] = useState("");
   const [img, setimg] = useState([]);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
   const [updateimg, setupdateimg] = useState([]);
-
+  // const selectImages = () => {
+  //   ImagePicker.openPicker({
+  //     multiple: true,
+  //     cropping: false,
+  //     includeExif: false,
+  //     maxFiles: 10,
+  //   }).then(async (images) => {
+  //     let selected = images;
+  //     const validImages = selected.filter(
+  //       (img) => typeof img === "object" && img?.path
+  //     );
+  //     const imagePaths = await Promise.all(
+  //       validImages.map(async (image) => {
+  //         const compressedImage = await compressImage(image.path);
+  //         return compressedImage;
+  //       })
+  //     );
+  //     const first10 = imagePaths.filter((_, index) => index < 10);
+  //     if (updates) {
+  //       setupdateimg(first10);
+  //     } else {
+  //       setimg(first10);
+  //     }
+  //   });
+  // };
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true,
-      width: 300,
-      height: 400,
+      cropping: false,
+      includeExif: false,
       maxFiles: 10,
     }).then(async (images) => {
-      if (updates == true) {
-        const imagePaths = await Promise.all(
-          images.map(async (image) => {
-            const compressedImage = await compressImage.compress(image.path, {
-              compressionMethod: "auto",
-              quality: 0.7,
-              maxWidth: 800,
-              maxHeight: 600,
-            });
-            return compressedImage; // Return the compressed image path
-          })
-        );
-        setupdateimg(imagePaths);
+      let selected = images;
+
+      // filter valid images
+      const validImages = selected.filter(
+        (img) => typeof img === "object" && img?.path
+      );
+
+      // compress images
+      const imagePaths = await Promise.all(
+        validImages.map(async (image) => {
+          const compressedImage = await compressImage(image.path);
+          return compressedImage;
+        })
+      );
+
+      if (updates) {
+        setupdateimg((prev) => {
+          const merged = [...prev, ...imagePaths];
+          return merged.slice(0, 10); // keep max 10
+        });
       } else {
-        const imagePaths = await Promise.all(
-          images.map(async (image) => {
-            const compressedImage = await compressImage.compress(image.path, {
-              compressionMethod: "auto",
-              quality: 0.7,
-              maxWidth: 800,
-              maxHeight: 600,
-            });
-            return compressedImage; // Return the compressed image path
-          })
-        );
-        setimg(imagePaths);
+        setimg((prev) => {
+          const merged = [...prev, ...imagePaths];
+          return merged.slice(0, 10); // keep max 10
+        });
       }
     });
   };
+
   const removeimg = (ob) => {
     const filteredArray = img.filter((url) => url !== ob);
     setimg(filteredArray);
@@ -90,7 +114,7 @@ const Privateprofile2 = ({ navigation, route }) => {
 
   const validApi = () => {
     setloding(true);
-
+    console.log(img.length, "))");
     if (img.length == 0) {
       seterr("Please upload atleast one picture");
       setloding(false);
@@ -115,26 +139,23 @@ const Privateprofile2 = ({ navigation, route }) => {
         const data = {
           ...userWithoutProfile,
         };
-        console.log(data);
-
+        console.log(data, ":::");
         SignupOnboardApi({ data })
           .then((res) => {
-            console.log(res);
             if (res.status === 200) {
               const id = res.data.userInformationId;
               uploadDocument(id);
             }
           })
           .catch((error) => {
+            // console.log(error);
             setloding(false);
-            console.log("error in onboard", error);
             seterr(error.message);
           });
       }
     }
   };
   const uploadDocument = async (id) => {
-    console.log("0000");
     const portfolioImages = img.map((img, index) => ({
       uri: img,
       type: "image/jpeg",
@@ -154,20 +175,18 @@ const Privateprofile2 = ({ navigation, route }) => {
     portfolioImages.forEach((image) => {
       data.append("portfolio", image);
     });
-    // console.log(JSON.stringify(img));
+    console.log(JSON.stringify(data), "))))))");
     await SubmitDocumentApi({ data })
       .then((res) => {
         setloding(false);
-        console.log("///////////", res);
         Toast.show("User Created successfully");
         navigation.navigate(userType == "salon" ? "step3" : "privateprofile", {
           id,
         });
       })
       .catch((error) => {
+        console.log("{{{{sssfirst}}}}", JSON.stringify(error));
         setloding(false);
-        console.log("error in onboard", error);
-        seterr(error);
       });
   };
 
@@ -198,57 +217,48 @@ const Privateprofile2 = ({ navigation, route }) => {
 
     await SubmitDocumentApi({ data })
       .then((res) => {
+        console.log("{{{{first}}}}", JSON.stringify(res));
         setloding(false);
-        console.log("///////////---", res);
         const routingData = {
           ...codeData,
         };
         navigation.navigate("step3", { routingData });
       })
       .catch((error) => {
+        console.log("{{{{error}}}}", JSON.stringify(error));
         setloding(false);
-        console.log("=======update", error);
-        seterr(error);
       });
   };
-
-  const updateImage = async (token) => {
-    const checkimgurl = img.includes("https://boothee");
-    if (checkimgurl == true) {
-      const routingData = {
-        ...codeData,
-      };
-      navigation.navigate("aboutus", { routingData });
-    } else {
-      setloding(true);
-      const profile = {
-        uri: img,
-        type: "image/jpeg",
-        name: "image.jpg",
-      };
-      const data = new FormData();
-      data.append("type", "profile");
-      data.append("action", "update");
-      data.append("file", profile);
-      await UpdateProfilePorfolioAPI({ token, data })
-        .then((res) => {
-          console.log(res);
-          setloding(false);
-          if (userType == "professional" && img === "") {
-            seterr("Please upload your profile picture");
-          } else {
-            const routingData = {
-              ...codeData,
-              profile: img,
-            };
-            navigation.navigate("aboutus", { routingData });
-          }
-        })
-        .catch((error) => {
-          setloding(false);
-          console.log("error in onboard", error);
-        });
-    }
+  const updateImage = async (img, token) => {
+    setloding(true);
+    const data = {
+      type: "portfolio",
+      action: "delete",
+      imageUrl: img,
+    };
+    await UpdateProfilePorfolioAPI({ token, data })
+      .then((res) => {
+        console.log(JSON.stringify(res), "{}{}{}{}");
+        setimg((prev) => prev.filter((url) => url !== img));
+        const portfolioArray = userData.userInformation.portfolio
+          .split(",")
+          .map((url) => url.trim())
+          .filter((url) => url !== img.trim());
+        const updatedUserData = {
+          ...userData,
+          userInformation: {
+            ...userData.userInformation,
+            portfolio: portfolioArray.join(","),
+          },
+        };
+        dispatch(userAction.userdata(updatedUserData));
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("error in updating image", error);
+      });
+    // }
   };
   return (
     <View style={styles.container}>
@@ -269,11 +279,32 @@ const Privateprofile2 = ({ navigation, route }) => {
           style={[
             styles.subbar,
             {
-              width: userType == "salon" ? wp((7 / 8) * 70) : wp((8 / 8) * 70),
+              width:
+                userType == "salon"
+                  ? wp((6 / 7) * 70)
+                  : userType == "private"
+                  ? wp((6 / 8) * 70)
+                  : wp((8 / 8) * 70),
             },
           ]}
         />
       </View>
+      <Text
+        style={{
+          textAlign: "right",
+          marginRight: wp(10),
+          marginBottom: hp(3),
+          marginTop: hp(0.5),
+          fontFamily: fonts.semibold,
+          alignSelf: "flex-end",
+        }}
+      >
+        {userType == "private"
+          ? "(6/8)"
+          : userType == "salon"
+          ? "(6/7)"
+          : "(8/8)"}
+      </Text>
       <Text style={styles.description}>
         {userType == "salon"
           ? "Upload Pictures of Your Salon"
@@ -306,9 +337,31 @@ const Privateprofile2 = ({ navigation, route }) => {
         </Text>
       </TouchableOpacity>
 
-      <View style={styles.imgview}>
-        {img.length != 0
-          ? img.map((obj, index) => (
+      <ScrollView showsVerticalScrollIndicator={false} scrollEnabled>
+        <View
+          style={{ flexDirection: "row", flexWrap: "wrap", marginTop: hp(2) }}
+        >
+          {img.length != 0
+            ? img.map((obj, index) => (
+                <View style={styles.mainimg} key={index}>
+                  <Image
+                    source={{ uri: obj }}
+                    resizeMode="cover"
+                    style={styles.smallimg}
+                  />
+                  <TouchableOpacity
+                    style={styles.cross}
+                    onPress={() =>
+                      updates == true ? updateImage(obj, token) : removeimg(obj)
+                    }
+                  >
+                    <Icon2 name="cross" size={17} color="white" />
+                  </TouchableOpacity>
+                </View>
+              ))
+            : null}
+          {updateimg?.length > 0 &&
+            updateimg?.map((obj, index) => (
               <View style={styles.mainimg} key={index}>
                 <Image
                   source={{ uri: obj }}
@@ -317,32 +370,15 @@ const Privateprofile2 = ({ navigation, route }) => {
                 />
                 <TouchableOpacity
                   style={styles.cross}
-                  onPress={() =>
-                    updates == true ? updateImage() : removeimg(obj)
-                  }
+                  onPress={() => updateremoveimg(obj)}
                 >
                   <Icon2 name="cross" size={17} color="white" />
                 </TouchableOpacity>
               </View>
-            ))
-          : null}
-        {updateimg?.length > 0 &&
-          updateimg?.map((obj, index) => (
-            <View style={styles.mainimg} key={index}>
-              <Image
-                source={{ uri: obj }}
-                resizeMode="cover"
-                style={styles.smallimg}
-              />
-              <TouchableOpacity
-                style={styles.cross}
-                onPress={() => updateremoveimg(obj)}
-              >
-                <Icon2 name="cross" size={17} color="white" />
-              </TouchableOpacity>
-            </View>
-          ))}
-      </View>
+            ))}
+        </View>
+      </ScrollView>
+
       <Text
         style={{
           fontSize: 12,
@@ -416,11 +452,12 @@ const styles = StyleSheet.create({
     alignSelf: "center",
   },
   imgview: {
-    height: Platform.OS == "ios" ? hp(36) : hp(40),
+    height: Platform.OS == "ios" ? hp(36) : hp(38),
     flexDirection: "row",
     alignItems: "center",
     flexWrap: "wrap",
     marginTop: hp(1.5),
+    backgroundColor: "red",
   },
   button: {
     flexDirection: "row",
@@ -430,6 +467,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: Colors.main,
     borderRadius: hp("10"),
+    marginBottom: hp(2),
 
     marginTop: Platform.OS == "ios" ? hp(1) : hp("2"),
   },
@@ -447,7 +485,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

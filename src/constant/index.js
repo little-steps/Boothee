@@ -67,6 +67,7 @@ const images = {
   olio: require("../assets/images/olio.png"),
   psp: require("../assets/images/psp.png"),
   pn: require("../assets/images/pn.png"),
+  lo: require("../assets/images/lo.png"),
 };
 
 export { images, fonts };

@@ -157,7 +157,7 @@ const Editsalonprofile = ({ navigation }) => {
 
         <View style={styles.set}>
           <Text style={[styles.salaryTitle, { marginTop: hp(3) }]}>
-            Packages
+            Pay Rates
           </Text>
           <TouchableOpacity>
             <Icon1 name="edit" size={17} color={Colors.black} />
@@ -175,7 +175,7 @@ const Editsalonprofile = ({ navigation }) => {
             >
               Not more than{" "}
             </Text>
-            <Text style={styles.highlightText}>$200 / week</Text>
+            <Text style={styles.highlightText}>$200 / month</Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -358,7 +358,7 @@ const Editsalonprofile = ({ navigation }) => {
 export default Editsalonprofile;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
   },
   set: {

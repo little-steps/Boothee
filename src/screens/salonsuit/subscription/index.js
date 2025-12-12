@@ -33,6 +33,7 @@ import {
 import Toast from "react-native-simple-toast";
 import moment from "moment";
 import Loader from "../../../component/loader";
+import { LogoutFun } from "../../../component/logout";
 setup({ storekitMode: "STOREKIT2_MODE" });
 const SubscriptionPlan = ({ navigation }) => {
   const currentDate = moment().utc().format("YYYY-MM-DDTHH:mm:ss[Z]");
@@ -53,7 +54,7 @@ const SubscriptionPlan = ({ navigation }) => {
   const [offerToken, setofferToken] = useState("");
   const [loding, setloding] = useState(false);
   const userdata = useSelector((state) => state?.user?.userdata);
-
+  const logout = LogoutFun();
   const getuser = async (token) => {
     GetUserDetailsApi({ token })
       .then((res) => {
@@ -63,7 +64,6 @@ const SubscriptionPlan = ({ navigation }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("_____error in Login Api______", error);
       });
   };
   // -----------------------------------------------
@@ -88,7 +88,6 @@ const SubscriptionPlan = ({ navigation }) => {
                 console.log(err);
               })
               .then((data) => {
-                console.log("data777777", JSON.stringify(data));
                 setProducts(data);
               });
           });
@@ -100,7 +99,6 @@ const SubscriptionPlan = ({ navigation }) => {
     initIAP();
     return () => {
       endConnection();
-      console.log("first");
     };
   }, []);
 
@@ -124,13 +122,14 @@ const SubscriptionPlan = ({ navigation }) => {
               SubcriptionAPI({ token, data })
                 .then((res) => {
                   setloding(false);
-                  console.log("opopop", res);
                   getuser(temptoken);
                 })
                 .catch((error) => {
+                  if (error?.message == "Invalid or expired token") {
+                    logout();
+                  }
                   setloding(false);
                   getuser(temptoken);
-                  console.log("_____subcriotion api______", error);
                 });
             } else {
               const data = {
@@ -143,19 +142,19 @@ const SubscriptionPlan = ({ navigation }) => {
               SubcriptionAPI({ token, data })
                 .then((res) => {
                   setloding(false);
-                  console.log("opopop", res);
                   getuser(temptoken);
                 })
                 .catch((error) => {
+                  if (error?.message == "Invalid or expired token") {
+                    logout();
+                  }
                   setloding(false);
                   getuser(temptoken);
-                  console.log("_____subcriotion api______", error);
                 });
             }
           })
           .catch((err) => {
             setloding(false);
-            console.log("::::", err);
             Toast.show("Purchase failed");
             getuser(temptoken);
           });
@@ -178,13 +177,14 @@ const SubscriptionPlan = ({ navigation }) => {
               SubcriptionAPI({ token, data })
                 .then((res) => {
                   setloding(false);
-                  console.log("opopop", res);
                   getuser(temptoken);
                 })
                 .catch((error) => {
+                  if (error?.message == "Invalid or expired token") {
+                    logout();
+                  }
                   setloding(false);
                   getuser(temptoken);
-                  console.log("_____subcriotion api______", error);
                 });
             } else {
               const data = {
@@ -197,25 +197,24 @@ const SubscriptionPlan = ({ navigation }) => {
               SubcriptionAPI({ token, data })
                 .then((res) => {
                   setloding(false);
-                  console.log("opopop", res);
                   getuser(temptoken);
                 })
                 .catch((error) => {
+                  if (error?.message == "Invalid or expired token") {
+                    logout();
+                  }
                   setloding(false);
                   getuser(temptoken);
-                  console.log("_____subcriotion api______", error);
                 });
             }
           })
           .catch((err) => {
             setloding(false);
-            console.log("::::", err);
             Toast.show("Purchase failed");
             getuser(temptoken);
           });
       }
     } catch (error) {
-      console.log(")))))", error);
       setloding(false);
       Toast.show("Purchasde failed");
       getuser(temptoken);

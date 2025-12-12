@@ -1,16 +1,17 @@
+#import <UserNotifications/UserNotifications.h>
+#import <RNCPushNotificationIOS.h>
 #import "AppDelegate.h"
 #import <React/RCTBundleURLProvider.h>
 #import <Firebase.h>
-#import <UserNotifications/UserNotifications.h>
-#import <RNCPushNotificationIOS.h>
 #import <GoogleMaps/GoogleMaps.h>
 @implementation AppDelegate
 
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
   self.moduleName = @"boothee";
+  self.initialProps = @{};
+ [FIRApp configure];
  [GMSServices provideAPIKey:@"AIzaSyAjjpoidZa_tUBhrnSAdRTzw4hUhV7L1W0"]; // add this line using the api key obtained from Google Console
-
 //  -----------------noti
   if ([UNUserNotificationCenter class] != nil) {
      // iOS 10 or later
@@ -31,28 +32,20 @@
      [UIUserNotificationSettings settingsForTypes:allNotificationTypes categories:nil];
      [application registerUserNotificationSettings:settings];
    }
+  [application registerForRemoteNotifications];
 
-   [application registerForRemoteNotifications];
   //  ---------not 
-  self.initialProps = @{};
    UNUserNotificationCenter *center = [UNUserNotificationCenter currentNotificationCenter];
   center.delegate = self;
-  if ([FIRApp defaultApp] == nil) {
-       [FIRApp configure];
-      //  [RNFirebaseNotifications configure];
-     }
   return [super application:application didFinishLaunchingWithOptions:launchOptions];
 }
 
-
 // --------------------------------------------
-
-
-
 
 // ------------------notificto
 - (void)application:(UIApplication *)application didRegisterForRemoteNotificationsWithDeviceToken:(NSData *)deviceToken
 {
+[FIRMessaging messaging].APNSToken = deviceToken;
  [RNCPushNotificationIOS didRegisterForRemoteNotificationsWithDeviceToken:deviceToken];
 }
 // Required for the notification event. You must call the completion handler after handling the remote notification.

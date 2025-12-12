@@ -2,13 +2,12 @@ import React, { useEffect } from "react";
 import { SafeAreaView, View, Platform } from "react-native";
 import Root from "./src/navigation";
 import { PersistGate } from "redux-persist/integration/react";
-import { Provider } from "react-redux";
+import { Provider, useSelector } from "react-redux";
 import { store, persistor } from "./src/component/redux/store";
 import PushNotification from "react-native-push-notification";
 import messaging from "@react-native-firebase/messaging";
 const Wrapper = Platform.OS === "ios" ? SafeAreaView : View;
 import PushNotificationIOS from "@react-native-community/push-notification-ios";
-
 import {
   request,
   requestNotifications,
@@ -60,12 +59,15 @@ const App = () => {
     return unsubscribe;
   }, []);
   const getNotifications = async () => {
+    // const authorizationStatus = await messaging().requestPermission();
+
+    // if (authorizationStatus) {
+    //   console.log("Permission status:", authorizationStatus);
+    // }
     await messaging().onNotificationOpenedApp((remoteMessage) => {});
     await messaging()
       .getInitialNotification()
-      .then((remoteMessage) => {
-        console.log("00000000000000000000000000>>>>>>>>>>>", remoteMessage);
-      });
+      .then((remoteMessage) => {});
   };
 
   const _createChannel = () => {
@@ -81,6 +83,7 @@ const App = () => {
       () => {}
     );
   };
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>

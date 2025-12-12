@@ -9,6 +9,7 @@ import {
   ImageBackground,
   StatusBar,
   Platform,
+  Modal,
 } from "react-native";
 import React, { useState, useRef, useMemo, useEffect } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
@@ -16,7 +17,7 @@ import Icon1 from "react-native-vector-icons/Feather";
 import RBSheet from "react-native-raw-bottom-sheet";
 import Button from "../../../component/button";
 import CheckBox from "@react-native-community/checkbox";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -34,10 +35,17 @@ import {
 import messaging from "@react-native-firebase/messaging";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
 import Toast from "react-native-simple-toast";
+import { userAction } from "../../../component/redux/userdata";
+import Icon10 from "react-native-vector-icons/Octicons";
+import { LogoutFun } from "../../../component/logout";
 
 const Home = ({ navigation }) => {
+  const logout = LogoutFun();
+  const dispatch = useDispatch();
+  const [modalVisible, setmodalVisible] = useState(false);
   const userData = useSelector((state) => state?.user?.userdata);
   const userType = useSelector((state) => state?.user?.cat);
+  const popme = useSelector((state) => state?.user?.popme);
   const token = useSelector((state) => state?.user?.auth);
   const [loding, setloding] = useState(false);
   const [val, setval] = useState("");
@@ -47,6 +55,7 @@ const Home = ({ navigation }) => {
   const allcat = useSelector((state) => state?.user?.categories);
   const [categoriesData, setcategoriesData] = useState([]);
   const [filtercat, setfiltercat] = useState([]);
+
   const checkcat = (cats) => {
     const matchedCategories = allcat
       .map((category) => {
@@ -63,14 +72,13 @@ const Home = ({ navigation }) => {
         return null;
       })
       .filter(Boolean);
-    // setsub(matchedCategories);
     return matchedCategories[0]?.category.split(" ")[0];
-    // console.log(matchedCategories[0]?.category);
   };
   const getcat = () => {
     GetCategoriesApi({})
       .then((res) => {
         const datres = res?.data;
+        // console.log(JSON.stringify(datres), "{}{}{");
         setcategoriesData(datres?.categories);
       })
       .catch((error) => {
@@ -86,11 +94,13 @@ const Home = ({ navigation }) => {
     setloding(true);
     ProfessionalHomeApi({ token })
       .then((res) => {
-        // console.log("------", JSON.stringify(res));
         setloding(false);
         sethomedata(res?.data?.professional);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("_____home date error______", error);
       });
@@ -151,11 +161,7 @@ const Home = ({ navigation }) => {
           imageStyle={{ borderRadius: wp(5) }}
           style={styles.homeimg2}
         >
-          <Image
-            source={images.blur}
-            style={styles.blur2}
-            resizeMode="contain"
-          />
+          <Image source={images.blur} style={styles.blur2} resizeMode="cover" />
         </ImageBackground>
         <Text
           style={{
@@ -184,16 +190,18 @@ const Home = ({ navigation }) => {
     </TouchableOpacity>
   );
   useEffect(() => {
-    setTimeout(() => {
-      GetHomeData(token);
-    }, 500);
+    const unsubscribe = navigation.addListener("focus", () => {
+      setTimeout(() => {
+        GetHomeData(token);
+      }, 500);
+    });
+    return unsubscribe;
   }, []);
   useEffect(() => {
     const fetchFCMToken = async () => {
       try {
         const fcmToken = await messaging().getToken();
-        // console.log(fcmToken, "=======");
-
+        console.log(fcmToken, ":{=============:");
         updateToken(token, fcmToken);
       } catch (error) {
         console.error("Error fetching FCM token:", error);
@@ -203,7 +211,6 @@ const Home = ({ navigation }) => {
     fetchFCMToken();
   }, []);
   const updateToken = (token, fcmToken) => {
-    // console.log("--", fcmToken);
     setloding(true);
     const data = {
       apptoken: fcmToken,
@@ -213,11 +220,13 @@ const Home = ({ navigation }) => {
         setloding(false);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
       });
   };
   const FiterDatawithApi = (token) => {
-    refRBSheet.current.close();
     if (filtercat.length == 0) {
       Toast.show("Please select atleat one expertise");
       return;
@@ -225,10 +234,12 @@ const Home = ({ navigation }) => {
       Toast.show("Please select Location");
       return;
     } else {
+      refRBSheet.current.close();
       const idofrole =
         userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
       const results = filtercat
-        ?.map((item) => String(item).replace(",", ""))
+        ?.flatMap((category) => category?.subcategories || [])
+        .map((subcat) => subcat.id)
         .join(",");
       const currentlat = `${loc?.lat},${loc?.lng}`;
       const data = {
@@ -239,18 +250,22 @@ const Home = ({ navigation }) => {
       setloding(true);
       FilterApi({ data, token })
         .then((res) => {
+          // console.log(JSON.stringify(res), "{{{");
           const idofroles =
             userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
           setloding(false);
           if (idofroles == 2) {
-            const res = data?.role_2;
-            sethomedata(res);
+            const rol2 = res?.data?.professional;
+            sethomedata(rol2);
           } else {
-            const res = data?.role_3;
-            sethomedata(res);
+            const rol3 = res?.data?.professional;
+            sethomedata(rol3);
           }
         })
         .catch((error) => {
+          if (error?.message == "Invalid or expired token") {
+            logout();
+          }
           setloding(false);
           console.log("_____home date error______", error);
         });
@@ -258,8 +273,8 @@ const Home = ({ navigation }) => {
   };
   const entercat = (ido) => {
     setfiltercat((prevFilterCat) => {
-      if (prevFilterCat.includes(ido)) {
-        return prevFilterCat.filter((item) => item !== ido);
+      if (prevFilterCat.some((item) => item.id == ido.id)) {
+        return prevFilterCat.filter((item) => item.id !== ido.id);
       } else {
         return [...prevFilterCat, ido];
       }
@@ -279,11 +294,29 @@ const Home = ({ navigation }) => {
       setloding(true);
       SearchAPi({ data, token })
         .then((res) => {
+          console.log(JSON.stringify(res), "______");
+          const idofroles =
+            userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
+          setloding(false);
+          if (idofroles == 2) {
+            const rol2 = res?.data?.professional;
+            sethomedata(rol2);
+          } else {
+            const rol3 = res?.data?.professional;
+            sethomedata(rol3);
+          }
           setval("");
           setloding(false);
         })
         .catch((error) => {
-          setloding(false);
+          if (error?.message == "No users found") {
+            sethomedata([]);
+          }
+          console.log(JSON.stringify(error), "______");
+
+          if (error?.message == "Invalid or expired token") {
+            logout();
+          }
           setloding(false);
           if (error?.status == 404) {
             Toast.show(error?.data?.message);
@@ -291,8 +324,11 @@ const Home = ({ navigation }) => {
         });
     }
   };
-  // console.log("sss", JSON.stringify(userData));
-
+  useEffect(() => {
+    if (popme == false) {
+      setmodalVisible(true);
+    }
+  }, []);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -339,8 +375,10 @@ const Home = ({ navigation }) => {
             style={styles.input}
             onChangeText={(txt) => setval(txt)}
             value={val}
-            placeholder="Search Professionals"
+            placeholder="Search Professionals by Name"
             placeholderTextColor="#888"
+            onSubmitEditing={() => searchApi(token)}
+            returnKeyType="search"
           />
           <TouchableOpacity
             style={{ padding: 4 }}
@@ -369,7 +407,6 @@ const Home = ({ navigation }) => {
         ]}
       >
         <Text style={styles.top}>Top Matches</Text>
-        {/* <Text style={styles.see}>See All</Text> */}
       </View>
       <View style={styles.topview}>
         {homedata?.topmatches?.length > 0 ? (
@@ -429,12 +466,127 @@ const Home = ({ navigation }) => {
           </View>
         )}
       </View>
-
+      <Modal animationType="slide" transparent={true} visible={modalVisible}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text
+              style={{
+                fontSize: 16,
+                color: Colors.black,
+                fontFamily: fonts.semibold,
+                textAlign: "center",
+              }}
+            >
+              Congrats—You’re Early.
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                You’re one of the first salon owners to join Boothee in your
+                area.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                That means exclusive access to beauty professionals before the
+                full wave hits.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                No job boards. No back-and-forth. Just matches.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                Thanks for betting on something new. Let’s find your next hire.
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={{
+                width: wp(30),
+                height: hp(5),
+                borderRadius: wp(5),
+                backgroundColor: Colors.main,
+                alignItems: "center",
+                justifyContent: "center",
+                alignSelf: "center",
+                marginTop: hp(1),
+              }}
+              onPress={() => {
+                setmodalVisible(false), dispatch(userAction.popMesg(true));
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: Colors.white,
+                  fontFamily: fonts.semibold,
+                  textAlign: "center",
+                }}
+              >
+                Get Started
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <RBSheet
         ref={refRBSheet}
         useNativeDriver={false}
         closeOnDragDown={true}
-        closeOnPressMask={true}
+        // closeOnPressMask={false}
         animationDuration={250}
         height={hp(54)}
         keyboardBehavior="extend"
@@ -469,7 +621,7 @@ const Home = ({ navigation }) => {
               style={styles.iconStyle}
             />
             <GooglePlacesAutocomplete
-              placeholder="Search Location"
+              placeholder="Enter Location"
               minLength={2}
               listViewDisplayed="auto"
               returnKeyType={"default"}
@@ -530,28 +682,19 @@ const Home = ({ navigation }) => {
                   width: wp(40),
                   marginBottom: hp(1.5),
                 }}
-                onPress={() => entercat(txt?.id)}
+                onPress={() => entercat(txt)}
               >
                 <Icon1
                   name={
-                    filtercat?.includes(txt?.id) ? "check-square" : "square"
+                    filtercat?.some((item) => item.id == txt.id)
+                      ? "check-square"
+                      : "square"
                   }
                   size={20}
                   color={"grey"}
-                  // style={styles.iconStyle}
                   style={{ marginRight: wp(2) }}
                 />
-                {/* <CheckBox
-                  disabled={true}
-                  value={filtercat?.includes(txt?.id) ? true : false}
-                  onValueChange={() => console.log("first")}
-                  style={{ transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }] }}
-                  onCheckColor="#000000"
-                  onFillColor="#000000"
-                  tintColors={{ true: Colors.main, false: Colors.black }}
-                  boxType="square"
-                  onAnimationType="one-stroke"
-                /> */}
+
                 <Text
                   style={{
                     fontSize: 12,
@@ -576,6 +719,22 @@ const Home = ({ navigation }) => {
 export default Home;
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    alignItems: "center",
+    paddingTop: hp(27),
+  },
+  modalContent: {
+    height: hp("34"),
+    backgroundColor: "#F0ECE6",
+    justifyContent: "space-evenly",
+    padding: wp("5%"),
+    borderRadius: wp(2),
+    width: wp(90),
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(4),
+  },
   root: {
     backgroundColor: "#FAF8F7",
     flex: 1,

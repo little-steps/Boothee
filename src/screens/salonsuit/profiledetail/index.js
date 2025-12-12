@@ -36,11 +36,14 @@ import Pdf from "react-native-pdf";
 import moment from "moment";
 import { useSelector, useDispatch } from "react-redux";
 import { userAction } from "../../../component/redux/userdata";
+import { LogoutFun } from "../../../component/logout";
 
 const Profiledetail = ({ navigation, route }) => {
+  const logout = LogoutFun();
   const dispatch = useDispatch();
   const [urlArray, setUrlArray] = useState([]);
   const [visible, setIsVisible] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const [visimg, setvisimg] = useState([]);
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
@@ -88,6 +91,9 @@ const Profiledetail = ({ navigation, route }) => {
         setvisimg(images);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         // console.log("UserData error______", error);
       });
@@ -129,6 +135,9 @@ const Profiledetail = ({ navigation, route }) => {
         }
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         seterr(error?.message);
       });
   };
@@ -282,6 +291,9 @@ const Profiledetail = ({ navigation, route }) => {
         getuser(token);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         getuser(token);
         // console.log("998989 api______", error);
@@ -295,6 +307,9 @@ const Profiledetail = ({ navigation, route }) => {
         dispatch(userAction.userdata(res.data));
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         navigation.navigate("subscriptionplan");
         setloding(false);
         console.log("_____error in Login Api______", error);
@@ -348,21 +363,34 @@ const Profiledetail = ({ navigation, route }) => {
           <TouchableOpacity
             style={styles.messageButton}
             onPress={() =>
-              userdata?.subscriptions?.length > 0 &&
-              !currentDate.isAfter(expiryDate)
-                ? setchat == ""
-                  ? navigation.navigate("mesg", {
-                      userId: userinfo?.id,
-                      profileimg: userinfo?.UserInformation?.profile,
-                      name: userinfo?.fullName,
-                    })
-                  : navigation.navigate("mesg", {
-                      userId: userinfo?.id,
-                      profileimg: userinfo?.UserInformation?.profile,
-                      name: userinfo?.fullName,
-                      chatID: setchat,
-                    })
-                : deletsun(token, userdata?.subscriptions[0]?.id)
+              // userdata?.subscriptions?.length > 0 &&
+              // !currentDate.isAfter(expiryDate)
+              //   ? setchat == ""
+              //     ? navigation.navigate("mesg", {
+              //         userId: userinfo?.id,
+              //         profileimg: userinfo?.UserInformation?.profile,
+              //         name: userinfo?.fullName,
+              //       })
+              //     : navigation.navigate("mesg", {
+              //         userId: userinfo?.id,
+              //         profileimg: userinfo?.UserInformation?.profile,
+              //         name: userinfo?.fullName,
+              //         chatID: setchat,
+              //       })
+              //   : deletsun(token, userdata?.subscriptions[0]?.id)
+
+              setchat == ""
+                ? navigation.navigate("mesg", {
+                    userId: userinfo?.id,
+                    profileimg: userinfo?.UserInformation?.profile,
+                    name: userinfo?.fullName,
+                  })
+                : navigation.navigate("mesg", {
+                    userId: userinfo?.id,
+                    profileimg: userinfo?.UserInformation?.profile,
+                    name: userinfo?.fullName,
+                    chatID: setchat,
+                  })
             }
           >
             <Text style={styles.messageText}>Message</Text>
@@ -385,7 +413,7 @@ const Profiledetail = ({ navigation, route }) => {
         </View>
         <Text style={styles.aboutTitle}>About</Text>
         <Text style={styles.aboutText}>{userinfo?.UserInformation?.about}</Text>
-        <Text style={styles.salaryTitle}>Profession & Expertise</Text>
+        <Text style={styles.salaryTitle}>Profession & Specialties</Text>
         <View>
           {sub.length !== 0
             ? sub.map((obj) => {
@@ -455,7 +483,7 @@ const Profiledetail = ({ navigation, route }) => {
             : null}
         </View>
 
-        <Text style={styles.salaryTitle}>Salary Expectation</Text>
+        <Text style={styles.salaryTitle}>Desired Pay Rates</Text>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
@@ -469,7 +497,7 @@ const Profiledetail = ({ navigation, route }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${additional?.boothRent} / week
+              ${additional?.boothRent} / Month
             </Text>
           </Text>
         </View>
@@ -501,7 +529,7 @@ const Profiledetail = ({ navigation, route }) => {
               Not Less than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${additional?.salary} /year
+              ${additional?.salary} / Month
             </Text>
           </Text>
         </View>
@@ -518,7 +546,7 @@ const Profiledetail = ({ navigation, route }) => {
               Not Less than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${additional?.hourly} /hour
+              ${additional?.hourly} / Hour
             </Text>
           </Text>
         </View>
@@ -535,7 +563,7 @@ const Profiledetail = ({ navigation, route }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${additional?.leaseFee} /Month
+              ${additional?.leaseFee} / Month
             </Text>
           </Text>
         </View>
@@ -763,43 +791,46 @@ const Profiledetail = ({ navigation, route }) => {
             </View>
           </View>
         </View>
-        {userdata?.subscriptions?.length > 0 ? (
+
+        <View style={styles.header}>
+          <Text style={styles.top}>Portfolio</Text>
+        </View>
+
+        {urlArray?.length > 0 &&
+        urlArray.filter((item) => item.trim() !== "").length !== 0 ? (
           <>
-            <View style={styles.header}>
-              <Text style={styles.top}>Portfolio</Text>
-            </View>
-            {urlArray?.length !== 0 &&
-            urlArray?.filter((item) => item.trim() !== "").length !== 0 ? (
-              <>
-                <TouchableOpacity
-                  style={[
-                    styles.header,
-                    { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
-                  ]}
-                  onPress={() => setIsVisible(true)}
-                >
-                  {urlArray.length > 0
-                    ? urlArray.map((obj, index) => {
-                        return (
-                          <Image
-                            key={index}
-                            source={{ uri: obj }}
-                            style={styles.tt}
-                            resizeMode="contain"
-                          />
-                        );
-                      })
-                    : null}
-                </TouchableOpacity>
-                {}
-                <ImageView
-                  images={visimg}
-                  imageIndex={0}
-                  visible={visible}
-                  onRequestClose={() => setIsVisible(false)}
-                />
-              </>
-            ) : null}
+            <TouchableOpacity
+              style={[
+                styles.header,
+                { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
+              ]}
+              activeOpacity={0.8}
+            >
+              {urlArray.map((obj, index) => {
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => {
+                      setSelectedIndex(index); // store pressed index
+                      setIsVisible(true); // open viewer
+                    }}
+                  >
+                    <Image
+                      source={{ uri: obj }}
+                      style={styles.tt}
+                      resizeMode="cover"
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </TouchableOpacity>
+
+            <ImageView
+              images={visimg}
+              imageIndex={selectedIndex} // 👈 use the tapped index
+              visible={visible}
+              onRequestClose={() => setIsVisible(false)}
+            />
           </>
         ) : null}
       </ScrollView>
@@ -813,7 +844,7 @@ const Profiledetail = ({ navigation, route }) => {
               console.log(numberOfPages);
             }}
             onError={(error) => {
-              console.log(error);
+              error;
             }}
             onPressLink={(uri) => {
               console.log(`Link pressed: ${uri}`);
@@ -855,8 +886,11 @@ const styles = StyleSheet.create({
     height: hp(78),
   },
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
+    marginBottom: hp(1),
+    marginRight: wp(2),
+    borderRadius: wp(2),
   },
   ctt: {
     width: wp(90),
@@ -895,7 +929,7 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    // justifyContent: "space-between",
     width: wp(90),
     marginBottom: hp(1),
   },

@@ -18,6 +18,7 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import { useSelector } from "react-redux";
+import Toast from "react-native-simple-toast";
 
 const Privateprofile = ({ navigation, route }) => {
   const codeData = route.params?.routingData;
@@ -33,7 +34,7 @@ const Privateprofile = ({ navigation, route }) => {
       return Array.from({ length: no }, (_, i) => prevValues[i] || "");
     });
   }, [no]);
-  console.log(inputValues);
+  console.log(inputValues.filter((item) => item !== "").length);
   const handleInputChange = (text, index) => {
     const updatedValues = [...inputValues];
     updatedValues[index] = text;
@@ -50,9 +51,13 @@ const Privateprofile = ({ navigation, route }) => {
       setInputValues(unitSizes);
     }
   }, []);
-  console.log("00000009%%%9**099999", codeData);
 
   const validApi = () => {
+    const cal = inputValues.filter((item) => item !== "").length;
+    if (cal == 0) {
+      Toast.show("Please enter value atleast on unit size");
+      return;
+    }
     if (updates == true) {
       const routingData = {
         ...codeData,
@@ -68,7 +73,6 @@ const Privateprofile = ({ navigation, route }) => {
     }
   };
 
-  console.log(inputValues);
   return (
     <View style={styles.container}>
       <StatusBar
@@ -88,11 +92,27 @@ const Privateprofile = ({ navigation, route }) => {
           style={[
             styles.subbar,
             {
-              width: wp((6 / 8) * 70),
+              width: wp((7 / 8) * 70),
             },
           ]}
         />
       </View>
+      <Text
+        style={{
+          textAlign: "right",
+          marginRight: wp(10),
+          marginBottom: hp(3),
+          marginTop: hp(0.5),
+          fontFamily: fonts.semibold,
+          alignSelf: "flex-end",
+        }}
+      >
+        {userType == "private"
+          ? "(7/8)"
+          : userType == "salon"
+          ? "(6/7)"
+          : "(8/8)"}
+      </Text>
       <ScrollView
         showsVerticalScrollIndicator={false}
         nestedScrollEnabled={true}
@@ -133,6 +153,7 @@ const Privateprofile = ({ navigation, route }) => {
                   value={inputValues[index] || ""}
                   placeholder="00/sq.ft"
                   placeholderTextColor="#888"
+                  keyboardType="decimal-pad"
                 />
               </View>
             ))}
@@ -209,7 +230,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

@@ -21,29 +21,16 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
-import RNFS from "react-native-fs";
 import ImageView from "react-native-image-viewing";
 const Viewprivatesuit = ({ navigation }) => {
-  const userType = useSelector((state) => state?.user?.cat);
   const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
-  console.log(":----", userData);
   const [urlArray, setUrlArray] = useState([]);
   const [visimg, setvisimg] = useState([]);
   const allcat = useSelector((state) => state?.user?.categories);
   const [sub, setsub] = useState([]);
-  const [loding, setloding] = useState(false);
   const [visible, setIsVisible] = useState(false);
-
-  const profileData = {
-    image: require("../../../assets/images/man.png"),
-    name: "John Doe",
-    category: "Hair Specialist",
-    location: "San Francisco",
-    about:
-      "John Doe has over 10 years of experience in hair styling and has worked with numerous celebrities. He specializes in modern techniques and ensures the best care for his clients.",
-  };
-
+  const [selectedIndex, setSelectedIndex] = useState(0);
   useEffect(() => {
     const subcategoryIds = userData.userInformation.categoriesId;
     const matchedCategories = allcat
@@ -82,6 +69,7 @@ const Viewprivatesuit = ({ navigation }) => {
       setExpandedCategory(category);
     }
   };
+  console.log(userData?.privateSuiteUnits);
   return (
     <View style={styles.root}>
       <StatusBar
@@ -211,13 +199,12 @@ const Viewprivatesuit = ({ navigation }) => {
             ]}
           >
             <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Unit 1: </Text>{" "}
-              {userData.privateSuiteUnits[index]?.unitRent} Sqft
+              <Text style={styles.txtb}>Unit {index + 1} : </Text>{" "}
+              {obj?.unitSize} Sqft
             </Text>
 
             <Text style={styles.txtr}>
-              <Text style={styles.txtb}>Rent </Text> $
-              {userData.privateSuiteUnits[index]?.unitSize}/mon
+              <Text style={styles.txtb}>Rent </Text> ${obj?.unitRent}/mon
             </Text>
           </View>
         ))}
@@ -238,7 +225,7 @@ const Viewprivatesuit = ({ navigation }) => {
             },
           ]}
         >
-          {urlArray.length > 0 ? (
+          {/* {urlArray.length > 0 ? (
             <>
               <TouchableOpacity
                 style={[
@@ -273,6 +260,43 @@ const Viewprivatesuit = ({ navigation }) => {
                 onRequestClose={() => setIsVisible(false)}
               />
             </>
+          ) : null} */}
+          {urlArray?.length > 0 &&
+          urlArray.filter((item) => item.trim() !== "").length !== 0 ? (
+            <>
+              <TouchableOpacity
+                style={[
+                  styles.header,
+                  { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
+                ]}
+                activeOpacity={0.8}
+              >
+                {urlArray.map((obj, index) => {
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => {
+                        setSelectedIndex(index); // store pressed index
+                        setIsVisible(true); // open viewer
+                      }}
+                    >
+                      <Image
+                        source={{ uri: obj }}
+                        style={styles.tt}
+                        resizeMode="cover"
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
+              </TouchableOpacity>
+
+              <ImageView
+                images={visimg}
+                imageIndex={selectedIndex} // 👈 use the tapped index
+                visible={visible}
+                onRequestClose={() => setIsVisible(false)}
+              />
+            </>
           ) : null}
         </View>
       </ScrollView>
@@ -282,10 +306,11 @@ const Viewprivatesuit = ({ navigation }) => {
 export default Viewprivatesuit;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
-    height: hp(16),
+    width: wp(26),
+    height: hp(15),
     marginRight: wp(2),
     marginBottom: hp(1),
+    borderRadius: wp(2),
   },
   box: {
     width: wp(90),
@@ -354,7 +379,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     width: wp(90),
     marginBottom: hp(1),
   },

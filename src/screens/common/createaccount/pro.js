@@ -27,9 +27,9 @@ import {
 } from "../../../apis";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
-import { Image as compressImage, FileSystem } from "react-native-compressor";
+// import { Image as compressImage, FileSystem } from "react-native-compressor";
 import Loaderdoc from "../../../component/loaderdoc";
-
+import { compressImage } from "../../../component/imgcompress";
 const Pro = ({ navigation, route }) => {
   const userType = useSelector((state) => state?.user?.cat);
   const updates = useSelector((state) => state?.user?.updates);
@@ -43,43 +43,67 @@ const Pro = ({ navigation, route }) => {
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
   const [lodindoc, setlodingdoc] = useState(false);
-  console.log(img);
+  // const selectImages = () => {
+  //   ImagePicker.openPicker({
+  //     multiple: true,
+  //     cropping: false,
+  //     includeExif: false,
+  //     maxFiles: 10,
+  //   }).then(async (images) => {
+  //     let selected = images;
+  //     const validImages = selected.filter(
+  //       (img) => typeof img === "object" && img?.path
+  //     );
+  //     const imagePaths = await Promise.all(
+  //       validImages.map(async (image) => {
+  //         const compressedImage = await compressImage(image.path);
+  //         return compressedImage;
+  //       })
+  //     );
+  //     const first10 = imagePaths.filter((_, index) => index < 10);
+  //     if (updates) {
+  //       setupdateimg(first10);
+  //     } else {
+  //       setimg(first10);
+  //     }
+  //   });
+  // };
   const selectImages = () => {
     ImagePicker.openPicker({
       multiple: true,
-      width: 300,
-      height: 400,
+      cropping: false,
+      includeExif: false,
       maxFiles: 10,
     }).then(async (images) => {
-      if (updates == true) {
-        const imagePaths = await Promise.all(
-          images.map(async (image) => {
-            const compressedImage = await compressImage.compress(image.path, {
-              compressionMethod: "auto",
-              quality: 0.5,
-              maxWidth: 800,
-              maxHeight: 600,
-            });
-            return compressedImage;
-          })
-        );
-        setupdateimg(imagePaths);
+      let selected = images;
+
+      // filter valid images
+      const validImages = selected.filter(
+        (img) => typeof img === "object" && img?.path
+      );
+
+      // compress images
+      const imagePaths = await Promise.all(
+        validImages.map(async (image) => {
+          const compressedImage = await compressImage(image.path);
+          return compressedImage;
+        })
+      );
+
+      if (updates) {
+        setupdateimg((prev) => {
+          const merged = [...prev, ...imagePaths];
+          return merged.slice(0, 10); // keep only first 10
+        });
       } else {
-        const imagePaths = await Promise.all(
-          images.map(async (image) => {
-            const compressedImage = await compressImage.compress(image.path, {
-              compressionMethod: "auto",
-              quality: 0.7,
-              maxWidth: 800,
-              maxHeight: 600,
-            });
-            return compressedImage;
-          })
-        );
-        setimg(imagePaths);
+        setimg((prev) => {
+          const merged = [...prev, ...imagePaths];
+          return merged.slice(0, 10); // keep only first 10
+        });
       }
     });
   };
+
   useEffect(() => {
     const arrayimf = userData?.userInformation?.portfolio;
     if (arrayimf) {
@@ -101,9 +125,6 @@ const Pro = ({ navigation, route }) => {
           Toast.show("CV must be less than 2MB Size");
           return;
         }
-        // console.log(`File size: ${fileSizeInBytes} bytes`);
-        // console.log(`File size: ${fileSizeInKB.toFixed(2)} KB`);
-        // console.log(`File size: ${fileSizeInMB.toFixed(2)} MB`);
       } else {
         Toast.show("CV must be less than 2MB Size");
         return;
@@ -153,13 +174,11 @@ const Pro = ({ navigation, route }) => {
       const data = {
         ...codeData,
       };
-      // console.log("))))))", data);
 
       SignupOnboardApi({ data })
         .then((res) => {
           setloding(false);
 
-          console.log("____________________", res);
           if (res.status === 200) {
             const id = res.data.userInformationId;
             uploadDocument(id);
@@ -167,7 +186,6 @@ const Pro = ({ navigation, route }) => {
         })
         .catch((error) => {
           setloding(false);
-          console.log("----------SignupOnboardApi", error);
           seterr(error.message);
         });
     }
@@ -199,16 +217,13 @@ const Pro = ({ navigation, route }) => {
       data.append("portfolio", image);
     });
     data.append("cv", pdf == "" ? null : cvis);
-    // console.log(JSON.stringify(data));
     await SubmitDocumentApi({ data })
       .then((res) => {
         setlodingdoc(false);
-        console.log("///////////", res);
         navigation.navigate("step3", { id });
       })
       .catch((error) => {
         setlodingdoc(false);
-        console.log("=======SubmitDocumentApi", error);
         seterr(error);
       });
   };
@@ -226,16 +241,13 @@ const Pro = ({ navigation, route }) => {
     data.append("file", cvis);
     data.append("type", "cvUrl");
     data.append("action", "update");
-    console.log("first", JSON.stringify(data));
     await UpdateProfilePorfolioAPI({ token, data })
       .then((res) => {
         setloding(false);
-        console.log("Uploding updateted pdf", res);
         Toast.show("CV Updated successfully");
       })
       .catch((error) => {
         setloding(false);
-        console.log("error in onboard", error);
       });
   };
   const updateportfolio = async (ur) => {
@@ -256,7 +268,6 @@ const Pro = ({ navigation, route }) => {
     await SubmitDocumentApi({ data })
       .then((res) => {
         setloding(false);
-        console.log("///////////---", res);
         const routingData = {
           ...codeData,
         };
@@ -264,11 +275,40 @@ const Pro = ({ navigation, route }) => {
       })
       .catch((error) => {
         setloding(false);
-        console.log("=======update", error);
         seterr(error);
       });
   };
-
+  const updateImage = async (img, token) => {
+    setloding(true);
+    const data = {
+      type: "portfolio",
+      action: "delete",
+      imageUrl: img,
+    };
+    await UpdateProfilePorfolioAPI({ token, data })
+      .then((res) => {
+        console.log(JSON.stringify(res), "{}{}{}{}");
+        setimg((prev) => prev.filter((url) => url !== img));
+        const portfolioArray = userData.userInformation.portfolio
+          .split(",")
+          .map((url) => url.trim())
+          .filter((url) => url !== img.trim());
+        const updatedUserData = {
+          ...userData,
+          userInformation: {
+            ...userData.userInformation,
+            portfolio: portfolioArray.join(","),
+          },
+        };
+        dispatch(userAction.userdata(updatedUserData));
+        setloding(false);
+      })
+      .catch((error) => {
+        setloding(false);
+        console.log("error in updating image", error);
+      });
+    // }
+  };
   return (
     <View style={styles.container}>
       <StatusBar
@@ -276,7 +316,7 @@ const Pro = ({ navigation, route }) => {
         translucent
         barStyle="dark-content"
       />
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
           <TouchableOpacity onPress={() => navigation.goBack()}>
             <Icon name="arrow-back" size={24} color="#000" />
@@ -294,7 +334,17 @@ const Pro = ({ navigation, route }) => {
             ]}
           />
         </View>
-
+        <Text
+          style={{
+            textAlign: "right",
+            marginRight: wp(10),
+            marginBottom: hp(3),
+            marginTop: hp(0.5),
+            fontFamily: fonts.semibold,
+          }}
+        >
+          {"(6/7)"}
+        </Text>
         <Text style={styles.description}>
           You can upload your CV as a PDF file.{" "}
         </Text>
@@ -338,64 +388,70 @@ const Pro = ({ navigation, route }) => {
           Display samples of your previous projects or work.
         </Text>
         <View style={styles.mid}>
-          <Text style={styles.midtxt}>Potfolio:</Text>
+          <Text style={styles.midtxt}>Portfolio:</Text>
           <TouchableOpacity onPress={() => selectImages()}>
             <Image source={images.mid} resizeMode="cover" style={styles.icns} />
           </TouchableOpacity>
         </View>
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            flexWrap: "wrap",
-            height: hp(32),
-            justifyContent: img.length == 0 ? "center" : "flex-start",
-          }}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          style={{ flex: 1 }}
+          nestedScrollEnabled={true}
         >
-          {img.length == 0 && updateimg.length == 0 ? (
-            <Text style={styles.emp}>
-              Portfolio is Empty. {"\n"}
-              <Text style={[styles.emp, { color: Colors.main }]}>
-                Upload
-              </Text>{" "}
-              your past work.
-            </Text>
-          ) : (
-            <>
-              {img?.map((obj, index) => (
-                <View style={styles.mainimg} key={index}>
-                  <Image
-                    source={{ uri: obj }}
-                    resizeMode="cover"
-                    style={styles.smallimg}
-                  />
-                  <TouchableOpacity
-                    style={styles.cross}
-                    onPress={() => removeimg(obj)}
-                  >
-                    <Icon2 name="cross" size={17} color="white" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-              {updateimg?.length > 0 &&
-                updateimg?.map((obj) => (
-                  <View style={styles.mainimg}>
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              marginTop: hp(2),
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {img.length == 0 && updateimg.length == 0 ? (
+              <Text style={styles.emp}>
+                Portfolio is Empty. {"\n"}
+                <Text style={[styles.emp, { color: Colors.main }]}>
+                  Upload
+                </Text>{" "}
+                your past work.
+              </Text>
+            ) : (
+              <>
+                {img?.map((obj, index) => (
+                  <View style={styles.mainimg} key={index}>
                     <Image
                       source={{ uri: obj }}
-                      resizeMode="contain"
+                      resizeMode="cover"
                       style={styles.smallimg}
                     />
                     <TouchableOpacity
                       style={styles.cross}
-                      onPress={() => updateremoveimg(obj)}
+                      onPress={() => updateImage(obj, token)}
                     >
                       <Icon2 name="cross" size={17} color="white" />
                     </TouchableOpacity>
                   </View>
                 ))}
-            </>
-          )}
-        </View>
+                {updateimg?.length > 0 &&
+                  updateimg?.map((obj) => (
+                    <View style={styles.mainimg}>
+                      <Image
+                        source={{ uri: obj }}
+                        resizeMode="contain"
+                        style={styles.smallimg}
+                      />
+                      <TouchableOpacity
+                        style={styles.cross}
+                        onPress={() => updateremoveimg(obj)}
+                      >
+                        <Icon2 name="cross" size={17} color="white" />
+                      </TouchableOpacity>
+                    </View>
+                  ))}
+              </>
+            )}
+          </View>
+        </ScrollView>
 
         <TouchableOpacity style={styles.button} onPress={() => validApi()}>
           <Text style={styles.buttonText}>Continue</Text>
@@ -500,7 +556,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

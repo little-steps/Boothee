@@ -111,26 +111,16 @@ const Step3 = ({ navigation, route }) => {
     hideendPicker();
   };
 
-  const getuser = async (token) => {
-    GetUserDetailsApi({ token })
-      .then((res) => {
-        setloding(false);
-        dispatch(userAction.userauth(token));
-        dispatch(userAction.userdata(res.data));
-        dispatch(userAction.updating(false));
-      })
-      .catch((error) => {
-        setloding(false);
-        console.log("_____error in Login Api______", error);
-      });
-  };
-
   // ----------------private------
   const [inputValues, setInputValues] = useState(Array(no).fill(""));
   const [no, setno] = useState(codeData?.unitSizes?.length);
   useEffect(() => {
+    console.log("P:");
     setInputValues((prevValues) => {
-      return Array.from({ length: no }, (_, i) => prevValues[i] || "");
+      return Array.from(
+        { length: codeData?.unitSizes?.length },
+        (_, i) => prevValues[i] || ""
+      );
     });
   }, [no]);
 
@@ -139,7 +129,6 @@ const Step3 = ({ navigation, route }) => {
       if (Object.keys(userData).length !== 0) {
         const totalnum = userData?.privateSuiteUnits?.length;
         setno(totalnum);
-        console.log("--", totalnum);
         const unitRents = userData?.privateSuiteUnits?.map((unit) =>
           String(unit?.unitRent)
         );
@@ -148,19 +137,24 @@ const Step3 = ({ navigation, route }) => {
     });
     return unsubscribe;
   }, []);
-  console.log(inputValues);
+
   const handleInputChange = (text, index) => {
     const updatedValues = [...inputValues];
     updatedValues[index] = text;
     setInputValues(updatedValues);
   };
-  // console.log("OPOP", inputValues);
 
   const validApi = () => {
     setloding(true);
     if (updates === true && userType !== "private") {
       dispatch(userAction.updating(false));
     } else if (updates === false && userType === "private") {
+      const cal = inputValues.filter((item) => item !== "").length;
+      if (cal == 0) {
+        Toast.show("Please enter value atleast on unit rent");
+        setloding(false);
+        return;
+      }
       const data = {
         ...codeData,
         unitRents: inputValues,
@@ -168,17 +162,15 @@ const Step3 = ({ navigation, route }) => {
 
       SignonboardingsuitesApi({ data })
         .then((res) => {
-          console.log(":::", res);
           setloding(false);
           if (res.status === 201) {
-            // getuser(temptoken);
-            navigation.navigate("subscription", userInformationId);
+            getuser(temptoken);
+            // navigation.navigate("subscription", userInformationId);
             Toast.show("User Created successfully");
           }
         })
         .catch((error) => {
           setloding(false);
-          console.log("error sssin onboard", error);
           seterr(error.message);
         });
     } else if (updates === false && userType === "salon") {
@@ -212,8 +204,8 @@ const Step3 = ({ navigation, route }) => {
           .then((res) => {
             setloding(false);
             if (res.status === 200) {
-              // getuser(temptoken);
-              navigation.navigate("subscription", userInformationId);
+              getuser(temptoken);
+              // navigation.navigate("subscription", userInformationId);
 
               Toast.show("User Created successfully");
             }
@@ -221,7 +213,6 @@ const Step3 = ({ navigation, route }) => {
           .catch((error) => {
             setloding(false);
             //  navigation.navigate("step3", { routingData });
-            console.log("error in onboard", error);
             seterr(error.message);
           });
       }
@@ -308,14 +299,11 @@ const Step3 = ({ navigation, route }) => {
         });
         UpdateUserData({ data, token })
           .then((res) => {
-            console.log(":---0000000000----::", res.data);
             setloding(false);
             getuser(token);
-            dispatch(userAction.updating(false));
           })
           .catch((error) => {
             setloding(false);
-            console.log("erjror  update api", error);
             seterr(error.message);
           });
       }
@@ -336,31 +324,67 @@ const Step3 = ({ navigation, route }) => {
         data_work.unitRents.join(","),
         data_work.unitSizes.join(","),
       ];
+
       delete data_work.unitRents;
       delete data_work.unitSizes;
       const predata = userData?.privateSuiteUnits;
+      console.log(predata);
       const nowdta = mergedUnits;
-      const result = predata.map((unit, index) => {
-        if (typeof nowdta[index] === "string") {
-          const [unitSize, unitRent] = nowdta[index].split(",").map(Number);
+      // console.log(nowdta, "!!!!!!!!!!!!");
+
+      // const result = predata.map((unit, index) => {
+      //   if (nowdta.length >= 2) {
+      //     const rents = nowdta[0].split(",").map(Number);
+      //     const sizes = nowdta[1].split(",").map(Number);
+
+      //     return {
+      //       id: unit.id,
+      //       unitSize: sizes[index] ?? unit.unitSize, // fallback if missing
+      //       unitRent: rents[index] ?? unit.unitRent, // fallback if missing
+      //     };
+      //   } else {
+      //     return {
+      //       id: unit.id,
+      //       unitSize: unit.unitSize,
+      //       unitRent: unit.unitRent,
+      //     };
+      //   }
+      // });
+
+      const rents = nowdta[0].split(",").map(Number);
+      const sizes = nowdta[1].split(",").map(Number);
+      console.log(nowdta, "{{{");
+      console.log(rents, "{{{ee");
+
+      const result = rents.map((rent, index) => {
+        const existing = predata[index];
+        if (existing) {
           return {
-            id: unit.id,
-            unitSize,
-            unitRent,
+            id: existing.id,
+            unitRent: rent,
+            unitSize: sizes[index] ?? existing.unitSize,
           };
         } else {
           return {
-            id: unit.id,
-            unitSize: unit.unitSize,
-            unitRent: unit.unitRent,
+            // id: Date.now() + index,
+            unitRent: rent,
+            unitSize: sizes[index] ?? null,
           };
         }
       });
+
+      console.log(result, "############");
+
       data_work.privateSuiteUnits = result;
       const data = JSON.stringify(data_work);
+      // console.log(data, "--------");
+
+      // setloding(false);
+      // return;
       UpdateUserData({ data, token })
         .then((res) => {
-          console.log("::0000:", res);
+          console.log("########", JSON.stringify(res));
+
           setloding(false);
           if (res.status === 200) {
             getuser(token);
@@ -368,8 +392,8 @@ const Step3 = ({ navigation, route }) => {
           }
         })
         .catch((error) => {
+          console.log(error);
           setloding(false);
-          console.log("error in update", error);
           seterr(error.message);
         });
     } else {
@@ -402,6 +426,7 @@ const Step3 = ({ navigation, route }) => {
         UpdateUserData({ data, token })
           .then((res) => {
             setloding(false);
+            console.log("@@@@@@@@", JSON.stringify(res));
             if (res.status === 200) {
               getuser(token);
               Toast.show("User Created successfully");
@@ -409,20 +434,26 @@ const Step3 = ({ navigation, route }) => {
           })
           .catch((error) => {
             setloding(false);
-            console.log("ereeror in onboard", error);
             seterr(error.message);
           });
-        // navigation.navigate(
-        //   userType === "professional"
-        //     ? "category"
-        //     : userType === "private"
-        //     ? "privateprofile2"
-        //     : "subscription"
-        // );
       }
     }
   };
-
+  const getuser = async (token) => {
+    try {
+      const res = await GetUserDetailsApi({ token });
+      setloding(false);
+      const data = res.data;
+      console.log(data, "))))))))))))");
+      dispatch(userAction.userdata(data));
+      dispatch(userAction.userauth(token));
+      dispatch(userAction.updating(false));
+    } catch (error) {
+      setloding(false);
+      console.log("_____error in GetUserDetailsApi Api______", error);
+      console.log("Error stack:", error?.stack);
+    }
+  };
   return (
     <View style={styles.container}>
       <StatusBar
@@ -448,12 +479,28 @@ const Step3 = ({ navigation, route }) => {
                     userType == "professional"
                       ? wp((7 / 7) * 70)
                       : userType == "salon"
-                      ? wp((8 / 8) * 70)
-                      : wp((7 / 8) * 70),
+                      ? wp((7 / 7) * 70)
+                      : wp((8 / 8) * 70),
                 },
               ]}
             />
           </View>
+          <Text
+            style={{
+              textAlign: "right",
+              marginRight: wp(10),
+              marginBottom: hp(3),
+              marginTop: hp(0.5),
+              fontFamily: fonts.semibold,
+              alignSelf: "flex-end",
+            }}
+          >
+            {userType == "private"
+              ? "(8/8)"
+              : userType == "salon"
+              ? "(7/7)"
+              : "(8/8)"}
+          </Text>
           <Text style={styles.description}>
             {userType === "private"
               ? "Tell Us Your Lease Fee for Each Unit Separately"
@@ -471,7 +518,7 @@ const Step3 = ({ navigation, route }) => {
                   style={styles.input}
                   onChangeText={(txt) => setspBooth(txt)}
                   value={spBooth}
-                  placeholder="$0.00/ Week"
+                  placeholder="$0.00/ Month"
                   placeholderTextColor="#888"
                   keyboardType="decimal-pad"
                 />
@@ -617,24 +664,31 @@ const Step3 = ({ navigation, route }) => {
                 }}
               >
                 <ScrollView showsVerticalScrollIndicator={false}>
-                  {Array.from({ length: no }).map((_, index) => (
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        marginBottom: hp(2),
-                      }}
-                    >
-                      <Text style={styles.labeltxt}>Unit {index + 1} Rent</Text>
-                      <TextInput
-                        style={[styles.input, { width: wp(28) }]}
-                        onChangeText={(text) => handleInputChange(text, index)}
-                        value={inputValues[index] || ""}
-                        placeholder="$0.00/Month"
-                        placeholderTextColor="#888"
-                      />
-                    </View>
-                  ))}
+                  {Array.from({ length: codeData?.unitSizes?.length }).map(
+                    (_, index) => (
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          marginBottom: hp(2),
+                        }}
+                      >
+                        <Text style={styles.labeltxt}>
+                          Unit {index + 1} Rent
+                        </Text>
+                        <TextInput
+                          style={[styles.input, { width: wp(28) }]}
+                          onChangeText={(text) =>
+                            handleInputChange(text, index)
+                          }
+                          value={inputValues[index] || ""}
+                          placeholder="$0.00/Month"
+                          placeholderTextColor="#888"
+                          keyboardType="decimal-pad"
+                        />
+                      </View>
+                    )
+                  )}
                 </ScrollView>
               </View>
             </>
@@ -791,7 +845,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

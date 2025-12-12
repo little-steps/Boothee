@@ -43,6 +43,7 @@ const Proprofiledetail = ({ navigation }) => {
   const dispatch = useDispatch();
   const weekdata = userData?.userInformation?.SalaryExps[0].workingDays;
   const [isModalVisible, setModalVisible] = useState(false);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const openPdf = () => {
     if (userData?.userInformation?.cvUrl !== "") {
@@ -336,7 +337,7 @@ const Proprofiledetail = ({ navigation }) => {
         {/* <Button text="Download Cv" top="2" wid="90" bor="2" btom="2" /> */}
         <Text style={styles.aboutTitle}>About</Text>
         <Text style={styles.aboutText}>{userData?.userInformation.about}</Text>
-        <Text style={styles.salaryTitle}>Profession & Expertise</Text>
+        <Text style={styles.salaryTitle}>Profession & Specialties</Text>
         <View>
           {sub.length !== 0
             ? sub.map((obj) => {
@@ -406,7 +407,7 @@ const Proprofiledetail = ({ navigation }) => {
             : null}
         </View>
 
-        <Text style={styles.salaryTitle}>Salary Expectation</Text>
+        <Text style={styles.salaryTitle}>Desired Pay Rates</Text>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
@@ -420,7 +421,7 @@ const Proprofiledetail = ({ navigation }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].boothRent} / week
+              ${userData.userInformation.SalaryExps[0].boothRent} / Month
             </Text>
           </Text>
         </View>
@@ -454,14 +455,14 @@ const Proprofiledetail = ({ navigation }) => {
               Not Less than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].salary}/year
+              ${userData.userInformation.SalaryExps[0].salary}/ Month
             </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
-            <Text style={styles.boldText}>Hourly Rent: </Text>
+            <Text style={styles.boldText}>Hourly </Text>
             <Text
               style={[
                 styles.boldText,
@@ -471,7 +472,7 @@ const Proprofiledetail = ({ navigation }) => {
               Not Less than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${userData.userInformation.SalaryExps[0].hourly}/hour
+              ${userData.userInformation.SalaryExps[0].hourly}/ Hour
             </Text>
           </Text>
         </View>
@@ -700,7 +701,7 @@ const Proprofiledetail = ({ navigation }) => {
           <Text style={styles.top}>Portfolio</Text>
         </View>
 
-        <View
+        {/* <View
           style={[
             styles.header,
             {
@@ -741,7 +742,48 @@ const Proprofiledetail = ({ navigation }) => {
               />
             </>
           ) : null}
-        </View>
+        </View> */}
+        {urlArray?.length > 0 &&
+        urlArray.filter((item) => item.trim() !== "").length !== 0 ? (
+          <>
+            <TouchableOpacity
+              style={[
+                styles.header,
+                {
+                  marginTop: hp(1),
+                  marginBottom: hp(5),
+                  flexWrap: "wrap",
+                },
+              ]}
+              activeOpacity={0.8}
+            >
+              {urlArray.map((obj, index) => {
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => {
+                      setSelectedIndex(index); // store pressed index
+                      setIsVisible(true); // open viewer
+                    }}
+                  >
+                    <Image
+                      source={{ uri: obj }}
+                      style={styles.tt}
+                      resizeMode="cover"
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </TouchableOpacity>
+
+            <ImageView
+              images={visimg}
+              imageIndex={selectedIndex} // 👈 use the tapped index
+              visible={visible}
+              onRequestClose={() => setIsVisible(false)}
+            />
+          </>
+        ) : null}
       </ScrollView>
       <Modal visible={isModalVisible} animationType="slide">
         <View style={styles.modalContainer}>
@@ -787,10 +829,11 @@ const styles = StyleSheet.create({
     height: hp(78),
   },
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
     marginRight: wp(2),
     marginBottom: hp(1),
+    borderRadius: wp(2),
   },
   label: {
     fontSize: 16,
@@ -852,7 +895,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     width: wp(90),
     marginBottom: hp(1),
   },

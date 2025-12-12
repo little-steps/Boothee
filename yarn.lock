@@ -2451,14 +2451,14 @@
     firebase "10.12.2"
     superstruct "^0.6.2"
 
-"@react-native-firebase/auth@^21.5.0":
-  version "21.5.0"
-  resolved "https://registry.yarnpkg.com/@react-native-firebase/auth/-/auth-21.5.0.tgz#b0b2238042ff87b378ddba85c6d4c784174dd348"
-  integrity sha512-fY6vP0qlDZ+WdInrfx0V8EusLvEzDBpoYcQp0iKk4n30z5RRDVgat5bjmOhRWPCz6j9qh1/JsmqJkZLJ14auIQ==
+"@react-native-firebase/auth@20.5.0":
+  version "20.5.0"
+  resolved "https://registry.yarnpkg.com/@react-native-firebase/auth/-/auth-20.5.0.tgz#dde85ab23bd2734c2f17529f1736c9dc2fe9cf62"
+  integrity sha512-sKiifeVqsKWVAZXfYQJ6JjV8C+kuKJ0Jo82Cfj1L667l0OcwOchX9jTOP9dyt9NUEHOEIJMEzexWdFzL7nxT3g==
   dependencies:
     plist "^3.1.0"
 
-"@react-native-firebase/messaging@^20.5.0":
+"@react-native-firebase/messaging@20.5.0":
   version "20.5.0"
   resolved "https://registry.yarnpkg.com/@react-native-firebase/messaging/-/messaging-20.5.0.tgz#90eeed62d1a069b4fd56746afcfb33ee2a61ba0f"
   integrity sha512-S3M9zHJ3zKRH6PuxxjOrV9i0uRO3S5rGYaY3s64BTh4iLEG46UDgJ5uA+WsY+9IsJtSpN4HYDcvnwoxasiEUfw==
@@ -7280,10 +7280,10 @@ react-native-iap@^12.14.2-rc.1:
   resolved "https://registry.yarnpkg.com/react-native-iap/-/react-native-iap-12.14.2-rc.1.tgz#b6368fd880eed4b5ce30abf3884e57cda51ee31b"
   integrity sha512-X/uU3KWVYIjnOFVf8CzGynvFt3K7IvVzNEt9Kjsiq4udwfNPSdKwtDbjCwkK5JDxY+DiAVIVfuAeuNn+pmoflw==
 
-react-native-image-crop-picker@^0.41.2:
-  version "0.41.2"
-  resolved "https://registry.yarnpkg.com/react-native-image-crop-picker/-/react-native-image-crop-picker-0.41.2.tgz#824fa8fee8391fbb3e0b5ae2973221a2dff0cafb"
-  integrity sha512-GcDu/adXU/1y/MrxsbOfqcGRGWC2pTttt5VGy/jyRJ6GXfoC29fTQf8SG5kGtc5schSR6K+mKYO4uW6eJPljlQ==
+react-native-image-crop-picker@0.42.0:
+  version "0.42.0"
+  resolved "https://registry.yarnpkg.com/react-native-image-crop-picker/-/react-native-image-crop-picker-0.42.0.tgz#0672c080feb8ffefd65ba00a4e64bc8a1066136e"
+  integrity sha512-EOEkekPJ7g+CNf92HrWAGM4kcDJyVY02gQJUVH7MSNUOK11SHnurXVM0TnwIt410Y4T+lBkq3rfJEA1qDaDDwA==
 
 react-native-image-viewing@^0.2.2:
   version "0.2.2"

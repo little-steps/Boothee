@@ -9,7 +9,6 @@ import {
   Platform,
   ScrollView,
 } from "react-native";
-import Icon from "react-native-vector-icons/MaterialIcons";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -20,6 +19,8 @@ import { useSelector } from "react-redux";
 import Geocoder from "react-native-geocoding";
 import Loader from "../../../component/loader";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
+import Icon from "react-native-vector-icons/MaterialIcons";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Completeprofile2 = ({ navigation, route }) => {
@@ -78,12 +79,10 @@ const Completeprofile2 = ({ navigation, route }) => {
     }
   };
   const getCityAndCountry = async (latitude, longitude) => {
-    // console.log("::");
     try {
       const response = await Geocoder.from(latitude, longitude);
       if (response.results.length > 0) {
         const addressComponents = response?.results[0]?.address_components;
-        // console.log("LLL", JSON.stringify(response));
         let city = "";
         let country = "";
 
@@ -109,7 +108,6 @@ const Completeprofile2 = ({ navigation, route }) => {
       const getLocations = () => {
         Geolocation.getCurrentPosition(
           (position) => {
-            // console.log("frirst--", position);
             const { latitude, longitude } = position.coords;
             setOrigin({ latitude, longitude });
             getCityAndCountry(latitude, longitude);
@@ -141,9 +139,8 @@ const Completeprofile2 = ({ navigation, route }) => {
     }, 500);
   }, []);
 
-  console.log("", city, country);
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar
         backgroundColor="transparent"
         translucent
@@ -208,6 +205,18 @@ const Completeprofile2 = ({ navigation, route }) => {
             ]}
           />
         </View>
+        <Text
+          style={{
+            textAlign: "right",
+            marginRight: wp(10),
+            marginBottom: hp(3),
+            marginTop: hp(0.5),
+            fontFamily: fonts.semibold,
+            alignSelf: "flex-end",
+          }}
+        >
+          {userType == "private" ? "(4/8)" : "(4/7)"}
+        </Text>
         <Text style={styles.description}>
           {userType == "salon"
             ? "Tell us where your Salon is located"
@@ -262,7 +271,6 @@ const Completeprofile2 = ({ navigation, route }) => {
               language: "en",
             }}
             onPress={(data, details = null) => {
-              console.log("*(*(*(*0900", JSON.stringify(details));
               setfirst(true);
               setsec(false);
               setaddress(data.description);
@@ -332,7 +340,7 @@ const Completeprofile2 = ({ navigation, route }) => {
       </View>
 
       <Loader status={loding} />
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -424,7 +432,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

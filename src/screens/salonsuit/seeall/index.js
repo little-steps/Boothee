@@ -21,7 +21,6 @@ import Colors, { images, fonts } from "../../../constant";
 
 const Seeall = ({ navigation, route }) => {
   const allcat = useSelector((state) => state?.user?.categories);
-  console.log(route?.params?.data);
   const checkcat = (cats) => {
     const matchedCategories = allcat
       .map((category) => {
@@ -135,11 +134,17 @@ const Seeall = ({ navigation, route }) => {
       <View
         style={[
           styles.header,
-          { marginTop: Platform.OS == "ios" ? hp(0) : hp(1) },
+          {
+            marginTop: Platform.OS == "ios" ? hp(0) : hp(1),
+            marginBottom: hp(2),
+          },
         ]}
       >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="#000" />
+        </TouchableOpacity>
         <Text style={styles.top}>Near Me</Text>
-        {/* <Text style={styles.see}>See All</Text> */}
+        <View style={{ width: wp(10) }} />
       </View>
       <View style={styles.topview}>
         <FlatList

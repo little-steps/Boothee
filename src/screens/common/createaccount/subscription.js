@@ -52,18 +52,19 @@ const Subscription = ({ navigation, route }) => {
   const [radio, setradio] = useState("");
   const [loding, setloding] = useState(false);
   const [offerToken, setofferToken] = useState("");
+
   const getuser = async (token) => {
-    GetUserDetailsApi({ token })
-      .then((res) => {
-        setloding(false);
-        dispatch(userAction.userauth(token));
-        dispatch(userAction.userdata(res.data));
-        dispatch(userAction.updating(false));
-      })
-      .catch((error) => {
-        setloding(false);
-        console.log("_____error in Login Api______", error);
-      });
+    try {
+      const res = await GetUserDetailsApi({ token });
+      setloding(false);
+      const data = res.data;
+      dispatch(userAction.userdata(data));
+      dispatch(userAction.userauth(token));
+    } catch (error) {
+      setloding(false);
+      console.log("_____error in GetUserDetailsApi Api______", error);
+      console.log("Error stack:", error?.stack);
+    }
   };
   // -----------------------------------------------
   const [products, setProducts] = useState([]);

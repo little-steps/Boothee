@@ -2,9 +2,10 @@ buildscript {
     ext {
         buildToolsVersion = "34.0.0"
         minSdkVersion = 24  // change kiya ha 23 tha
-        compileSdkVersion = 34
-        targetSdkVersion = 34
-        ndkVersion = "23.1.7779620"
+        compileSdkVersion = 35
+        targetSdkVersion = 35
+        // ndkVersion = "23.1.7779620"
+        ndkVersion = "26.1.10909125"
         kotlinVersion = "1.9.22"
         googlePlayServicesAuthVersion = "20.7.0"
         androidXAnnotation = "1.1.0"

@@ -43,7 +43,7 @@ const Signup = ({ navigation }) => {
   const dispatch = useDispatch();
   const userType = useSelector((state) => state?.user?.cat);
   const appleDataUser = useSelector((state) => state?.user?.appledata);
-  console.log(appleDataUser);
+  appleDataUser;
   const [mail, setmail] = useState("");
   const [pass, setpass] = useState("");
   const [confirmpass, setconfirmpass] = useState("");
@@ -67,6 +67,9 @@ const Signup = ({ navigation }) => {
     } else if (!valid) {
       setloding(false);
       seterr("Please enter valid email address");
+    } else if (pass.length < 8) {
+      setloding(false);
+      seterr("Password must be at least 8 characters long");
     } else if (confirmpass !== pass) {
       setloding(false);
       seterr("Password and Confirm Password do not match");
@@ -84,12 +87,11 @@ const Signup = ({ navigation }) => {
         };
         SendOtpNext({ data })
           .then((res) => {
+            console.log("::", res);
             setloding(false);
-            console.log("res otp", JSON.stringify(res));
             navigation.navigate("verifyemail", { dataforsend });
           })
           .catch((error) => {
-            console.log(error);
             Toast.show(error?.message);
             setloding(false);
           });
@@ -146,6 +148,14 @@ const Signup = ({ navigation }) => {
       };
       LoginApi({ data })
         .then((res) => {
+          const dataget = res?.data?.role;
+          if (dataget == "Professional") {
+            dispatch(userAction.catagory("professional"));
+          } else if (dataget == "Salon") {
+            dispatch(userAction.catagory("salon"));
+          } else {
+            dispatch(userAction.catagory("private"));
+          }
           if (res.status === 200) {
             getuser(res.data.token);
           }
@@ -226,6 +236,14 @@ const Signup = ({ navigation }) => {
             };
             LoginApi({ data })
               .then((res) => {
+                const dataget = res?.data?.role;
+                if (dataget == "Professional") {
+                  dispatch(userAction.catagory("professional"));
+                } else if (dataget == "Salon") {
+                  dispatch(userAction.catagory("salon"));
+                } else {
+                  dispatch(userAction.catagory("private"));
+                }
                 if (res.status === 200) {
                   getuser(res.data.token);
                 }
@@ -278,6 +296,14 @@ const Signup = ({ navigation }) => {
             };
             LoginApi({ data })
               .then((res) => {
+                const dataget = res?.data?.role;
+                if (dataget == "Professional") {
+                  dispatch(userAction.catagory("professional"));
+                } else if (dataget == "Salon") {
+                  dispatch(userAction.catagory("salon"));
+                } else {
+                  dispatch(userAction.catagory("private"));
+                }
                 if (res.status === 200) {
                   getuser(res.data.token);
                 }

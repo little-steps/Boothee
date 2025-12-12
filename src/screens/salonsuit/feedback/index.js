@@ -21,13 +21,14 @@ import { useSelector } from "react-redux";
 import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 import { FeedbackApi } from "../../../apis";
+import { LogoutFun } from "../../../component/logout";
 const Feedback = ({ navigation }) => {
   const [rating, setRating] = useState(1);
   const token = useSelector((state) => state?.user?.auth);
   const [err, seterr] = useState("");
   const [loding, setloding] = useState(false);
   const [val, setval] = useState("");
-
+  const logout = LogoutFun();
   const validApi = () => {
     setloding(true);
 
@@ -47,6 +48,9 @@ const Feedback = ({ navigation }) => {
           }
         })
         .catch((error) => {
+          if (error?.message == "Invalid or expired token") {
+            logout();
+          }
           setloding(false);
           seterr(error?.message);
         });

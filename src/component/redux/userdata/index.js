@@ -13,10 +13,15 @@ const MyUserCArt = createSlice({
     notisend: true,
     userid: "",
     appledata: {},
+    popme: false,
   },
   reducers: {
     updating: (state, action) => {
-      state.updates = action.payload;
+      let value = action.payload;
+      if (value === "true") value = true;
+      else if (value === "false") value = false;
+
+      state.updates = value;
     },
     onboarding: (state, action) => {
       state.onboard = action.payload;
@@ -45,9 +50,12 @@ const MyUserCArt = createSlice({
     appleData: (state, action) => {
       state.appledata = action.payload;
     },
+    popMesg: (state, action) => {
+      state.popme = action.payload;
+    },
   },
 });
 
 export const userAction = MyUserCArt.actions;
 
-export default MyUserCArt;
+export default MyUserCArt.reducer;

@@ -142,10 +142,17 @@ const Seepro = ({ navigation, route }) => {
       <View
         style={[
           styles.header,
-          { marginTop: Platform.OS == "ios" ? hp(0) : hp(1) },
+          {
+            marginTop: Platform.OS == "ios" ? hp(0) : hp(1),
+            marginBottom: hp(2),
+          },
         ]}
       >
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Icon name="arrow-back" size={24} color="#000" />
+        </TouchableOpacity>
         <Text style={styles.top}>Near Me</Text>
+        <View style={{ width: wp(10) }} />
       </View>
       <View style={styles.topview}>
         <FlatList
@@ -220,7 +227,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: Colors.black,
     fontFamily: fonts.semibold,
-    marginBottom: hp(2),
   },
   see: {
     fontSize: 12,

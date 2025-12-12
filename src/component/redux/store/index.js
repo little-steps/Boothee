@@ -1,7 +1,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import storage from "@react-native-async-storage/async-storage";
 import { persistReducer, persistStore } from "redux-persist";
-import MyUserCart from "../userdata";
+import userReducer from "../userdata";
 
 // Persist config
 const persistConfig = {
@@ -9,7 +9,7 @@ const persistConfig = {
   storage,
 };
 
-const persistedReducer = persistReducer(persistConfig, MyUserCart.reducer);
+const persistedReducer = persistReducer(persistConfig, userReducer);
 const store = configureStore({
   reducer: {
     user: persistedReducer,

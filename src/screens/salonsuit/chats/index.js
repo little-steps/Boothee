@@ -27,7 +27,9 @@ import {
 import Loader from "../../../component/loader";
 import moment from "moment";
 import { userAction } from "../../../component/redux/userdata";
+import { LogoutFun } from "../../../component/logout";
 const Chat = ({ navigation }) => {
+  const logout = LogoutFun();
   const dispatch = useDispatch();
   const [modalVisible, setmodalVisible] = useState(false);
   const userType = useSelector((state) => state?.user?.cat);
@@ -51,6 +53,9 @@ const Chat = ({ navigation }) => {
         getthreadsame(sta);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         console.log("_____error in Token API______", error);
         setmodalVisible(false);
       });
@@ -74,6 +79,9 @@ const Chat = ({ navigation }) => {
         getuser(token);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         getuser(token);
         // console.log("998989 api______", error);
@@ -87,6 +95,9 @@ const Chat = ({ navigation }) => {
         dispatch(userAction.userdata(res.data));
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         navigation.navigate("subscriptionplan");
         setloding(false);
         console.log("_____error in Login Api______", error);
@@ -125,6 +136,9 @@ const Chat = ({ navigation }) => {
         }
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         seterr(error?.message);
       });
@@ -156,6 +170,9 @@ const Chat = ({ navigation }) => {
         }
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         seterr(error?.message);
       });
@@ -183,6 +200,9 @@ const Chat = ({ navigation }) => {
           // console.log("000000000000", res);
         })
         .catch((error) => {
+          if (error?.message == "Invalid or expired token") {
+            logout();
+          }
           // console.log("read_____", error);
         });
     }
@@ -209,32 +229,6 @@ const Chat = ({ navigation }) => {
       >
         <TouchableOpacity
           style={styles.main}
-          // onPress={() =>
-          //   userType !== "professional"
-          //     ? userdata?.subscriptions?.length > 0 &&
-          //       !currentDate.isAfter(expiryDate)
-          //       ? navigation.navigate("mesg", {
-          //           chatID: item?.chatId,
-          //           userId:
-          //             item?.receiverId == userdata?.userId
-          //               ? item?.senderId
-          //               : item?.receiverId,
-          //           profileimg: item?.profile,
-          //           name: item?.fullName,
-          //           phon: item?.phoneNumber,
-          //         })
-          //       : deletsun(token, userdata?.subscriptions[0]?.id)
-          //     : navigation.navigate("mesg", {
-          //         chatID: item?.chatId,
-          //         userId:
-          //           item?.receiverId == userdata?.userId
-          //             ? item?.senderId
-          //             : item?.receiverId,
-          //         profileimg: item?.profile,
-          //         name: item?.fullName,
-          //         phon: item?.phoneNumber,
-          //       })
-          // }
           onPress={() => {
             const navigateToMesg = (it) => {
               readAllMesg(it);
@@ -249,19 +243,19 @@ const Chat = ({ navigation }) => {
                 phon: item?.phoneNumber,
               });
             };
-
-            if (userType !== "professional") {
-              if (
-                userdata?.subscriptions?.length > 0 &&
-                !currentDate.isAfter(expiryDate)
-              ) {
-                navigateToMesg(item);
-              } else {
-                deletsun(token, userdata?.subscriptions[0]?.id);
-              }
-            } else {
-              navigateToMesg(item);
-            }
+            navigateToMesg(item);
+            // if (userType !== "professional") {
+            //   if (
+            //     userdata?.subscriptions?.length > 0 &&
+            //     !currentDate.isAfter(expiryDate)
+            //   ) {
+            //     navigateToMesg(item);
+            //   } else {
+            //     deletsun(token, userdata?.subscriptions[0]?.id);
+            //   }
+            // } else {
+            //   navigateToMesg(item);
+            // }
           }}
         >
           <Image

@@ -233,7 +233,7 @@ const Editprivateprofile = ({ navigation }) => {
 export default Editprivateprofile;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
   },
   box: {

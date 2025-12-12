@@ -7,19 +7,21 @@ import {
   View,
   StatusBar,
   Platform,
-} from 'react-native';
-import React, {useEffect, useState} from 'react';
+} from "react-native";
+import React, { useEffect, useState } from "react";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import SplashScreen from 'react-native-splash-screen';
-import Colors, {images, fonts} from '../../../constant';
-import Button from '../../../component/button';
-const First = ({navigation}) => {
+} from "react-native-responsive-screen";
+import SplashScreen from "react-native-splash-screen";
+import Colors, { images, fonts } from "../../../constant";
+import Button from "../../../component/button";
+
+const First = ({ navigation }) => {
   useEffect(() => {
     SplashScreen.hide();
   }, []);
+
   return (
     <View style={styles.container}>
       <StatusBar
@@ -38,7 +40,7 @@ const First = ({navigation}) => {
         top="5"
         btom="4"
         wid="45"
-        mov={() => navigation.navigate('second')}
+        mov={() => navigation.navigate("second")}
       />
     </View>
   );
@@ -54,24 +56,24 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: '#FAF8F7',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    padding: wp('5%'),
+    backgroundColor: "#FAF8F7",
+    alignItems: "center",
+    justifyContent: "flex-end",
+    padding: wp("5%"),
   },
 
   title: {
-    color: 'black',
+    color: "black",
     fontFamily: fonts.semibold,
     fontSize: 25,
-    textAlign: 'center',
+    textAlign: "center",
     marginBottom: hp(1),
   },
   txt: {
-    color: '#7F7F7F',
+    color: "#7F7F7F",
     fontFamily: fonts.medium,
     fontSize: 14,
-    textAlign: 'center',
+    textAlign: "center",
     paddingHorizontal: wp(10),
     marginBottom: hp(15),
   },

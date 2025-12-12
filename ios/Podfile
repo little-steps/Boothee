@@ -45,8 +45,6 @@ target 'boothee' do
     # Pods for testing
   end
 
-
-
   post_install do |installer|
 
      ################### ADD THE FOLLOWING #########################

@@ -60,11 +60,22 @@ const Aboutus = ({ navigation, route }) => {
                 width:
                   userType == "professional"
                     ? wp((3 / 7) * 70)
-                    : wp((4 / 8) * 70),
+                    : wp((3 / 8) * 70),
               },
             ]}
           />
         </View>
+        <Text
+          style={{
+            textAlign: "right",
+            marginRight: wp(10),
+            marginBottom: hp(3),
+            marginTop: hp(0.5),
+            fontFamily: fonts.semibold,
+          }}
+        >
+          {userType == "private" ? "(3/8)" : "(3/7)"}
+        </Text>
         <Text style={styles.description}>
           {userType == "salon"
             ? "Tell others about your Salon"
@@ -75,12 +86,25 @@ const Aboutus = ({ navigation, route }) => {
         <View style={styles.inputContainer}>
           <TextInput
             value={val}
-            onChangeText={(txt) => setval(txt)}
+            // onChangeText={(txt) => setval(txt)}
+            onChangeText={(txt) => setval(txt.slice(0, 750))}
             style={styles.input}
             placeholder="Type Here:"
             multiline={true}
           />
         </View>
+        <Text
+          style={{
+            fontSize: 12,
+            fontFamilyL: fonts.regular,
+            color: "black",
+            textAlign: "center",
+            marginTop: hp("0.2"),
+            alignSelf: "flex-end",
+          }}
+        >
+          {val?.length} / 750
+        </Text>
         <Text
           style={{
             fontSize: 12,
@@ -189,7 +213,6 @@ const styles = StyleSheet.create({
     borderRadius: wp(2),
     backgroundColor: "#c7b9a3",
     alignSelf: "center",
-    marginBottom: hp(3),
     overflow: "hidden",
   },
   subbar: {

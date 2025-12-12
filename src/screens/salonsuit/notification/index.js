@@ -64,7 +64,7 @@ const Notification = ({ navigation }) => {
     NotificationApi({ token })
       .then((res) => {
         setloding(false);
-        console.log("{}{}{}{}-{}", JSON.stringify(res));
+        console.log("{}{}{}{}-d{}", JSON.stringify(res));
         setnotidata(res?.data?.notifications);
       })
       .catch((error) => {
@@ -76,16 +76,45 @@ const Notification = ({ navigation }) => {
       });
   };
   const renderItem = ({ item }) => {
-    const formattedDate = moment(item?.createdAt).format("YYYY-MM-DD h:mm:ss");
+    const formattedDate = moment(item?.createdAt).format("MM-DD-YYYY");
+    const formattedtime = moment(item?.createdAt).format("h:mm a");
     return (
-      <TouchableOpacity style={styles.notificationContainer}>
-        <Image source={images.psp} style={styles.userImage} />
+      <TouchableOpacity
+        style={styles.notificationContainer}
+        onPress={() => handleNoti(item)}
+      >
+        <Image
+          source={
+            item?.relatedUserProfile
+              ? { uri: item?.relatedUserProfile }
+              : images.lo
+          }
+          style={styles.userImage}
+        />
         <View style={styles.notificationTextContainer}>
           <Text style={styles.notificationMessage}>{item.message}</Text>
-          <Text style={styles.notificationTime}>{formattedDate}</Text>
+          <Text style={styles.notificationTime}>
+            {formattedDate} at {formattedtime}
+          </Text>
         </View>
       </TouchableOpacity>
     );
+  };
+  const handleNoti = (obj) => {
+    if (obj.relatedUserRoleId == null || obj.relatedUserId == null) {
+      return;
+    }
+    if (obj.relatedUserRoleId == 2) {
+      // salon
+      navigation.navigate("salonprofile", { userId: obj?.relatedUserId });
+    } else if (obj.relatedUserRoleId == 3) {
+      // private
+      navigation.navigate("privateprofiledetail", {
+        userId: obj?.relatedUserId,
+      });
+    } else {
+      navigation.navigate("profiledetail", { userId: obj?.relatedUserId });
+    }
   };
   return (
     <View style={styles.container}>

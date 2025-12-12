@@ -23,7 +23,9 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+import { LogoutFun } from "../../../component/logout";
 const Salonprofile = ({ navigation, route }) => {
+  const logout = LogoutFun();
   const [urlArray, setUrlArray] = useState([]);
   const [visible, setIsVisible] = useState(false);
   const [visimg, setvisimg] = useState([]);
@@ -32,6 +34,7 @@ const Salonprofile = ({ navigation, route }) => {
   const userID = route.params?.userId;
   const allcat = useSelector((state) => state?.user?.categories);
   const userdata = useSelector((state) => state?.user?.userdata);
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const [sub, setsub] = useState([]);
   const [pos, setpos] = useState([]);
@@ -79,25 +82,13 @@ const Salonprofile = ({ navigation, route }) => {
         // getthread(id);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("UserData error______", error);
       });
   };
-
-  // const getthread = (ids) => {
-  //   const id = ids;
-  //   console.log(id);
-  //   GetAllThreadsApi({ id })
-  //     .then((res) => {
-  //       const dataall = res?.data?.data;
-  //       console.log("----", JSON.stringify(dataall));
-  //       setsetchatid(dataall[0]);
-  //     })
-  //     .catch((error) => {
-  //       setloding(false);
-  //       seterr(error?.message);
-  //     });
-  // };
 
   const getcat = (getcat) => {
     const matchedCategories = allcat
@@ -262,7 +253,9 @@ const Salonprofile = ({ navigation, route }) => {
         </View>
 
         <Text style={styles.aboutTitle}>About</Text>
-        <Text style={styles.aboutText}>{userinfo?.UserInformation?.about}</Text>
+        <Text style={styles.aboutText}>
+          {userinfo?.UserInformation?.about?.trim()}
+        </Text>
         <Text style={styles.salaryTitle}>Positions Available</Text>
         <View>
           {sub.length !== 0
@@ -333,76 +326,7 @@ const Salonprofile = ({ navigation, route }) => {
             : null}
         </View>
 
-        <Text style={styles.salaryTitle}>All services we offer</Text>
-        <View>
-          {pos.length !== 0
-            ? pos.map((obj) => {
-                return (
-                  <View key={obj.category}>
-                    {/* Main Category */}
-                    <TouchableOpacity
-                      onPress={() => togglePosExpand(obj.category)} // Toggle on icon press
-                      style={[
-                        styles.ctt,
-                        {
-                          borderBottomWidth:
-                            expandedPosCategory === obj.category ? 0 : 1,
-                          borderBottomLeftRadius:
-                            expandedPosCategory === obj.category ? 0 : wp(2),
-                          borderBottomRightRadius:
-                            expandedPosCategory === obj.category ? 0 : wp(2),
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 14,
-                          fontFamily: fonts.regular,
-                          color: Colors.black,
-                        }}
-                      >
-                        {obj?.category}
-                      </Text>
-                      <Icon
-                        name={
-                          expandedPosCategory === obj.category
-                            ? "keyboard-arrow-up"
-                            : "keyboard-arrow-down"
-                        }
-                        size={24}
-                        color="black"
-                      />
-                    </TouchableOpacity>
-                    {expandedPosCategory === obj.category ? (
-                      <View style={styles.ki}>
-                        {expandedPosCategory === obj.category &&
-                          obj.subcategories.map((sub) => (
-                            <View key={pos.id} style={styles.subCategory}>
-                              <Icon
-                                name="check"
-                                size={20}
-                                color={Colors.main}
-                              />
-                              <Text
-                                style={{
-                                  fontSize: 12,
-                                  fontFamily: fonts.regular,
-                                  color: Colors.black,
-                                  marginLeft: wp(1),
-                                }}
-                              >
-                                {sub.name}
-                              </Text>
-                            </View>
-                          ))}
-                      </View>
-                    ) : null}
-                  </View>
-                );
-              })
-            : null}
-        </View>
-        <Text style={styles.salaryTitle}>Packages</Text>
+        <Text style={styles.salaryTitle}>Pay Rates</Text>
         <View style={styles.salaryInputContainer}>
           <TextInput style={styles.salaryInput} editable={false} value="" />
           <Text style={styles.salaryInputOverlayText}>
@@ -416,7 +340,7 @@ const Salonprofile = ({ navigation, route }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${additional?.boothRent} / week
+              ${additional?.boothRent} / Month
             </Text>
           </Text>
         </View>
@@ -447,7 +371,9 @@ const Salonprofile = ({ navigation, route }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>${additional?.salary}/year</Text>
+            <Text style={styles.highlightText}>
+              ${additional?.salary}/ Month
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -462,7 +388,9 @@ const Salonprofile = ({ navigation, route }) => {
             >
               Not Less than{" "}
             </Text>
-            <Text style={styles.highlightText}>${additional?.hourly}/hour</Text>
+            <Text style={styles.highlightText}>
+              ${additional?.hourly}/ Hour
+            </Text>
           </Text>
         </View>
         <View style={styles.salaryInputContainer}>
@@ -478,7 +406,7 @@ const Salonprofile = ({ navigation, route }) => {
               Not more than{" "}
             </Text>
             <Text style={styles.highlightText}>
-              ${additional?.leaseFee}/Month
+              ${additional?.leaseFee}/ Month
             </Text>
           </Text>
         </View>
@@ -678,16 +606,9 @@ const Salonprofile = ({ navigation, route }) => {
           </View>
         </View>
 
-        <View style={styles.header}>
-          <Text style={styles.top}>Salon Pictures</Text>
-          {/* <Text
-            style={styles.see}
-            onPress={() => navigation.navigate("seeallpic")}
-          >
-            See All
-          </Text> */}
-        </View>
-
+        <Text style={[styles.top, { alignSelf: "flex-start" }]}>
+          Salon Pictures
+        </Text>
         <View
           style={[
             styles.header,
@@ -699,36 +620,38 @@ const Salonprofile = ({ navigation, route }) => {
             },
           ]}
         >
-          {urlArray.length > 0 ? (
+          {urlArray?.length > 0 &&
+          urlArray.filter((item) => item.trim() !== "").length !== 0 ? (
             <>
               <TouchableOpacity
                 style={[
                   styles.header,
-                  {
-                    marginTop: hp(0),
-                    marginBottom: hp(5),
-                    flexWrap: "wrap",
-                    justifyContent: "flex-start",
-                  },
+                  { marginTop: hp(0), marginBottom: hp(5), flexWrap: "wrap" },
                 ]}
-                onPress={() => setIsVisible(true)}
+                activeOpacity={0.8}
               >
-                {urlArray.length > 0
-                  ? urlArray.map((obj, index) => {
-                      return (
-                        <Image
-                          key={index}
-                          source={{ uri: obj }}
-                          style={styles.tt}
-                          resizeMode="contain"
-                        />
-                      );
-                    })
-                  : null}
+                {urlArray.map((obj, index) => {
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => {
+                        setSelectedIndex(index); // store pressed index
+                        setIsVisible(true); // open viewer
+                      }}
+                    >
+                      <Image
+                        source={{ uri: obj }}
+                        style={styles.tt}
+                        resizeMode="cover"
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
               </TouchableOpacity>
+
               <ImageView
                 images={visimg}
-                imageIndex={0}
+                imageIndex={selectedIndex} // 👈 use the tapped index
                 visible={visible}
                 onRequestClose={() => setIsVisible(false)}
               />
@@ -743,9 +666,11 @@ const Salonprofile = ({ navigation, route }) => {
 export default Salonprofile;
 const styles = StyleSheet.create({
   tt: {
-    width: wp(28),
+    width: wp(26),
     height: hp(15),
     marginRight: wp(2),
+    marginBottom: hp(1),
+    borderRadius: wp(2),
   },
   message: {
     width: wp(34),
@@ -794,7 +719,6 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     width: wp(90),
     marginBottom: hp(1),
   },

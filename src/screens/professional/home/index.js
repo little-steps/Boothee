@@ -9,9 +9,12 @@ import {
   ImageBackground,
   StatusBar,
   Platform,
+  Alert,
+  Modal,
 } from "react-native";
 import React, { useState, useEffect, useRef } from "react";
 import Icon from "react-native-vector-icons/MaterialIcons";
+import Icon3 from "react-native-vector-icons/Entypo";
 import RBSheet from "react-native-raw-bottom-sheet";
 import CheckBox from "@react-native-community/checkbox";
 import {
@@ -20,10 +23,12 @@ import {
 } from "react-native-responsive-screen";
 import Colors, { images, fonts } from "../../../constant";
 import Button from "../../../component/button";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import SplashScreen from "react-native-splash-screen";
 import Icon1 from "react-native-vector-icons/Feather";
+import Icon10 from "react-native-vector-icons/Octicons";
 import FastImage from "react-native-fast-image";
+import { userAction } from "../../../component/redux/userdata";
 
 import {
   ProfessionalHomeApi,
@@ -37,12 +42,18 @@ import Loader from "../../../component/loader";
 import Toast from "react-native-simple-toast";
 import messaging from "@react-native-firebase/messaging";
 import { GooglePlacesAutocomplete } from "react-native-google-places-autocomplete";
+import { LogoutFun } from "../../../component/logout";
 
 const Prohome = ({ navigation }) => {
+  const logout = LogoutFun();
+  const dispatch = useDispatch();
   const userData = useSelector((state) => state?.user?.userdata);
   const token = useSelector((state) => state?.user?.auth);
   const [locationList, setLocationList] = useState([]);
   const userType = useSelector((state) => state?.user?.cat);
+  const [modalVisible, setmodalVisible] = useState(false);
+  const popme = useSelector((state) => state?.user?.popme);
+
   useEffect(() => {
     SplashScreen.hide();
     setTimeout(() => {
@@ -58,10 +69,9 @@ const Prohome = ({ navigation }) => {
   const [privates, setprivates] = useState([]);
   const [categoriesData, setcategoriesData] = useState([]);
   const [filtercat, setfiltercat] = useState([]);
-  // console.log("k", locationList);
-  const toprender = ({ item }) => (
+  const toprender = ({ item, index }) => (
     <TouchableOpacity
-      key={item?.id}
+      key={index}
       style={styles.main}
       onPress={() =>
         navigation.navigate(
@@ -117,9 +127,9 @@ const Prohome = ({ navigation }) => {
       </View>
     </TouchableOpacity>
   );
-  const nearrender = ({ item }) => (
+  const nearrender = ({ item, index }) => (
     <TouchableOpacity
-      key={item?.id}
+      key={index}
       style={styles.main2}
       onPress={() =>
         navigation.navigate(
@@ -149,7 +159,7 @@ const Prohome = ({ navigation }) => {
         <Text
           style={{
             position: "absolute",
-            bottom: hp(1.5),
+            bottom: hp(0.5),
             color: Colors.black,
             fontFamily: fonts.regular,
             fontSize: 8,
@@ -172,10 +182,10 @@ const Prohome = ({ navigation }) => {
     </TouchableOpacity>
   );
   useEffect(() => {
-    GetHomeData(token);
-    setTimeout(() => {
-      LatLongDataAPI(token);
-    }, 300);
+    const unsubscribe = navigation.addListener("focus", () => {
+      GetHomeData(token);
+    });
+    return unsubscribe;
   }, []);
   const getcat = () => {
     GetCategoriesApi({})
@@ -196,6 +206,9 @@ const Prohome = ({ navigation }) => {
         setloding(false);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
         console.log("_____error In Home Api______", error);
       });
@@ -207,6 +220,9 @@ const Prohome = ({ navigation }) => {
       await updateToken(token, fcmToken);
     };
     fetchData();
+    setTimeout(() => {
+      LatLongDataAPI(token);
+    }, 300);
   }, []);
   const updateToken = async (token, fcmToken) => {
     const data = {
@@ -217,25 +233,23 @@ const Prohome = ({ navigation }) => {
         // console.log("Toeknsss", res);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         console.log("_____error in Token API______", error);
       });
   };
-  // console.log(token);
   const LatLongDataAPI = async (token) => {
     const [latString, longString] =
       userData?.userInformation?.locCoordinates.split(",");
-
     const lat = parseFloat(latString);
     const long = parseFloat(longString);
-    // console.log(lat, long);
-    // return;
     const data = {
       lat: lat,
       lng: long,
     };
     await GetUserLatLongHomeAPI({ token, data })
       .then((res) => {
-        // console.log("reslatl0*******ong", JSON.stringify(res));
         const combinedData = [
           ...res?.data?.salons,
           ...res?.data?.privateSuites,
@@ -255,20 +269,22 @@ const Prohome = ({ navigation }) => {
         setLocationList(formattedLocations);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         console.log("_____error in Token API______", error);
       });
   };
   const entercat = (ido) => {
     setfiltercat((prevFilterCat) => {
-      if (prevFilterCat.includes(ido)) {
-        return prevFilterCat.filter((item) => item !== ido);
+      if (prevFilterCat.some((item) => item.id == ido.id)) {
+        return prevFilterCat.filter((item) => item.id !== ido.id);
       } else {
         return [...prevFilterCat, ido];
       }
     });
   };
   const FiterDatawithApi = (token) => {
-    refRBSheet.current.close();
     if (filtercat.length == 0) {
       Toast.show("Please select atleat one expertise");
       return;
@@ -276,10 +292,12 @@ const Prohome = ({ navigation }) => {
       Toast.show("Please select Location");
       return;
     } else {
+      refRBSheet.current.close();
       const idofrole =
         userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
       const results = filtercat
-        ?.map((item) => String(item).replace(",", ""))
+        ?.flatMap((category) => category?.subcategories || [])
+        .map((subcat) => subcat.id)
         .join(",");
       const currentlat = `${loc?.lat},${loc?.lng}`;
       const data = {
@@ -291,15 +309,13 @@ const Prohome = ({ navigation }) => {
       FilterApi({ data, token })
         .then((res) => {
           setloding(false);
-          console.log("___2222______", JSON.stringify(res));
-          const results = res?.data?.role_1;
-          if (btn == "Salons") {
-            setsalon(results);
-          } else {
-            setprivates(results);
-          }
+          setsalon(res.data?.salon);
+          setprivates(res.data?.privatesuite);
         })
         .catch((error) => {
+          if (error?.message == "Invalid or expired token") {
+            logout();
+          }
           setloding(false);
           console.log("_____home date error______", error);
         });
@@ -310,22 +326,28 @@ const Prohome = ({ navigation }) => {
       Toast.show("Please enter value in textbox");
       return;
     } else {
-      const idofrole =
+      const idofroles =
         userType == "professional" ? 1 : userType == "salon" ? 2 : 3;
-
       const data = {
-        roleId: idofrole,
+        roleId: idofroles,
         keyword: val,
       };
       setloding(true);
       SearchAPi({ data, token })
         .then((res) => {
+          console.log(res, "{{{{{");
+          setsalon(res.data?.salon);
+          setprivates(res.data?.privatesuite);
           setloding(false);
-          console.log("___2222______", JSON.stringify(res));
         })
         .catch((error) => {
-          setloding(false);
-          console.log("????", error);
+          if (error?.message == "No users found") {
+            setsalon([]);
+            setprivates([]);
+          }
+          if (error?.message == "Invalid or expired token") {
+            logout();
+          }
           setloding(false);
           if (error?.status == 404) {
             Toast.show(error?.data?.message);
@@ -333,7 +355,13 @@ const Prohome = ({ navigation }) => {
         });
     }
   };
-  // console.log("", privates?.nearme);
+
+  useEffect(() => {
+    if (popme == false) {
+      setmodalVisible(true);
+    }
+  }, []);
+
   return (
     <View style={styles.root}>
       <StatusBar
@@ -400,8 +428,10 @@ const Prohome = ({ navigation }) => {
             style={styles.input}
             onChangeText={(txt) => setval(txt)}
             value={val}
-            placeholder={`Search ${btn}`}
+            placeholder={`Search ${btn} by Name`}
             placeholderTextColor="#888"
+            onSubmitEditing={() => searchApi(token)}
+            returnKeyType="search"
           />
           <TouchableOpacity
             style={{ padding: 4 }}
@@ -543,12 +573,109 @@ const Prohome = ({ navigation }) => {
           </View>
         )}
       </View>
-
+      <Modal animationType="slide" transparent={true} visible={modalVisible}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text
+              style={{
+                fontSize: 16,
+                color: Colors.black,
+                fontFamily: fonts.semibold,
+                textAlign: "center",
+              }}
+            >
+              Congrats—You’re One of the First.{" "}
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                You just joined Boothee early—and that means you’ll be first in
+                line for matches in your city.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                No listings. No begging for jobs. Just swipe, match, and work.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+              }}
+            >
+              <Icon10 name={"dot-fill"} size={20} color={Colors.main} />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontFamily: fonts.medium,
+                  marginLeft: wp(1.5),
+                }}
+              >
+                Thanks for riding with us from the beginning. Let’s get you
+                booked.
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={{
+                width: wp(30),
+                height: hp(5),
+                borderRadius: wp(5),
+                backgroundColor: Colors.main,
+                alignItems: "center",
+                justifyContent: "center",
+                alignSelf: "center",
+                marginTop: hp(1),
+              }}
+              onPress={() => {
+                setmodalVisible(false), dispatch(userAction.popMesg(true));
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 16,
+                  color: Colors.white,
+                  fontFamily: fonts.semibold,
+                  textAlign: "center",
+                }}
+              >
+                Get Started
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <RBSheet
         ref={refRBSheet}
         useNativeDriver={false}
         closeOnDragDown={true}
-        closeOnPressMask={true}
+        // closeOnPressMask={false}
         animationDuration={250}
         height={hp(54)}
         keyboardBehavior="extend"
@@ -583,7 +710,7 @@ const Prohome = ({ navigation }) => {
               style={styles.iconStyle}
             />
             <GooglePlacesAutocomplete
-              placeholder="Search Location"
+              placeholder="Enter Location"
               minLength={2}
               // listViewDisplayed="auto"
               returnKeyType={"default"}
@@ -644,26 +771,18 @@ const Prohome = ({ navigation }) => {
                   width: wp(40),
                   marginBottom: hp(1.5),
                 }}
-                onPress={() => entercat(txt?.id)}
+                onPress={() => entercat(txt)}
               >
                 <Icon1
                   name={
-                    filtercat?.includes(txt?.id) ? "check-square" : "square"
+                    filtercat?.some((item) => item.id == txt.id)
+                      ? "check-square"
+                      : "square"
                   }
                   size={20}
                   color={"grey"}
                   style={{ marginRight: wp(2) }}
                 />
-                {/* <CheckBox
-                  disabled={true}
-                  value={filtercat?.includes(txt?.id) ? true : false}
-                  onValueChange={() => console.log("first")}
-                  style={{ transform: [{ scaleX: 0.7 }, { scaleY: 0.7 }] }}
-                  onCheckColor="#000000"
-                  onFillColor="#000000"
-                  boxType="square"
-                  tintColors={{ true: Colors.main, false: Colors.black }}
-                /> */}
                 <Text
                   style={{
                     fontSize: 12,
@@ -688,11 +807,28 @@ const Prohome = ({ navigation }) => {
 export default Prohome;
 
 const styles = StyleSheet.create({
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    alignItems: "center",
+    // justifyContent: "center",
+    paddingTop: hp(27),
+  },
+  modalContent: {
+    height: hp("34"), // Responsive height
+    backgroundColor: "#F0ECE6",
+    justifyContent: "space-evenly",
+    padding: wp("5%"),
+    borderRadius: wp(2),
+    width: wp(90),
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(4),
+  },
   root: {
     backgroundColor: "#FAF8F7",
     flex: 1,
     paddingHorizontal: wp(5),
-    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5),
+    paddingTop: Platform.OS == "ios" ? hp(0) : hp(5.5),
   },
   inputContainerd: {
     backgroundColor: "white",

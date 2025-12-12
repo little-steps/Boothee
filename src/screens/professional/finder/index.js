@@ -12,6 +12,7 @@ import {
 import Swiper from "react-native-deck-swiper";
 import Icon from "react-native-vector-icons/MaterialIcons";
 import Colors, { images, fonts } from "../../../constant";
+import Toast from "react-native-simple-toast";
 
 import {
   widthPercentageToDP as wp,
@@ -24,7 +25,9 @@ import {
   ProfinderLikeApi,
 } from "../../../apis";
 import Loader from "../../../component/loader";
+import { LogoutFun } from "../../../component/logout";
 const Profinder = ({ navigation }) => {
+  const logout = LogoutFun();
   const userType = useSelector((state) => state?.user?.cat);
   const token = useSelector((state) => state?.user?.auth);
   const [btn, setbtn] = useState("Salons");
@@ -35,11 +38,10 @@ const Profinder = ({ navigation }) => {
   const [salon, setsalon] = useState([]);
   const [privates, setprivates] = useState([]);
   const [loding, setloding] = useState(false);
-  console.log("PPP", privates);
+  const [isButtonSwipe, setIsButtonSwipe] = useState(false);
 
   // const [currentCards, setCurrentCards] = useState(cards);
 
-  const swiperRef = useRef(null);
   // const rightMove = () => {
   //   swiperRef.current.swipeRight();
   // };
@@ -53,19 +55,21 @@ const Profinder = ({ navigation }) => {
   //   // setcards(data);
   //   swiperRef.current.swipeTop();
   // };
+  const swiperRef = useRef(null);
 
-  const rightMove = (card) => {
+  const rightMove = (card, isButtonClick = false) => {
     setloding(true);
     const data = {
       targetUserId: card.id,
     };
     ProfinderLikeApi({ token, data })
       .then((res) => {
-        console.log(":::", res);
         setloding(false);
         if (res.status == 200) {
-          swiperRef.current.swipeRight();
-          Toast.show(res.data.message);
+          if (isButtonClick) {
+            setIsButtonSwipe(true);
+            swiperRef.current.swipeRight();
+          }
         }
       })
       .catch((error) => {
@@ -73,18 +77,19 @@ const Profinder = ({ navigation }) => {
         console.log(error);
       });
   };
-  const leftMove = (card) => {
+  const leftMove = (card, isButtonClick = false) => {
     setloding(true);
     const data = {
       targetUserId: card.id,
     };
     ProfinderDislikeApi({ token, data })
       .then((res) => {
-        console.log("::000:", res);
         setloding(false);
         if (res.status == 200) {
-          swiperRef.current.swipeLeft();
-          Toast.show(res.data.message);
+          if (isButtonClick) {
+            setIsButtonSwipe(true);
+            swiperRef.current.swipeLeft();
+          }
         }
       })
       .catch((error) => {
@@ -104,15 +109,20 @@ const Profinder = ({ navigation }) => {
     setloding(true);
     await ProfinderApi({ token })
       .then((res) => {
-        setsalon([res.data?.salon]);
-        setprivates([res.data?.privatesuite]);
+        // console.log("P00d0PP", JSON.stringify(res.data));
+        setsalon(res.data?.salon);
+        setprivates(res.data?.privatesuite);
         setloding(false);
       })
       .catch((error) => {
+        if (error?.message == "Invalid or expired token") {
+          logout();
+        }
         setloding(false);
-        console.log("_____error In Home Api______", error);
+        console.log("_____error In profider Api______", error);
       });
   };
+  console.log(cardIndex, "{}{}");
   return (
     <View style={styles.safeArea}>
       <StatusBar
@@ -153,7 +163,6 @@ const Profinder = ({ navigation }) => {
             cards={salon}
             style={styles.SwiperStyle}
             renderCard={(card, index) => {
-              console.log("0000", card);
               return (
                 <TouchableOpacity
                   key={index}
@@ -163,15 +172,6 @@ const Profinder = ({ navigation }) => {
                   }
                   activeOpacity={1}
                 >
-                  {/* <Image
-                    source={images.private}
-                    style={{
-                      width: wp(90),
-                      height: hp(30),
-                      borderRadius: wp("4%"),
-                    }}
-                    resizeMode="cover"
-                  /> */}
                   <Image
                     source={
                       card?.logo != "" ? { uri: card?.logo } : images.private
@@ -212,7 +212,7 @@ const Profinder = ({ navigation }) => {
                       <Text style={styles.txtb}>Booth Rent:</Text> Not More than
                       <Text style={styles.txtb}>
                         {" "}
-                        ${card?.salaryscreenData?.boothRent}/Week
+                        ${card?.salaryscreenData?.boothRent}/ Month
                       </Text>
                     </Text>
                     <Text style={styles.txtr}>
@@ -239,14 +239,14 @@ const Profinder = ({ navigation }) => {
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => rightMove(card)}>
+                    <TouchableOpacity onPress={() => rightMove(card, true)}>
                       <Image
                         source={images.like}
                         style={[styles.im, { width: wp(15), height: wp(15) }]}
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => leftMove(card)}>
+                    <TouchableOpacity onPress={() => leftMove(card, true)}>
                       <Image
                         source={images.x}
                         style={styles.im}
@@ -254,7 +254,7 @@ const Profinder = ({ navigation }) => {
                       />
                     </TouchableOpacity>
                   </View>
-                  {cardmove > 0 && cardmove != 0 && index === cardIndex ? (
+                  {cardmove > 0 && index === cardIndex ? (
                     <Image
                       source={images.right}
                       style={{
@@ -267,7 +267,7 @@ const Profinder = ({ navigation }) => {
                       resizeMode="contain"
                     />
                   ) : null}
-                  {cardmove < 0 && cardmove != 0 && index === cardIndex ? (
+                  {cardmove < 0 && index === cardIndex ? (
                     <Image
                       source={images.left}
                       style={{
@@ -292,10 +292,26 @@ const Profinder = ({ navigation }) => {
             verticalSwipe={false}
             onSwipedLeft={() => {
               setcardmove(0);
+              const swipedCard = salon[cardIndex]; // get card data
+              if (!isButtonSwipe) {
+                // Only call leftMove if it wasn't triggered by a button click
+                leftMove(swipedCard);
+              } else {
+                // Reset the flag for next swipe
+                setIsButtonSwipe(false);
+              }
               setCardIndex((prev) => prev + 1);
             }}
             onSwipedRight={() => {
               setcardmove(0);
+              const swipedCard = salon[cardIndex]; // get card data
+              if (!isButtonSwipe) {
+                // Only call rightMove if it wasn't triggered by a button click
+                rightMove(swipedCard);
+              } else {
+                // Reset the flag for next swipe
+                setIsButtonSwipe(false);
+              }
               setCardIndex((prev) => prev + 1);
             }}
             onSwiping={(txt) => {
@@ -313,7 +329,6 @@ const Profinder = ({ navigation }) => {
             cards={privates}
             style={styles.SwiperStyle}
             renderCard={(card, index) => {
-              console.log("0000", card);
               return (
                 <TouchableOpacity
                   key={index}
@@ -368,13 +383,6 @@ const Profinder = ({ navigation }) => {
                         $ {card?.unitRentData?.unitRent}/Month
                       </Text>
                     </Text>
-                    {/* <Text style={styles.txtr}>
-                      <Text style={styles.txtb}>Starting from:</Text>
-                      <Text style={styles.txtb}>
-                        {" "}
-                        {card?.unitRentData?.unitSize}
-                      </Text>
-                    </Text> */}
                   </View>
                   <View
                     style={{
@@ -392,14 +400,14 @@ const Profinder = ({ navigation }) => {
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => rightMove(card)}>
+                    <TouchableOpacity onPress={() => rightMove(card, true)}>
                       <Image
                         source={images.like}
                         style={[styles.im, { width: wp(15), height: wp(15) }]}
                         resizeMode="contain"
                       />
                     </TouchableOpacity>
-                    <TouchableOpacity onPress={() => leftMove(card)}>
+                    <TouchableOpacity onPress={() => leftMove(card, true)}>
                       <Image
                         source={images.x}
                         style={styles.im}
@@ -437,18 +445,32 @@ const Profinder = ({ navigation }) => {
               );
             }}
             cardIndex={cardPIndex}
-            // infinite
             backgroundColor={"#f0f0f0"}
-            // stackSize={3}
             marginTop={hp(0)}
             cardVerticalMargin={hp(3)}
             verticalSwipe={false}
             onSwipedLeft={() => {
               setcardmove(0);
+              const swipedCard = privates[cardPIndex];
+              if (!isButtonSwipe) {
+                // Only call leftMove if it wasn't triggered by a button click
+                leftMove(swipedCard);
+              } else {
+                // Reset the flag for next swipe
+                setIsButtonSwipe(false);
+              }
               setCardPIndex((prev) => prev + 1);
             }}
             onSwipedRight={() => {
               setcardmove(0);
+              const swipedCard = privates[cardPIndex];
+              if (!isButtonSwipe) {
+                // Only call rightMove if it wasn't triggered by a button click
+                rightMove(swipedCard);
+              } else {
+                // Reset the flag for next swipe
+                setIsButtonSwipe(false);
+              }
               setCardPIndex((prev) => prev + 1);
             }}
             onSwiping={(txt) => {
@@ -462,10 +484,32 @@ const Profinder = ({ navigation }) => {
             style={{
               justifyContent: "center",
               alignItems: "center",
-              marginTop: hp(30),
+              marginTop: hp(10),
             }}
           >
-            <Text>No Data Match</Text>
+            <Image source={images.lo} resizeMode="center" style={styles.icn} />
+            <Text
+              style={{
+                fontSize: 14,
+                color: Colors.black,
+                textAlign: "center",
+                fontFamily: fonts.semibold,
+                marginTop: hp(3),
+              }}
+            >
+              More matches coming soon!
+            </Text>
+            <Text
+              style={{
+                fontSize: 14,
+                color: Colors.temp,
+                textAlign: "center",
+                fontFamily: fonts.medium,
+                marginTop: hp(1.3),
+              }}
+            >
+              Please continue to check back as Boothee grows
+            </Text>
           </View>
         )}
       </View>
@@ -476,6 +520,12 @@ const Profinder = ({ navigation }) => {
 export default Profinder;
 
 const styles = StyleSheet.create({
+  icn: {
+    width: wp(40),
+    height: wp(40),
+    borderRadius: wp(20),
+    backgroundColor: "#f1ece6",
+  },
   name: {
     fontSize: 22,
     fontFamily: fonts.medium,

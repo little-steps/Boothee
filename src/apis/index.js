@@ -126,7 +126,7 @@ const GetUserDetailsApi = async (payload) => {
       status,
     };
   } catch (err) {
-    throw err;
+    throw err?.response?.data;
   }
 };
 
@@ -149,7 +149,6 @@ const ForgetPassEmailSendApi = async (payload) => {
 };
 const ForgetResetPasswordSendApi = async (payload) => {
   const request = `/auth/reset-password`;
-  // console.log(payload);
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -251,7 +250,7 @@ const ProfessionalHomeApi = async (payload) => {
       status,
     };
   } catch (err) {
-    throw err;
+    throw err?.response?.data;
   }
 };
 
@@ -281,7 +280,6 @@ const NotificationApi = async (payload) => {
       },
     });
     const { data, status } = response;
-    console.log("0---00000", response);
     return {
       data,
       status,
@@ -329,7 +327,6 @@ const ProfinderDislikeApi = async (payload) => {
 };
 
 const SubmitDocumentApi = async (payload) => {
-  // console.log(payload.data);
   const request = `/auth/update-user-images`;
   try {
     const response = await API.post(request, payload.data, {
@@ -366,7 +363,6 @@ const UpdateTokenApi = async (payload) => {
 };
 
 const GetUserProfileDetailsApi = async (payload) => {
-  console.log(payload);
   const request = `/users/user-profile/${payload.id}`;
   try {
     const response = await API.get(request, {
@@ -376,7 +372,6 @@ const GetUserProfileDetailsApi = async (payload) => {
       },
     });
     const { data, status } = response;
-    // console.log(":::", status);
     return status === 200 || status === 201 ? data : null;
   } catch (err) {
     throw err?.response?.data;
@@ -506,7 +501,6 @@ const UpdateUserData = async (payload) => {
       status,
     };
   } catch (err) {
-    console.log(err);
     throw err?.response?.data;
   }
 };
@@ -527,7 +521,6 @@ const ChatImageAPI = async (payload) => {
 };
 const UpdateProfilePorfolioAPI = async (payload) => {
   const request = `/users/update-portfolio`;
-  console.log(JSON.stringify(payload));
   try {
     const response = await API.post(request, payload.data, {
       headers: {
@@ -541,7 +534,7 @@ const UpdateProfilePorfolioAPI = async (payload) => {
       status,
     };
   } catch (err) {
-    throw err;
+    throw err?.response?.data;
   }
 };
 
@@ -594,7 +587,7 @@ const SearchAPi = async (payload) => {
       status,
     };
   } catch (err) {
-    throw err?.response;
+    throw err?.response.data;
   }
 };
 
@@ -672,7 +665,6 @@ const VerifyOtpNext = async (payload) => {
 };
 
 const allreadmesg = async (payload) => {
-  console.log("---8888888", payload);
   const request = `/users/mark-read/${payload?.id}`;
   try {
     const response = await API.post(
